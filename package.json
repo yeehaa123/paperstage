@@ -9,19 +9,25 @@
     "url": "git+https://github.com/yeehaa123/storyfold.git"
   },
   "exports": {
-    ".": "./src/index.ts",
-    "./storyfold.css": "./src/storyfold.css",
-    "./storyfold.js": "./src/storyfold.boot.js"
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./storyfold.css": "./lib/storyfold.css",
+    "./storyfold.js": "./lib/storyfold.js"
   },
   "files": [
-    "src",
+    "lib",
     "LICENSE",
+    "NOTICE",
     "README.md"
   ],
   "scripts": {
     "test": "bun test",
     "typecheck": "tsc --noEmit",
-    "build:site": "bun site/build.ts"
+    "build": "rm -rf lib && bun build src/index.ts --outdir lib --target node --format esm --external marked --external zod && tsc -p tsconfig.build.json && cp src/storyfold.css lib/storyfold.css && cp src/storyfold.boot.js lib/storyfold.js",
+    "build:site": "bun site/build.ts",
+    "prepublishOnly": "bun run test && bun run build"
   },
   "dependencies": {
     "marked": "^18.0.5",
@@ -31,5 +37,15 @@
     "@types/bun": "^1.3.4",
     "playwright-core": "1.65.2",
     "typescript": "^5.9.3"
-  }
+  },
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "keywords": [
+    "presentation",
+    "slides",
+    "markdown",
+    "storytelling",
+    "layers"
+  ],
+  "homepage": "https://storyfold.tech"
 }
