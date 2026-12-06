@@ -1,0 +1,30 @@
+{
+  "name": "storyfold",
+  "version": "0.1.0",
+  "description": "Presentations in layers, written as markdown: screens that keep their place, turn over and hold detail behind them.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yeehaa123/storyfold.git"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./storyfold.css": "./src/storyfold.css",
+    "./storyfold.js": "./src/storyfold.boot.js"
+  },
+  "files": ["src", "LICENSE", "README.md"],
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "marked": "^18.0.5",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.4",
+    "playwright-core": "1.65.2",
+    "typescript": "^5.9.3"
+  }
+}
