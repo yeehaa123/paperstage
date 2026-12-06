@@ -331,6 +331,18 @@
   }
 
   /** Move a layer on or off: slide from its edge, its own move, or a counter's turn. */
+  /**
+   * Keeps the address in step with the storyfold, where the page has one: a
+   * sandboxed frame (about:srcdoc) has no address to keep, and plays on.
+   */
+  function remember(url) {
+    try {
+      history.replaceState(null, "", url);
+    } catch {
+      // No address to keep.
+    }
+  }
+
   function setLayer(layer, target, animate, delay, turn) {
     if (layer.state === target || !layer.body) return;
     const motion = animate && layer.state !== "init" && !reducedMotion.matches;
@@ -1098,11 +1110,7 @@
           : screen.id === "curtain"
             ? ""
             : screen.id;
-      history.replaceState(
-        null,
-        "",
-        id ? `#${id}` : location.pathname + location.search,
-      );
+      remember(id ? `#${id}` : location.pathname + location.search);
     }
 
     /** The layer a name points at now: the standing one, else the last. */
@@ -1368,7 +1376,7 @@
       const url = new URL(location.href);
       if (mode === "present") url.searchParams.set("mode", "present");
       else url.searchParams.delete("mode");
-      history.replaceState(null, "", url);
+      remember(url);
       this.renderControls();
       // On a touch screen presenting takes the whole screen, browser bars
       // and all, where the browser allows it; reading gives it back.

@@ -13,10 +13,15 @@
     "./storyfold.css": "./src/storyfold.css",
     "./storyfold.js": "./src/storyfold.boot.js"
   },
-  "files": ["src", "LICENSE", "README.md"],
+  "files": [
+    "src",
+    "LICENSE",
+    "README.md"
+  ],
   "scripts": {
     "test": "bun test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:site": "bun site/build.ts"
   },
   "dependencies": {
     "marked": "^18.0.5",
