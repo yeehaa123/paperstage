@@ -36,7 +36,24 @@ const html = renderPage(markdown, { stage: "night" });
 
 `renderPage` returns a whole, self-contained page: the outline, its stylesheet and the stage script that plays it. For your own page, `parseStoryfold` and `renderStoryfold` give the outline, `storyfoldCss` its stylesheet and `storyfoldScript` the script (also `storyfold/storyfold.css` and `storyfold/storyfold.js`).
 
-A stage is a stylesheet rule, `.storyfold[data-stage="name"]`, setting `--sf-*` tokens; `paper`, `night` and `site` come built in, and a site may define its own.
+## Stages
+
+A storyfold's `stage` names how it is dressed. A stage is a stylesheet rule, `.storyfold[data-stage="<name>"]`; the format ships `paper` (also the look of a storyfold that states none), `night` and `site`, and a site's theme may define more. A storyfold that names a stage its site does not define plays on paper, and the script writes one console warning.
+
+A stage rule sets:
+
+| Property                                                                                                                             | What it is                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| `--sf-stage`                                                                                                                         | The stage's own name, so the script knows it is defined.                                       |
+| `--sf-paper`, `--sf-lamp`, `--sf-paper-edge`, `--sf-room`, `--sf-ink`, `--sf-ink-soft`, `--sf-haze`, `--sf-accent`, `--sf-on-accent` | Colours: the stage's surface, its light, its frame, the text and the accent.                   |
+| `--sf-font-heading`, `--sf-font-body`, `--sf-font-mono`                                                                              | Fonts; the site's by default.                                                                  |
+| `--sf-motion: smooth`                                                                                                                | Parts move smoothly instead of in stop-motion steps.                                           |
+| `--sf-pushed-back: dark`                                                                                                             | A layer behind goes dark where it stands, instead of shrinking and rising.                     |
+| `--sf-spotlight: on`                                                                                                                 | A lamp follows what just came on; `--sf-pool`, `--sf-pool-edge` and `--sf-darkness` colour it. |
+| `--sf-flats: on`                                                                                                                     | Far flats in depth; `--sf-flat-far-*` and `--sf-flat-middle-*` (`shape`, `fill`, `rim`).       |
+| `--sf-thread`, `--sf-thread-straight`, `--sf-thread-glow`, `--sf-thread-straight-glow`                                               | Threads: the colour of a root and of a line of light, and their glow as a `filter`.            |
+
+It may style the page's hooks: `.sf-title-card` (the curtain's words, its `.sf-body` carrying `data-maker`, the storyfold's author), `.sf-heading` (a screen's name; `--sf-act` holds its act number, "01 — "), `.sf-block` (words), `.sf-actor`, `.sf-thread`, `.sf-detail` and `.sf-controls`. The page loads the site's stylesheet, so a theme's stage applies wherever the theme does.
 
 ## License
 
