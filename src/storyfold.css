@@ -96,10 +96,15 @@
     --sf-grain: 0.3;
     --sf-grain-blend: soft-light;
   }
-  :root:not([data-theme="light"]) .storyfold[data-stage="theatre"] .sf-prose code {
+  :root:not([data-theme="light"])
+    .storyfold[data-stage="theatre"]
+    .sf-prose
+    code {
     color: #ffb399;
   }
-  :root:not([data-theme="light"]) .storyfold[data-stage="theatre"].is-live .sf-controls {
+  :root:not([data-theme="light"])
+    .storyfold[data-stage="theatre"].is-live
+    .sf-controls {
     color: var(--sf-ink-soft);
   }
 }
@@ -129,11 +134,14 @@
 }
 
 /* riso: a risograph print. Off-white paper, three spot inks (pink, blue,
-   yellow) that mix where layers overlap, printed a touch out of register.
-   Its type is Bricolage Grotesque and Space Grotesk where the page loads
-   them. */
+   yellow) that mix where layers overlap, printed a touch out of register; a
+   layer behind keeps its hue with less ink. At night (a dark color scheme,
+   or a site switched to dark) fluorescent inks on black paper, which lighten
+   where they overlap. Its type is Bricolage Grotesque and Space Grotesk where
+   the page loads them. */
 .storyfold[data-stage="riso"] {
   --sf-stage: riso;
+  --sf-pushed-back: fade;
   --sf-paper: #f4f0e6;
   --sf-lamp: #fffdf6;
   --sf-paper-edge: #e9e2d2;
@@ -172,6 +180,60 @@
 }
 .storyfold[data-stage="riso"] .sf-prose code {
   color: #0078bf;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .storyfold[data-stage="riso"] {
+    --sf-paper: #141416;
+    --sf-lamp: #26262b;
+    --sf-paper-edge: #08080a;
+    --sf-room: #000000;
+    --sf-ink: #f4f0e6;
+    --sf-ink-soft: #bdb8cc;
+    --sf-haze: #1c1c20;
+    --sf-on-accent: #000000;
+    --sf-thread-straight: #2fb4ff;
+    --sf-grain: 0.35;
+    --sf-grain-blend: screen;
+  }
+  :root:not([data-theme="light"]) .storyfold[data-stage="riso"] .sf-actor img {
+    mix-blend-mode: screen;
+  }
+  :root:not([data-theme="light"]) .storyfold[data-stage="riso"] .sf-ridge {
+    mix-blend-mode: normal;
+  }
+  :root:not([data-theme="light"]) .storyfold[data-stage="riso"] .sf-prose code {
+    color: #5cc8ff;
+  }
+  :root:not([data-theme="light"])
+    .storyfold[data-stage="riso"].is-live
+    .sf-controls {
+    color: var(--sf-ink-soft);
+  }
+}
+:root[data-theme="dark"] .storyfold[data-stage="riso"] {
+  --sf-paper: #141416;
+  --sf-lamp: #26262b;
+  --sf-paper-edge: #08080a;
+  --sf-room: #000000;
+  --sf-ink: #f4f0e6;
+  --sf-ink-soft: #bdb8cc;
+  --sf-haze: #1c1c20;
+  --sf-on-accent: #000000;
+  --sf-thread-straight: #2fb4ff;
+  --sf-grain: 0.35;
+  --sf-grain-blend: screen;
+}
+:root[data-theme="dark"] .storyfold[data-stage="riso"] .sf-actor img {
+  mix-blend-mode: screen;
+}
+:root[data-theme="dark"] .storyfold[data-stage="riso"] .sf-ridge {
+  mix-blend-mode: normal;
+}
+:root[data-theme="dark"] .storyfold[data-stage="riso"] .sf-prose code {
+  color: #5cc8ff;
+}
+:root[data-theme="dark"] .storyfold[data-stage="riso"].is-live .sf-controls {
+  color: var(--sf-ink-soft);
 }
 
 /* dusk: the blue hour. An indigo sky that pales towards the lamp, layers in

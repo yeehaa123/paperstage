@@ -169,6 +169,7 @@
       stage: value("--sf-stage"),
       smooth: value("--sf-motion") === "smooth",
       dark: value("--sf-pushed-back") === "dark",
+      fade: value("--sf-pushed-back") === "fade",
       lamp: value("--sf-spotlight") === "on",
       set: value("--sf-flats") === "on",
     };
@@ -469,12 +470,23 @@
   }
 
   /** How far back a layer stands in its stack: 0 in front. */
-  function setRank(layer, rank, animate, dark) {
+  function setRank(layer, rank, animate, dark, fade) {
     if (layer.rank === rank || !layer.body) return;
     layer.rank = rank;
     const style = layer.body.style;
     style.transition = animate && !reducedMotion.matches ? "" : "none";
     layer.node.classList.toggle("is-back", rank > 0);
+    if (fade) {
+      // As on a print: a layer behind keeps its place and its hue, with
+      // less ink; words behind still rise out of the way.
+      const text = layer.kind === "block";
+      style.scale = "";
+      style.translate = rank && text ? `0 ${-rank * 9}vh` : "";
+      style.filter = rank
+        ? `opacity(${Math.max(text ? 0.2 : 0.45, 1 - rank * (text ? 0.5 : 0.25))})`
+        : "";
+      return;
+    }
     if (dark) {
       // What is lit is what matters now: a layer behind stays where it is
       // and goes dark; words behind still rise out of the way.
@@ -599,6 +611,7 @@
       this.title = root.dataset.title || document.title;
       const switches = readSwitches(root);
       this.dark = switches.dark;
+      this.fade = switches.fade;
       this.hasLamp = switches.lamp;
       root.classList.toggle("has-spotlight", switches.lamp);
       this.hasSet = switches.set;
@@ -1073,7 +1086,7 @@
           rank = groups.indexOf(groupKey(layer));
         }
         if (overlay && !state.front) rank += 1;
-        setRank(layer, rank, animate, this.dark);
+        setRank(layer, rank, animate, this.dark, this.fade);
         // A thread stands at the back of its plane: a line never covers words.
         const z =
           layer.kind === "thread"
