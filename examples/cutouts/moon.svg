@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+  <!-- The moon: lit, with a glow around it. -->
+  <defs><filter id="glow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="14"/></filter></defs>
+  <circle cx="160" cy="160" r="92" fill="#F3E6CC" opacity=".55" filter="url(#glow)"/>
+  <circle cx="160" cy="160" r="84" fill="#F3E6CC"/>
+  <circle cx="128" cy="138" r="16" fill="#E3D2B2"/>
+  <circle cx="190" cy="186" r="11" fill="#E3D2B2"/>
+  <circle cx="182" cy="126" r="7" fill="#E3D2B2"/>
+</svg>

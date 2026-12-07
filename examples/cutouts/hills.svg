@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 420">
+  <!-- Rolling hills in the middle plane, their crest catching the lamp. -->
+  <defs><filter id="glow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="14"/></filter><g id="hills"><path d="M0,420 L0,224.7 Q133.3,73.8 266.7,175.7 Q400,99.5 533.3,212.3 Q666.7,81.6 800,195.3 Q933.3,171.6 1066.7,273.1 Q1200,150.9 1333.3,260.4 Q1466.7,68.9 1600,166.6 L1600,420 Z"/></g></defs>
+  <use href="#hills" fill="#E2763C" transform="translate(-2 -3)"/><use href="#hills" fill="#2A1D12"/>
+</svg>

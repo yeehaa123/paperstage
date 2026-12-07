@@ -1,114 +1,136 @@
 ---
 title: How to use Storyfold
 stage: night
-description: A storyfold is a markdown outline that plays like a stage. This one shows how to write one, a move per screen.
+description: A storyfold is a markdown outline that plays like a stage of cut-out layers. This one builds a landscape, takes it apart, and builds it back a move at a time.
 ---
 
 # How to use Storyfold
 
 Write an outline in _markdown_. It plays like a stage.
 
+## A stage of layers
+
+<!-- .screen: heading="hidden" -->
+
+<!-- .actor: id="mountains" src="storyfold-mountains" alt="A far range of mountains" place="bottom" size="full" depth="back" enter="rise" keep -->
+<!-- .actor: id="moon" src="storyfold-moon" alt="The moon" place="top-right" size="s" depth="back" enter="drop" beat="1" keep -->
+<!-- .actor: id="hills" src="storyfold-hills" alt="Rolling hills" place="bottom" size="full" enter="rise" beat="1" keep -->
+<!-- .actor: id="pines" src="storyfold-pines" alt="A stand of pines" place="bottom-left" size="l" depth="front" enter="grow" pivot="bottom" beat="2" keep -->
+<!-- .actor: id="s1" src="storyfold-star" alt="A star" place="top-left" size="xs" enter="pop" beat="3" keep -->
+<!-- .actor: id="s2" src="storyfold-star" alt="A star" place="top" size="xs" enter="pop" beat="3" keep -->
+<!-- .actor: id="s3" src="storyfold-star" alt="A star" place="left" size="xs" enter="pop" beat="3" keep -->
+<!-- .thread: from="s1" to="s2" straight keep id="t1" beat="4" -->
+<!-- .thread: from="s1" to="s3" straight keep id="t2" beat="4" -->
+
+<!-- .place: center beat="5" -->
+
+Every piece of this scene is a layer, written in markdown. Let's take it apart.
+
+## Pulled apart
+
+<!-- .screen: heading="hidden" -->
+
+<!-- .remove: pines -->
+<!-- .remove: t1 beat="1" -->
+<!-- .remove: t2 beat="1" -->
+<!-- .remove: s1 beat="1" -->
+<!-- .remove: s2 beat="1" -->
+<!-- .remove: s3 beat="1" -->
+<!-- .remove: hills beat="2" -->
+<!-- .remove: moon beat="3" -->
+<!-- .remove: mountains beat="4" -->
+
+<!-- .place: center beat="5" -->
+
+An empty stage. Now build it back, one move at a time.
+
 ## Every heading is a screen
 
-<!-- .place: left -->
+<!-- .actor: id="mountains" src="storyfold-mountains" alt="A far range of mountains" place="bottom" size="full" depth="back" enter="rise" keep -->
+
+<!-- .place: center beat="1" -->
 
 ```md
 ## Every heading is a screen
-
-What you write under it is
-its first layer.
 ```
 
-<!-- .place: right beat="1" -->
+A `##` heading starts a screen, and what you write under it comes on as its layers. Press → to go on.
 
-A `##` heading starts a screen. Its text comes on as one layer. Press → to go on.
+## Pictures are layers too
 
-## Words have a place
+<!-- .actor: id="hills" src="storyfold-hills" alt="Rolling hills" place="bottom" size="full" enter="rise" keep -->
 
-<!-- .place: top-left -->
+<!-- .place: center beat="1" -->
+
+```md
+<!-- .actor: src="hills" place="bottom"
+     size="full" enter="rise" -->
+```
+
+A cut-out, an image with a transparent background, enters with a move: rise, drop, pop, grow, raise or turn.
+
+## Everything has a place
+
+<!-- .actor: id="moon" src="storyfold-moon" alt="The moon" place="top-right" size="s" depth="back" enter="drop" keep -->
+
+<!-- .place: center beat="1" -->
 
 ```md
 <!-- .place: right -->
 ```
 
-<!-- .place: left beat="1" -->
-
-From the left.
-
-<!-- .place: right beat="2" -->
-
-From the right.
-
-<!-- .place: bottom beat="3" -->
-
-Each layer slides in from the edge it is placed at: left, right, top, bottom, or the corners between them.
+Words and pictures slide in from the edge they are placed at: the sides, the top, the bottom or the corners.
 
 ## A beat at a time
 
-<!-- .place: top-left -->
+<!-- .actor: id="s1" src="storyfold-star" alt="A star" place="top-left" size="xs" enter="pop" keep -->
+<!-- .actor: id="s2" src="storyfold-star" alt="A star" place="top" size="xs" enter="pop" beat="1" keep -->
+<!-- .actor: id="s3" src="storyfold-star" alt="A star" place="left" size="xs" enter="pop" beat="2" keep -->
+
+<!-- .place: center -->
 
 ```md
-<!-- .place: center beat="1" -->
+<!-- .actor: src="star" beat="1" -->
 ```
 
-<!-- .place: center beat="1" -->
-
-A beat holds a layer back
-
-<!-- .place: center beat="2" -->
-
-until the next press,
-
-<!-- .place: center beat="3" -->
-
-so an argument builds the way you speak it.
+A beat holds a layer back until the next press, so a scene, or an argument, builds the way you tell it.
 
 ## Keep a layer in view
 
-<!-- .place: top-left -->
-
-```md
-<!-- .place: left keep id="problem" -->
-```
-
-<!-- .place: left keep id="problem" -->
-
-**The problem**, kept on stage.
-
-<!-- .place: right beat="1" -->
-
-A slide would wipe it away. Kept, it stays while the next screens answer it.
-
-## Take it off
-
-<!-- .place: top-left -->
-
-```md
-<!-- .remove: problem -->
-```
-
-<!-- .place: right -->
-
-An answer arrives beside the problem.
-
-<!-- .remove: problem beat="1" -->
+<!-- .actor: id="pines" src="storyfold-pines" alt="A stand of pines" place="bottom-left" size="l" depth="front" enter="grow" pivot="bottom" keep -->
 
 <!-- .place: center beat="1" -->
 
-Solved, the problem comes off, and the stage shows what stood behind it.
+```md
+<!-- .actor: src="pines" keep
+     depth="front" -->
+```
+
+A kept layer stays through the next screens: that is how this scene comes back. Depth puts it in front of, or behind, the rest.
+
+## Take one off
+
+<!-- .actor: id="cloud" src="storyfold-cloud" alt="A cloud in front of the moon" place="top-right" size="m" enter="drop" -->
+
+<!-- .remove: cloud beat="1" -->
+
+<!-- .place: center beat="1" -->
+
+```md
+<!-- .remove: cloud -->
+```
+
+A remove takes one named layer off, and the stage shows what stood behind it.
 
 ## Turn a screen over
 
 <!-- .screen: role="counter" -->
 
-<!-- .place: top-left -->
+<!-- .place: center -->
 
 ```md
 <!-- .screen: role="counter" -->
-<!-- .back -->
 ```
-
-<!-- .place: center -->
 
 The front states one side…
 
@@ -116,19 +138,21 @@ The front states one side…
 
 <!-- .place: center -->
 
-…and the back the other. Use it once or twice, for a real contrast.
+```md
+<!-- .back -->
+```
+
+…and the back the other. Keep it for a real contrast.
 
 ## Detail behind a screen
 
-<!-- .place: top-left -->
+<!-- .place: center -->
 
 ```md
 ### What sits behind
 ```
 
-<!-- .place: center -->
-
-A `###` heading under a screen holds its detail, opened only when someone asks. Open it from the bar below, or swipe up.
+A `###` heading holds detail behind its screen, opened only when someone asks. Open it from the bar, or swipe up.
 
 ### What sits behind
 
@@ -136,30 +160,23 @@ The figures, the evidence and the long version. The same storyfold runs three mi
 
 ## Lines between ideas
 
-<!-- .place: top-left -->
+<!-- .thread: from="s1" to="s2" straight keep id="t1" -->
+<!-- .thread: from="s1" to="s3" straight keep id="t2" beat="1" -->
+
+<!-- .place: center beat="1" -->
 
 ```md
-<!-- .thread: from="yours" to="team" -->
+<!-- .thread: from="a" to="b" straight -->
 ```
 
-<!-- .place: left keep id="yours" -->
-
-Your notes
-
-<!-- .place: right keep id="team" beat="1" -->
-
-Your team's work
-
-<!-- .thread: from="yours" to="team" beat="2" -->
+A thread joins two named layers: a line of light, or, without `straight`, a line that sags like a root.
 
 ## Your turn
 
-<!-- .remove: yours -->
-
-<!-- .remove: team -->
+<!-- .screen: heading="hidden" -->
 
 <!-- .place: center -->
 
-[Write a storyfold →](/storyfold/new)
+The whole stage is back, and now you know how it was made.
 
-Paste your outline and watch it play. No account needed.
+[Write a storyfold →](/storyfold/new)
