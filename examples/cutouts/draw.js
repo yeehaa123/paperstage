@@ -11,7 +11,7 @@ const PALETTES = {
   // The night stage: ember on dark umber, cream for what is lit.
   night: { rim: "#E2763C", lit: "#F3E6CC", spots: "${P.spots}", far: "#4A3726", farRim: "#8A6340", far2: "#3A2A1C", far2Rim: "#6B4E33", middle: "#2A1D12", near: "#0F0A06", cloud: "#5E4A36", cloudRim: "#9C7F5C", glow: 0.55, dx: -2, dy: -3 },
   // Paper theatre in daylight: flat woodblock colours, an indigo key line.
-  theatre: { rim: "#1F1B3D", lit: "#E2553A", spots: "#C4432B", far: "#7E9BD1", farRim: "#1F1B3D", far2: "#A9BEE3", far2Rim: "#1F1B3D", middle: "#E3A63A", near: "#1F6F5C", cloud: "#FFFBF2", cloudRim: "#1F1B3D", glow: 0, dx: -3, dy: -3 },
+  theatre: { rim: "#1F1B3D", lit: "#E2553A", starHalo: "#FFF8EA", spots: "#C4432B", far: "#7E9BD1", farRim: "#1F1B3D", far2: "#A9BEE3", far2Rim: "#1F1B3D", middle: "#E3A63A", near: "#1F6F5C", cloud: "#FFFBF2", cloudRim: "#1F1B3D", glow: 0, dx: -3, dy: -3 },
   // Risograph: three spot inks, printed a touch out of register.
   riso: { rim: "#FF48B0", lit: "#FF48B0", spots: "#E0389A", far: "#FFE800", farRim: "#0078BF", far2: "#FFE800", far2Rim: "#FF48B0", middle: "#FF48B0", near: "#0078BF", cloud: "#FFE800", cloudRim: "#0078BF", glow: 0, dx: 6, dy: 4 },
 };
@@ -176,6 +176,7 @@ svg(
   "0 0 120 120",
   [
     `<circle cx="60" cy="60" r="22" fill="${CREAM}" opacity="${P.glow}" filter="url(#glow)"/>`,
+    ...(P.starHalo ? [`<circle cx="60" cy="60" r="16" fill="${P.starHalo}"/>`] : []),
     `<circle cx="60" cy="60" r="9" fill="${CREAM}"/>`,
   ],
   "A star: one small light.",

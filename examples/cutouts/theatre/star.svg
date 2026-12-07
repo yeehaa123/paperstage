@@ -2,5 +2,6 @@
   <!-- A star: one small light. -->
   <defs><filter id="glow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="14"/></filter></defs>
   <circle cx="60" cy="60" r="22" fill="#E2553A" opacity="0" filter="url(#glow)"/>
+  <circle cx="60" cy="60" r="16" fill="#FFF8EA"/>
   <circle cx="60" cy="60" r="9" fill="#E2553A"/>
 </svg>
