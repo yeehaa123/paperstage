@@ -4,7 +4,7 @@ import { z } from "zod";
  * The stages the format itself ships: lamp-lit paper, a dark room, or the
  * site's own colours. A site's theme may define more (see `STAGE_NAME`).
  */
-export const STORYFOLD_STAGES = ["paper", "night", "site"] as const;
+export const STORYFOLD_STAGES = ["paper", "night", "dusk", "site"] as const;
 
 /**
  * A stage's name: any lowercase name. A stage is a stylesheet rule,

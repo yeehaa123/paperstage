@@ -37,6 +37,40 @@
   font-family: var(--sf-font-body);
 }
 
+/* dusk: the blue hour. An indigo sky that pales towards the lamp, layers in
+   blues that grow lighter and hazier with distance, and only what is lit
+   (words, the moon, lines of light) in warm cream and gold. */
+.storyfold[data-stage="dusk"] {
+  --sf-stage: dusk;
+  --sf-motion: smooth;
+  --sf-pushed-back: dark;
+  --sf-spotlight: on;
+  --sf-paper: #1a2148;
+  --sf-lamp: #3c3f7a;
+  --sf-paper-edge: #0b0f2a;
+  --sf-room: #04050f;
+  --sf-ink: #f7ecd6;
+  --sf-ink-soft: #c7c4dc;
+  --sf-haze: #222a55;
+  --sf-accent: #f1c375;
+  --sf-on-accent: #04050f;
+  --sf-shadow: rgba(2, 3, 16, 0.6);
+  --sf-thread: #f1c375;
+  --sf-thread-glow: rgba(241, 195, 117, 0.45);
+  --sf-thread-straight: #f7ecd6;
+  --sf-thread-straight-glow: rgba(247, 236, 214, 0.5);
+  --sf-pool: rgba(118, 112, 196, 0.32);
+  --sf-pool-edge: rgba(4, 5, 15, 0);
+  --sf-darkness: rgba(4, 5, 15, 0.5);
+  --sf-ridge-1: #070a1e;
+  --sf-ridge-2: #10163a;
+  --sf-ridge-3: #1c2453;
+  --sf-ridge-opacity-1: 0.9;
+  --sf-ridge-opacity-2: 0.75;
+  --sf-ridge-opacity-3: 0.6;
+  --sf-grain: 0.28;
+  --sf-grain-blend: soft-light;
+}
 /* night: a dark room, a dim amber lamp, pale ink. */
 .storyfold[data-stage="night"] {
   --sf-stage: night;
@@ -559,7 +593,7 @@ body:has(.storyfold.is-live) {
   translate: calc(var(--sf-px, 0) * -10px) 0;
   transition: translate 700ms ease-out;
 }
-.storyfold[data-stage="night"] .sf-backdrop {
+.storyfold:is([data-stage="night"], [data-stage="dusk"]) .sf-backdrop {
   mix-blend-mode: screen;
   opacity: 0.35;
 }
@@ -867,7 +901,7 @@ body:has(.storyfold.is-live) {
   color: var(--sf-paper);
   transition: opacity 200ms;
 }
-.storyfold[data-stage="night"].is-live .sf-controls {
+.storyfold:is([data-stage="night"], [data-stage="dusk"]).is-live .sf-controls {
   color: var(--sf-ink-soft);
 }
 

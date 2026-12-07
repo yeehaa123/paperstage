@@ -38,7 +38,7 @@ const html = renderPage(markdown, { stage: "night" });
 
 ## Stages
 
-A storyfold's `stage` names how it is dressed. A stage is a stylesheet rule, `.storyfold[data-stage="<name>"]`; the format ships `paper` (also the look of a storyfold that states none), `night` and `site`, and a site's theme may define more. A storyfold that names a stage its site does not define plays on paper, and the script writes one console warning.
+A storyfold's `stage` names how it is dressed. A stage is a stylesheet rule, `.storyfold[data-stage="<name>"]`; the format ships `paper` (also the look of a storyfold that states none), `night`, `dusk` (the blue hour) and `site`, and a site's theme may define more. A storyfold that names a stage its site does not define plays on paper, and the script writes one console warning.
 
 A stage rule sets:
 
