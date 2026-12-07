@@ -55,6 +55,10 @@ A stage rule sets:
 
 It may style the page's hooks: `.sf-title-card` (the curtain's words, its `.sf-body` carrying `data-maker`, the storyfold's author), `.sf-heading` (a screen's name; `--sf-act` holds its act number, "01 — "), `.sf-block` (words), `.sf-actor`, `.sf-thread`, `.sf-detail` and `.sf-controls`. The page loads the site's stylesheet, so a theme's stage applies wherever the theme does.
 
+## Example
+
+[`examples/how-to-use-storyfold.md`](examples/how-to-use-storyfold.md) teaches the format a move per screen; it plays at [storyfold.tech](https://storyfold.tech).
+
 ## License
 
 Apache-2.0. Copyright 2026 Jan Hein Hoogstad.

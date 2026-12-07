@@ -166,6 +166,33 @@ const DIRECTIVE = /<!--\s*\.([\w-]+)(?::\s*([\s\S]*?))?\s*-->/g;
 // A value ends at its own quote, so an apostrophe may stand in double quotes.
 const QUOTED = /([\w-]+)=(?:"([^"]*)"|'([^']*)')/g;
 const COMMENT = /<!--[\s\S]*?-->/g;
+
+/**
+ * A comment opener inside code, masked so no directive scan, comment strip or
+ * face split sees it; blocks get it back in their markdown. Code is where a
+ * storyfold shows its own syntax.
+ */
+const MASKED = "\u0000!--";
+
+/** Masks every `<!--` inside fenced code and inline code spans. */
+function shieldCode(text: string): string {
+  let fenced = false;
+  return text
+    .split("\n")
+    .map((line) => {
+      if (line.startsWith("```")) {
+        fenced = !fenced;
+        return line;
+      }
+      if (fenced) return line.replaceAll("<!--", MASKED);
+      return line.replace(/`[^`\n]*`/g, (span) =>
+        span.replaceAll("<!--", MASKED),
+      );
+    })
+    .join("\n");
+}
+
+const unshield = (text: string): string => text.replaceAll(MASKED, "<!--");
 const RECALL = /<!--\s*\.recall:\s*([^\s>]+)\s*-->/;
 
 /** Parse `key="value" bare` into its values, bare words set to "true". */
@@ -358,7 +385,9 @@ function parseFace(
   let cursor = 0;
 
   const flush = (until: number): void => {
-    const markdown = text.slice(cursor, until).replace(COMMENT, "").trim();
+    const markdown = unshield(
+      text.slice(cursor, until).replace(COMMENT, "").trim(),
+    );
     if (markdown) {
       parts.push({
         kind: "block",
@@ -474,7 +503,7 @@ function parseScreen(
   isDetail = false,
 ): Screen {
   let attrs: Record<string, string> = {};
-  const source = lines.join("\n");
+  const source = shieldCode(lines.join("\n"));
   for (const match of source.matchAll(DIRECTIVE)) {
     if (match[1] === "screen") {
       attrs = { ...attrs, ...parseAttributes(match[2]) };

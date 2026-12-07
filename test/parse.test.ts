@@ -372,3 +372,23 @@ describe("quoted values", () => {
     expect(attrs.words).toEqual(["keep"]);
   });
 });
+
+describe("directives in code", () => {
+  it("leaves a directive inside a fenced or inline code block as text", () => {
+    const model = parseStoryfold(
+      '## Keep\n\nWrite `<!-- .place: right -->` to place a layer:\n\n```md\n<!-- .place: right keep id="x" -->\nText.\n<!-- .back -->\n```\n',
+    );
+    const screen = model.screens[0];
+    expect(screen?.faces).toHaveLength(1);
+    const blocks = (screen?.faces[0]?.parts ?? []).filter(
+      (part) => part.kind === "block" && !part.heading,
+    );
+    expect(blocks).toHaveLength(1);
+    const block = blocks[0];
+    expect(block?.kind === "block" ? block.place : undefined).toBe("center");
+    const markdown = block?.kind === "block" ? block.markdown : "";
+    expect(markdown).toContain("`<!-- .place: right -->`");
+    expect(markdown).toContain('```md\n<!-- .place: right keep id="x" -->\nText.\n<!-- .back -->\n```');
+    expect(model.warnings).toEqual([]);
+  });
+});

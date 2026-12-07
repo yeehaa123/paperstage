@@ -317,6 +317,16 @@
   font-size: inherit;
   margin: 0 0 0.6em;
 }
+/* Code wraps inside its layer instead of running off the stage. */
+.storyfold .sf-prose pre {
+  margin: 0 0 0.6em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.85em;
+}
+.storyfold .sf-prose code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
 /* Text takes its block's color, the curtain's included, over the site's prose. */
 .storyfold .sf-prose p,
 .storyfold .sf-prose li,

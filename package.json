@@ -1,6 +1,6 @@
 {
   "name": "storyfold",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Presentations in layers, written as markdown: screens that keep their place, turn over and hold detail behind them.",
   "license": "Apache-2.0",
   "type": "module",
@@ -20,13 +20,13 @@
     "lib",
     "LICENSE",
     "NOTICE",
-    "README.md"
+    "README.md",
+    "examples"
   ],
   "scripts": {
     "test": "bun test",
     "typecheck": "tsc --noEmit",
     "build": "rm -rf lib && bun build src/index.ts --outdir lib --target node --format esm --external marked --external zod && tsc -p tsconfig.build.json && cp src/storyfold.css lib/storyfold.css && cp src/storyfold.boot.js lib/storyfold.js",
-    "build:site": "bun site/build.ts",
     "prepublishOnly": "bun run test && bun run build"
   },
   "dependencies": {

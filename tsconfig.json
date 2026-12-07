@@ -11,5 +11,5 @@
     "allowJs": false,
     "types": ["bun"]
   },
-  "include": ["src", "test", "site"]
+  "include": ["src", "test"]
 }
