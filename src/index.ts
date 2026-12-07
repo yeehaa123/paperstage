@@ -1,9 +1,9 @@
-import css from "./storyfold.css" with { type: "text" };
-import script from "./storyfold.boot.js" with { type: "text" };
+import css from "./paperstage.css" with { type: "text" };
+import script from "./paperstage.boot.js" with { type: "text" };
 
 /**
- * Storyfold: presentations in layers, written as markdown. Parse a storyfold,
- * render it as an outline page, and let the stage script (`storyfold/storyfold.js`)
+ * Paperstage: presentations in layers, written as markdown. Parse a paperstage,
+ * render it as an outline page, and let the stage script (`paperstage/paperstage.js`)
  * play it; or render a whole self-contained page in one call.
  */
 export {
@@ -18,7 +18,7 @@ export {
   VIEWS,
   firstHeading,
   parseAttributes,
-  parseStoryfold,
+  parsePaperstage,
   plainLabel,
   sideOf,
   slugify,
@@ -35,27 +35,27 @@ export {
   type ScreenMove,
   type Side,
   type Size,
-  type StoryfoldModel,
+  type PaperstageModel,
   type ThreadPart,
 } from "./parse";
 export {
   STAGE_FONTS,
   STAGE_NAME,
-  STORYFOLD_STAGES,
-  storyfoldMetadataSchema,
-  storyfoldStatusSchema,
-  type StoryfoldMetadata,
-  type StoryfoldStage,
+  PAPERSTAGE_STAGES,
+  paperstageMetadataSchema,
+  paperstageStatusSchema,
+  type PaperstageMetadata,
+  type PaperstageStage,
 } from "./metadata";
-export { renderStoryfold, renderOptionsSchema, type RenderOptions } from "./render";
+export { renderPaperstage, renderOptionsSchema, type RenderOptions } from "./render";
 export {
-  readStoryfold,
+  readPaperstage,
   renderPage,
   type PageOptions,
-  type StoryfoldFileMetadata,
+  type PaperstageFileMetadata,
 } from "./page";
 
-/** The stylesheet every storyfold page needs, with the built-in stages. */
-export const storyfoldCss: string = css;
+/** The stylesheet every paperstage page needs, with the built-in stages. */
+export const paperstageCss: string = css;
 /** The stage script that plays the outline; inline it or serve it as a file. */
-export const storyfoldScript: string = script;
+export const paperstageScript: string = script;

@@ -3,7 +3,7 @@
 // Needs a Chromium for playwright-core; set CHROME to use another browser.
 // SCALE (default 4) sets the size against the drawing; OUT writes the PNGs
 // elsewhere, PREFIX before their names, ONLY limits it to some drawings:
-// for a brain, `SCALE=2 OUT=<brain-data>/image PREFIX=storyfold-`.
+// for a brain, `SCALE=2 OUT=<brain-data>/image PREFIX=paperstage-`.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright-core";

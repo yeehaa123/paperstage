@@ -1,5 +1,5 @@
 /**
- * The storyfold parser: a markdown outline becomes screens, details, faces and
+ * The paperstage parser: a markdown outline becomes screens, details, faces and
  * parts, and the path through them. It never throws on content: anything it
  * does not understand is ignored and reported as a warning, so a hand-written
  * file always shows.
@@ -154,7 +154,7 @@ export interface PathEntry {
   recall?: true;
 }
 
-export interface StoryfoldModel {
+export interface PaperstageModel {
   screens: Screen[];
   path: PathEntry[];
   warnings: string[];
@@ -170,7 +170,7 @@ const COMMENT = /<!--[\s\S]*?-->/g;
 /**
  * A comment opener inside code, masked so no directive scan, comment strip or
  * face split sees it; blocks get it back in their markdown. Code is where a
- * storyfold shows its own syntax.
+ * paperstage shows its own syntax.
  */
 const MASKED = "\u0000!--";
 
@@ -573,8 +573,8 @@ function parseScreen(
   };
 }
 
-/** Parse a storyfold's body (no frontmatter) into its screens and path. */
-export function parseStoryfold(body: string): StoryfoldModel {
+/** Parse a paperstage's body (no frontmatter) into its screens and path. */
+export function parsePaperstage(body: string): PaperstageModel {
   const warnings: string[] = [];
   const { curtain, screens, recalls } = outline(body);
 
@@ -623,7 +623,7 @@ export function parseStoryfold(body: string): StoryfoldModel {
     recallsAfter(i);
   });
 
-  // A thread or removal must name a layer somewhere in the storyfold.
+  // A thread or removal must name a layer somewhere in the paperstage.
   const faces = all.flatMap((screen) =>
     [screen, ...screen.details].flatMap((s) => s.faces),
   );

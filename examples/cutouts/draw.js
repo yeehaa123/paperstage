@@ -1,4 +1,4 @@
-// Draws the cut-outs for "How to use Storyfold": `bun examples/cutouts/draw.js`.
+// Draws the cut-outs for "How to use Paperstage": `bun examples/cutouts/draw.js`.
 // One style: flat cut paper in the night stage's warm darks, a thin ember rim
 // on the edge the lamp catches (the same shape a hair towards the lamp,
 // behind), no outlines; only the moon and the stars glow.

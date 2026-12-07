@@ -1,10 +1,10 @@
 import { STAGE_FONTS } from "./metadata";
-import { firstHeading, parseStoryfold, plainLabel } from "./parse";
-import { renderStoryfold } from "./render";
-import storyfoldScript from "./storyfold.boot.js" with { type: "text" };
+import { firstHeading, parsePaperstage, plainLabel } from "./parse";
+import { renderPaperstage } from "./render";
+import paperstageScript from "./paperstage.boot.js" with { type: "text" };
 
-/** What a storyfold file may state in its frontmatter. */
-export interface StoryfoldFileMetadata {
+/** What a paperstage file may state in its frontmatter. */
+export interface PaperstageFileMetadata {
   title: string;
   description?: string;
   author?: string;
@@ -23,12 +23,12 @@ function unquote(value: string): string {
 }
 
 /**
- * A storyfold file read into its frontmatter and its body. Only the fields a
+ * A paperstage file read into its frontmatter and its body. Only the fields a
  * page uses are read, as `key: value` lines; a file that states no title is
  * titled by its first heading, then its first screen, then "Untitled".
  */
-export function readStoryfold(text: string): {
-  metadata: StoryfoldFileMetadata;
+export function readPaperstage(text: string): {
+  metadata: PaperstageFileMetadata;
   body: string;
 } {
   const match = FRONTMATTER.exec(text);
@@ -50,7 +50,7 @@ export interface PageOptions {
   stage?: string;
   backdrop?: string;
   author?: string;
-  /** Image ids the storyfold's actors name, mapped to the URL that shows them. */
+  /** Image ids the paperstage's actors name, mapped to the URL that shows them. */
   images?: Record<string, string>;
   /** Extra CSS for the page, such as a site's own stage. */
   css?: string;
@@ -60,24 +60,24 @@ const escapeText = (text: string): string =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /**
- * A storyfold file as a whole, self-contained page: the outline, its
+ * A paperstage file as a whole, self-contained page: the outline, its
  * stylesheet and the stage script that plays it, with nothing to load.
  */
 export function renderPage(text: string, options: PageOptions = {}): string {
-  const { metadata, body } = readStoryfold(text);
+  const { metadata, body } = readPaperstage(text);
   const stage = options.stage ?? metadata.stage;
   const backdrop = options.backdrop ?? metadata.backdrop;
   const author = options.author ?? metadata.author;
-  const storyfold = renderStoryfold({
+  const paperstage = renderPaperstage({
     title: metadata.title,
-    model: parseStoryfold(body),
+    model: parsePaperstage(body),
     images: options.images ?? {},
     ...(stage ? { stage } : {}),
     ...(backdrop ? { backdrop } : {}),
     ...(author ? { author } : {}),
   });
   // The script travels inline; no "</script" in it may end the element.
-  const script = storyfoldScript.replace(/<\/script/gi, "<\\/script");
+  const script = paperstageScript.replace(/<\/script/gi, "<\\/script");
   const fonts = stage && STAGE_FONTS[stage];
   const fontLink = fonts
     ? `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="${fonts.replace(/&/g, "&amp;")}">`
@@ -94,7 +94,7 @@ export function renderPage(text: string, options: PageOptions = {}): string {
 <style>html,body{margin:0;height:100%}</style>${fontLink}${extra}
 </head>
 <body>
-${storyfold}
+${paperstage}
 <script>${script}</script>
 </body>
 </html>

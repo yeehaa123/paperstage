@@ -1,10 +1,10 @@
 ---
-title: How to use Storyfold
+title: How to use Paperstage
 stage: riso
-description: A storyfold is a markdown outline that plays like a stage of cut-out layers. This one builds a landscape, takes it apart, and builds it back a move at a time.
+description: A paperstage is a markdown outline that plays like a stage of cut-out layers. This one builds a landscape, takes it apart, and builds it back a move at a time.
 ---
 
-# How to use Storyfold
+# How to use Paperstage
 
 Write an outline in _markdown_. It plays like a stage.
 
@@ -12,13 +12,13 @@ Write an outline in _markdown_. It plays like a stage.
 
 <!-- .screen: heading="hidden" -->
 
-<!-- .actor: id="mountains" src="storyfold-mountains" alt="A far range of mountains" place="bottom" size="full" depth="back" enter="rise" keep -->
-<!-- .actor: id="moon" src="storyfold-moon" alt="The moon" place="top-right" size="s" depth="back" enter="drop" beat="1" keep -->
-<!-- .actor: id="hills" src="storyfold-hills" alt="Rolling hills" place="bottom" size="full" enter="rise" beat="1" keep -->
-<!-- .actor: id="pines" src="storyfold-pines" alt="A stand of pines" place="bottom-left" size="l" depth="front" enter="grow" pivot="bottom" beat="2" keep -->
-<!-- .actor: id="s1" src="storyfold-star" alt="A star" place="top-left" size="xs" enter="pop" beat="3" keep -->
-<!-- .actor: id="s2" src="storyfold-star" alt="A star" place="top" size="xs" enter="pop" beat="3" keep -->
-<!-- .actor: id="s3" src="storyfold-star" alt="A star" place="left" size="xs" enter="pop" beat="3" keep -->
+<!-- .actor: id="mountains" src="paperstage-mountains" alt="A far range of mountains" place="bottom" size="full" depth="back" enter="rise" keep -->
+<!-- .actor: id="moon" src="paperstage-moon" alt="The moon" place="top-right" size="s" depth="back" enter="drop" beat="1" keep -->
+<!-- .actor: id="hills" src="paperstage-hills" alt="Rolling hills" place="bottom" size="full" enter="rise" beat="1" keep -->
+<!-- .actor: id="pines" src="paperstage-pines" alt="A stand of pines" place="bottom-left" size="l" depth="front" enter="grow" pivot="bottom" beat="2" keep -->
+<!-- .actor: id="s1" src="paperstage-star" alt="A star" place="top-left" size="xs" enter="pop" beat="3" keep -->
+<!-- .actor: id="s2" src="paperstage-star" alt="A star" place="top" size="xs" enter="pop" beat="3" keep -->
+<!-- .actor: id="s3" src="paperstage-star" alt="A star" place="left" size="xs" enter="pop" beat="3" keep -->
 <!-- .thread: from="s1" to="s2" straight keep id="t1" beat="4" -->
 <!-- .thread: from="s1" to="s3" straight keep id="t2" beat="4" -->
 
@@ -46,7 +46,7 @@ An empty stage. Now build it back, one move at a time.
 
 ## Every heading is a screen
 
-<!-- .actor: id="mountains" src="storyfold-mountains" alt="A far range of mountains" place="bottom" size="full" depth="back" enter="rise" keep -->
+<!-- .actor: id="mountains" src="paperstage-mountains" alt="A far range of mountains" place="bottom" size="full" depth="back" enter="rise" keep -->
 
 <!-- .place: center beat="1" -->
 
@@ -58,7 +58,7 @@ A `##` heading starts a screen, and what you write under it comes on as its laye
 
 ## Pictures are layers too
 
-<!-- .actor: id="hills" src="storyfold-hills" alt="Rolling hills" place="bottom" size="full" enter="rise" keep -->
+<!-- .actor: id="hills" src="paperstage-hills" alt="Rolling hills" place="bottom" size="full" enter="rise" keep -->
 
 <!-- .place: center beat="1" -->
 
@@ -71,7 +71,7 @@ A cut-out, an image with a transparent background, enters with a move: rise, dro
 
 ## Everything has a place
 
-<!-- .actor: id="moon" src="storyfold-moon" alt="The moon" place="top-right" size="s" depth="back" enter="drop" keep -->
+<!-- .actor: id="moon" src="paperstage-moon" alt="The moon" place="top-right" size="s" depth="back" enter="drop" keep -->
 
 <!-- .place: center beat="1" -->
 
@@ -83,9 +83,9 @@ Words and pictures slide in from the edge they are placed at: the sides, the top
 
 ## A beat at a time
 
-<!-- .actor: id="s1" src="storyfold-star" alt="A star" place="top-left" size="xs" enter="pop" keep -->
-<!-- .actor: id="s2" src="storyfold-star" alt="A star" place="top" size="xs" enter="pop" beat="1" keep -->
-<!-- .actor: id="s3" src="storyfold-star" alt="A star" place="left" size="xs" enter="pop" beat="2" keep -->
+<!-- .actor: id="s1" src="paperstage-star" alt="A star" place="top-left" size="xs" enter="pop" keep -->
+<!-- .actor: id="s2" src="paperstage-star" alt="A star" place="top" size="xs" enter="pop" beat="1" keep -->
+<!-- .actor: id="s3" src="paperstage-star" alt="A star" place="left" size="xs" enter="pop" beat="2" keep -->
 
 <!-- .place: center -->
 
@@ -97,7 +97,7 @@ A beat holds a layer back until the next press, so a scene, or an argument, buil
 
 ## Keep a layer in view
 
-<!-- .actor: id="pines" src="storyfold-pines" alt="A stand of pines" place="bottom-left" size="l" depth="front" enter="grow" pivot="bottom" keep -->
+<!-- .actor: id="pines" src="paperstage-pines" alt="A stand of pines" place="bottom-left" size="l" depth="front" enter="grow" pivot="bottom" keep -->
 
 <!-- .place: center beat="1" -->
 
@@ -110,7 +110,7 @@ A kept layer stays through the next screens: that is how this scene comes back. 
 
 ## Take one off
 
-<!-- .actor: id="cloud" src="storyfold-cloud" alt="A cloud in front of the moon" place="top-right" size="m" enter="drop" -->
+<!-- .actor: id="cloud" src="paperstage-cloud" alt="A cloud in front of the moon" place="top-right" size="m" enter="drop" -->
 
 <!-- .remove: cloud beat="1" -->
 
@@ -156,7 +156,7 @@ A `###` heading holds detail behind its screen, opened only when someone asks. O
 
 ### What sits behind
 
-The figures, the evidence and the long version. The same storyfold runs three minutes or thirty.
+The figures, the evidence and the long version. The same paperstage runs three minutes or thirty.
 
 ## Lines between ideas
 
@@ -179,4 +179,4 @@ A thread joins two named layers: a line of light, or, without `straight`, a line
 
 The whole stage is back, and now you know how it was made.
 
-[Write a storyfold →](/storyfold/new)
+[Write a paperstage →](/paperstage/new)

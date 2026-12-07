@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { readStoryfold, renderPage } from "../src/page";
+import { readPaperstage, renderPage } from "../src/page";
 
 const TEXT = `---
 title: "Notes, in layers"
@@ -17,9 +17,9 @@ Opening line.
 First screen.
 `;
 
-describe("reading a storyfold file", () => {
+describe("reading a paperstage file", () => {
   it("takes its frontmatter and leaves the body", () => {
-    const { metadata, body } = readStoryfold(TEXT);
+    const { metadata, body } = readPaperstage(TEXT);
     expect(metadata).toEqual({
       title: "Notes, in layers",
       stage: "night",
@@ -30,20 +30,20 @@ describe("reading a storyfold file", () => {
   });
 
   it("reads a file without frontmatter as all body, titled by its first heading", () => {
-    const { metadata, body } = readStoryfold("# Plain\n\n## One\n");
+    const { metadata, body } = readPaperstage("# Plain\n\n## One\n");
     expect(metadata).toEqual({ title: "Plain" });
     expect(body).toBe("# Plain\n\n## One\n");
   });
 
-  it("names an untitled storyfold by its first screen, then Untitled", () => {
-    expect(readStoryfold("## Only a screen\n").metadata.title).toBe(
+  it("names an untitled paperstage by its first screen, then Untitled", () => {
+    expect(readPaperstage("## Only a screen\n").metadata.title).toBe(
       "Only a screen",
     );
-    expect(readStoryfold("text").metadata.title).toBe("Untitled");
+    expect(readPaperstage("text").metadata.title).toBe("Untitled");
   });
 });
 
-describe("a storyfold as a page", () => {
+describe("a paperstage as a page", () => {
   const page = renderPage(TEXT);
 
   it("is a whole document, titled and dressed as its frontmatter says", () => {
@@ -51,15 +51,15 @@ describe("a storyfold as a page", () => {
     expect(page).toContain("<title>Notes, in layers</title>");
     expect(page).toContain('name="viewport"');
     expect(page).toContain('data-stage="night"');
-    expect(page).toContain('<section class="sf-screen" id="one"');
-    expect(page).not.toContain('class="sf-ridge');
+    expect(page).toContain('<section class="ps-screen" id="one"');
+    expect(page).not.toContain('class="ps-ridge');
   });
 
   it("carries the stage script inline, which no line in it can close early", () => {
     const scripts = page.match(/<script>/g) ?? [];
     expect(scripts).toHaveLength(1);
     const script = page.slice(page.indexOf("<script>"));
-    expect(script).toContain("class Storyfold");
+    expect(script).toContain("class Paperstage");
     expect(script.indexOf("</script>")).toBe(script.lastIndexOf("</script>"));
   });
 

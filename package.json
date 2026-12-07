@@ -1,20 +1,20 @@
 {
-  "name": "storyfold",
-  "version": "0.1.2",
+  "name": "paperstage",
+  "version": "0.2.0",
   "description": "Presentations in layers, written as markdown: screens that keep their place, turn over and hold detail behind them.",
   "license": "Apache-2.0",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/yeehaa123/storyfold.git"
+    "url": "git+https://github.com/yeehaa123/paperstage.git"
   },
   "exports": {
     ".": {
       "types": "./lib/index.d.ts",
       "default": "./lib/index.js"
     },
-    "./storyfold.css": "./lib/storyfold.css",
-    "./storyfold.js": "./lib/storyfold.js"
+    "./paperstage.css": "./lib/paperstage.css",
+    "./paperstage.js": "./lib/paperstage.js"
   },
   "files": [
     "lib",
@@ -26,7 +26,7 @@
   "scripts": {
     "test": "bun test",
     "typecheck": "tsc --noEmit",
-    "build": "rm -rf lib && bun build src/index.ts --outdir lib --target node --format esm --external marked --external zod && tsc -p tsconfig.build.json && cp src/storyfold.css lib/storyfold.css && cp src/storyfold.boot.js lib/storyfold.js",
+    "build": "rm -rf lib && bun build src/index.ts --outdir lib --target node --format esm --external marked --external zod && tsc -p tsconfig.build.json && cp src/paperstage.css lib/paperstage.css && cp src/paperstage.boot.js lib/paperstage.js",
     "prepublishOnly": "bun run test && bun run build"
   },
   "dependencies": {
@@ -47,5 +47,5 @@
     "storytelling",
     "layers"
   ],
-  "homepage": "https://storyfold.tech"
+  "homepage": "https://paperstage.tech"
 }

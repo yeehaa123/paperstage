@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { parseAttributes, parseStoryfold, sideOf, slugify } from "../src/parse";
+import { parseAttributes, parsePaperstage, sideOf, slugify } from "../src/parse";
 
 const EXAMPLE = `# How a brain works
 
@@ -44,8 +44,8 @@ Your files stay yours.
 <!-- .recall: files -->
 `;
 
-describe("parseStoryfold", () => {
-  const model = parseStoryfold(EXAMPLE);
+describe("parsePaperstage", () => {
+  const model = parsePaperstage(EXAMPLE);
 
   it("reads the curtain, the screens in order and the details behind them", () => {
     expect(model.screens.map((s) => s.id)).toEqual([
@@ -137,7 +137,7 @@ describe("parseStoryfold", () => {
   });
 
   it("skips a recall that names no screen, and says which line", () => {
-    const result = parseStoryfold(
+    const result = parsePaperstage(
       "## One\n\nhi\n\n<!-- .recall: nowhere -->\n",
     );
     expect(result.path).toEqual([{ screen: 0 }]);
@@ -147,7 +147,7 @@ describe("parseStoryfold", () => {
   });
 
   it("never throws: unknown values fall back and are reported", () => {
-    const result = parseStoryfold(
+    const result = parsePaperstage(
       [
         "## One",
         '<!-- .screen: role="bogus" move="spin" heading="nowhere" -->',
@@ -181,19 +181,19 @@ describe("parseStoryfold", () => {
   });
 
   it("leaves headings inside code fences alone", () => {
-    const result = parseStoryfold("## Code\n\n```md\n## Not a screen\n```\n");
+    const result = parsePaperstage("## Code\n\n```md\n## Not a screen\n```\n");
     expect(result.screens.map((s) => s.title)).toEqual(["Code"]);
   });
 
   it("makes repeated headings unique, and has no curtain when nothing precedes the first screen", () => {
-    const result = parseStoryfold("## Same\n\na\n\n## Same\n\nb\n");
+    const result = parsePaperstage("## Same\n\na\n\n## Same\n\nb\n");
     expect(result.screens.map((s) => s.id)).toEqual(["same", "same-2"]);
     expect(result.path).toEqual([{ screen: 0 }, { screen: 1 }]);
   });
 });
 
 describe("layers", () => {
-  const model = parseStoryfold(
+  const model = parsePaperstage(
     [
       "## One",
       '<!-- .place: left keep id="files" -->',
@@ -243,8 +243,8 @@ describe("layers", () => {
     expect(sideOf("center")).toBe("bottom");
   });
 
-  it("warns when a thread or a removal names no layer in the storyfold", () => {
-    const result = parseStoryfold(
+  it("warns when a thread or a removal names no layer in the paperstage", () => {
+    const result = parsePaperstage(
       [
         "## One",
         '<!-- .place: left keep id="files" -->',
@@ -267,7 +267,7 @@ describe("layers", () => {
   });
 
   it("reports an unknown edge and a nameless removal", () => {
-    const result = parseStoryfold(
+    const result = parsePaperstage(
       '## A\n<!-- .place: from="above" -->\nA.\n<!-- .remove: -->\n',
     );
     expect(result.warnings).toEqual([
@@ -295,7 +295,7 @@ describe("attributes and slugs", () => {
 });
 
 describe("the Rizom theatre: threads, views, depth, joints", () => {
-  const model = parseStoryfold(`# Title
+  const model = parsePaperstage(`# Title
 
 <!-- .screen: view="down" -->
 
@@ -337,7 +337,7 @@ Nothing new.
   });
 
   it("ignores a thread without both ends, and says so", () => {
-    const broken = parseStoryfold(`## A\n\n<!-- .thread: from="a" -->\n`);
+    const broken = parsePaperstage(`## A\n\n<!-- .thread: from="a" -->\n`);
     expect(
       broken.screens[0]?.faces[0]?.parts.some((p) => p.kind === "thread"),
     ).toBe(false);
@@ -348,7 +348,7 @@ Nothing new.
 
   it("reads where a screen looks; a screen that names none holds the last", () => {
     expect(model.screens.map((s) => s.view)).toEqual(["down", "up", undefined]);
-    const bad = parseStoryfold(`## A\n\n<!-- .screen: view="sideways" -->\n`);
+    const bad = parsePaperstage(`## A\n\n<!-- .screen: view="sideways" -->\n`);
     expect(bad.warnings).toContain(
       'Unknown view "sideways", using the default.',
     );
@@ -375,7 +375,7 @@ describe("quoted values", () => {
 
 describe("directives in code", () => {
   it("leaves a directive inside a fenced or inline code block as text", () => {
-    const model = parseStoryfold(
+    const model = parsePaperstage(
       '## Keep\n\nWrite `<!-- .place: right -->` to place a layer:\n\n```md\n<!-- .place: right keep id="x" -->\nText.\n<!-- .back -->\n```\n',
     );
     const screen = model.screens[0];

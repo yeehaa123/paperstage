@@ -1,7 +1,7 @@
 /**
- * Storyfold renderer, served at /scripts/storyfold.js on routes that render the
- * storyfold-detail template. The page reads as an outline without it; it turns
- * the outline into the live storyfold: layers that slide in from the edge they
+ * Paperstage renderer, served at /scripts/paperstage.js on routes that render the
+ * paperstage-detail template. The page reads as an outline without it; it turns
+ * the outline into the live paperstage: layers that slide in from the edge they
  * are attached to, stack at their anchor with the newest in front, and come
  * off one by one, revealing what stands behind.
  *
@@ -154,24 +154,24 @@
     ],
   };
 
-  /** Whether parts move smoothly instead of in stop-motion steps: the stage's `--sf-motion`. */
+  /** Whether parts move smoothly instead of in stop-motion steps: the stage's `--ps-motion`. */
   let smoothMoves = false;
 
   /**
    * A stage's switches, read from its stylesheet: a stage is a rule
-   * `.storyfold[data-stage="name"]` that sets the `--sf-*` tokens and these,
+   * `.paperstage[data-stage="name"]` that sets the `--ps-*` tokens and these,
    * so a site's theme can define one. Unset, they are the paper stage's.
    */
   function readSwitches(root) {
     const style = getComputedStyle(root);
     const value = (name) => style.getPropertyValue(name).trim();
     return {
-      stage: value("--sf-stage"),
-      smooth: value("--sf-motion") === "smooth",
-      dark: value("--sf-pushed-back") === "dark",
-      fade: value("--sf-pushed-back") === "fade",
-      lamp: value("--sf-spotlight") === "on",
-      set: value("--sf-flats") === "on",
+      stage: value("--ps-stage"),
+      smooth: value("--ps-motion") === "smooth",
+      dark: value("--ps-pushed-back") === "dark",
+      fade: value("--ps-pushed-back") === "fade",
+      lamp: value("--ps-spotlight") === "on",
+      set: value("--ps-flats") === "on",
     };
   }
   const SMOOTH = "cubic-bezier(0.22, 1, 0.36, 1)";
@@ -210,7 +210,7 @@
     return value === undefined ? undefined : Number(value);
   }
 
-  const ASK_PATH = "/storyfold/answer";
+  const ASK_PATH = "/paperstage/answer";
   const SLIDE_IN_MS = 850;
   const SLIDE_OUT_MS = 650;
   const SLIDE_IN = "cubic-bezier(0.22, 1, 0.36, 1)";
@@ -244,20 +244,20 @@
   /** A layer as the page states it in its data attributes. */
   function readLayer(node, order) {
     const parentNode = node.parentElement
-      ? node.parentElement.closest(".sf-actor")
+      ? node.parentElement.closest(".ps-actor")
       : null;
     // An actor names its anchor; a block takes its anchor's; the backdrop rises.
-    const anchorNode = node.closest(".sf-anchor");
+    const anchorNode = node.closest(".ps-anchor");
     const place =
       node.dataset.place || (anchorNode ? anchorNode.dataset.place : "bottom");
-    const kind = node.classList.contains("sf-backdrop-layer")
+    const kind = node.classList.contains("ps-backdrop-layer")
       ? "backdrop"
-      : node.classList.contains("sf-thread")
+      : node.classList.contains("ps-thread")
         ? "thread"
-        : node.classList.contains("sf-actor")
+        : node.classList.contains("ps-actor")
           ? "actor"
           : "block";
-    const body = node.querySelector(":scope > .sf-body");
+    const body = node.querySelector(":scope > .ps-body");
     let ends;
     if (kind === "thread") {
       try {
@@ -270,7 +270,7 @@
         const svg = document.createElementNS(SVG_NS, "svg");
         for (const strand of ["main", "fine", "tendril", "tendril"]) {
           const path = document.createElementNS(SVG_NS, "path");
-          path.setAttribute("class", `sf-strand sf-${strand}`);
+          path.setAttribute("class", `ps-strand ps-${strand}`);
           path.setAttribute("pathLength", "1");
           svg.append(path);
         }
@@ -283,10 +283,10 @@
       kind,
       ends,
       straight: node.hasAttribute("data-straight"),
-      heading: node.classList.contains("sf-heading"),
+      heading: node.classList.contains("ps-heading"),
       depth: node.dataset.depth,
       onName: node.dataset.on,
-      anchor: node.closest(".sf-anchor"),
+      anchor: node.closest(".ps-anchor"),
       parentNode,
       place,
       order,
@@ -305,7 +305,7 @@
 
   function readFaces(screenNode) {
     return [
-      ...screenNode.querySelectorAll(":scope > .sf-flipper > .sf-face"),
+      ...screenNode.querySelectorAll(":scope > .ps-flipper > .ps-face"),
     ].map((face) => {
       let removes = [];
       try {
@@ -313,7 +313,7 @@
       } catch {
         removes = [];
       }
-      const layers = [...face.querySelectorAll(".sf-part")].map(readLayer);
+      const layers = [...face.querySelectorAll(".ps-part")].map(readLayer);
       // A child actor belongs to the layer it is on.
       for (const layer of layers) {
         if (layer.parentNode)
@@ -333,7 +333,7 @@
 
   /** Move a layer on or off: slide from its edge, its own move, or a counter's turn. */
   /**
-   * Keeps the address in step with the storyfold, where the page has one: a
+   * Keeps the address in step with the paperstage, where the page has one: a
    * sandboxed frame (about:srcdoc) has no address to keep, and plays on.
    */
   function remember(url) {
@@ -605,7 +605,7 @@
     ];
   }
 
-  class Storyfold {
+  class Paperstage {
     constructor(root) {
       this.root = root;
       this.title = root.dataset.title || document.title;
@@ -620,12 +620,12 @@
       const stated = root.dataset.stage;
       if (stated && switches.stage !== stated)
         console.warn(
-          `Storyfold: stage "${stated}" is not defined on this site; showing it on paper.`,
+          `Paperstage: stage "${stated}" is not defined on this site; showing it on paper.`,
         );
-      this.stage = root.querySelector(".sf-stage");
-      const pathNode = root.querySelector(".sf-path");
+      this.stage = root.querySelector(".ps-stage");
+      const pathNode = root.querySelector(".ps-path");
       const screenNodes = [
-        ...this.stage.querySelectorAll(":scope > .sf-screen:not(.sf-detail)"),
+        ...this.stage.querySelectorAll(":scope > .ps-screen:not(.ps-detail)"),
       ];
       this.screens = screenNodes.map((node) => ({
         node,
@@ -645,7 +645,7 @@
         screen.viewIs = view;
       }
       this.hasViews = this.screens.some((screen) => screen.view);
-      for (const node of this.stage.querySelectorAll(":scope > .sf-detail")) {
+      for (const node of this.stage.querySelectorAll(":scope > .ps-detail")) {
         const parent = this.screens[Number(node.dataset.parent)];
         if (!parent) continue;
         const face = readFaces(node)[0];
@@ -788,21 +788,21 @@
     build() {
       // Everything that plays stands in one world; a view moves it as flown
       // scenery moves, while the words, the lamp and the night stay put.
-      this.world = el("div", "sf-world");
+      this.world = el("div", "ps-world");
       if (this.hasViews) this.world.classList.add("is-tall");
-      this.world.append(...this.stage.querySelectorAll(":scope > .sf-screen"));
+      this.world.append(...this.stage.querySelectorAll(":scope > .ps-screen"));
       this.stage.append(this.world);
       if (this.hasSet) {
-        const set = el("div", "sf-set");
+        const set = el("div", "ps-set");
         set.setAttribute("aria-hidden", "true");
         set.append(
-          el("div", "sf-flat sf-flat-far"),
-          el("div", "sf-flat sf-flat-middle"),
+          el("div", "ps-flat ps-flat-far"),
+          el("div", "ps-flat ps-flat-middle"),
         );
         this.world.prepend(set);
       }
       if (this.hasLamp) {
-        this.lamp = el("div", "sf-lamp sf-fixed");
+        this.lamp = el("div", "ps-lamp ps-fixed");
         this.lamp.setAttribute("aria-hidden", "true");
         this.world.append(this.lamp);
       }
@@ -813,12 +813,12 @@
         const heading = screen.faces[0].layers.find((l) => l.heading);
         if (!heading || !heading.anchor) continue;
         const back = screen.node.querySelector(
-          `.sf-face[data-face="back"] > .sf-anchor[data-place="${heading.place}"]`,
+          `.ps-face[data-face="back"] > .ps-anchor[data-place="${heading.place}"]`,
         );
         if (!back) continue;
         const spacer = heading.node.cloneNode(true);
         // Sized as the heading, but no layer: it is not read as one.
-        spacer.className = "sf-block sf-heading sf-spacer";
+        spacer.className = "ps-block ps-heading ps-spacer";
         spacer.setAttribute("aria-hidden", "true");
         back.prepend(spacer);
       }
@@ -831,7 +831,7 @@
           screen.faces[0] && screen.faces[0].layers.find((l) => l.heading);
         if (heading)
           heading.node.style.setProperty(
-            "--sf-act",
+            "--ps-act",
             `"${String(act).padStart(2, "0")} — "`,
           );
       }
@@ -841,12 +841,12 @@
         this.routeThreads();
       }).observe(this.stage);
       this.keptBar = null;
-      this.controls = el("nav", "sf-controls");
-      this.controls.setAttribute("aria-label", "Storyfold controls");
+      this.controls = el("nav", "ps-controls");
+      this.controls.setAttribute("aria-label", "Paperstage controls");
       this.root.append(this.controls);
       new ResizeObserver(() => {
         this.root.style.setProperty(
-          "--sf-controls-height",
+          "--ps-controls-height",
           `${this.controls.offsetHeight}px`,
         );
       }).observe(this.controls);
@@ -859,7 +859,7 @@
 
     /** Whether the viewer may ask during this showing: a signed-in presenter. */
     probeAsk() {
-      if (!this.root.dataset.storyfoldId || !window.fetch) return;
+      if (!this.root.dataset.paperstageId || !window.fetch) return;
       fetch(ASK_PATH, { credentials: "same-origin" })
         .then((response) => {
           this.canAsk = response.status === 204;
@@ -871,7 +871,7 @@
     /** Ask a question; the answer becomes a detail screen behind this one, for this showing. */
     ask() {
       if (!this.canAsk || this.asking) return;
-      const form = el("form", "sf-ask");
+      const form = el("form", "ps-ask");
       const input = el("input");
       input.type = "text";
       input.name = "question";
@@ -882,7 +882,7 @@
       submit.type = "submit";
       const cancel = el("button", "", "Cancel");
       cancel.type = "button";
-      const status = el("p", "sf-ask-status");
+      const status = el("p", "ps-ask-status");
       form.append(input, submit, cancel, status);
       const close = () => {
         form.remove();
@@ -906,7 +906,7 @@
           credentials: "same-origin",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            storyfold: this.root.dataset.storyfoldId,
+            paperstage: this.root.dataset.paperstageId,
             screen: screen.id,
             question,
           }),
@@ -936,30 +936,30 @@
     /** An answer as a detail screen of a screen, in this browser only. */
     addAnswer(s, question, answer) {
       const screen = this.screens[s];
-      const section = el("section", "sf-screen sf-detail sf-answer");
+      const section = el("section", "ps-screen ps-detail ps-answer");
       section.id = `${screen.id}--answer-${screen.details.length + 1}`;
       section.dataset.label = answer.heading;
-      const flipper = el("div", "sf-flipper");
-      const face = el("div", "sf-face");
+      const flipper = el("div", "ps-flipper");
+      const face = el("div", "ps-face");
       face.dataset.face = "front";
-      const anchor = el("div", "sf-anchor");
+      const anchor = el("div", "ps-anchor");
       anchor.dataset.place = "center";
-      const heading = el("div", "sf-part sf-block sf-heading");
-      const headingBody = el("div", "sf-body");
+      const heading = el("div", "ps-part ps-block ps-heading");
+      const headingBody = el("div", "ps-body");
       const h3 = el("h3", "", answer.heading);
       headingBody.append(h3);
       heading.append(headingBody);
-      const block = el("div", "sf-part sf-block");
-      const body = el("div", "sf-body");
-      const asked = el("p", "sf-asked", `“${question}”`);
-      const prose = el("div", "sf-prose");
+      const block = el("div", "ps-part ps-block");
+      const body = el("div", "ps-body");
+      const asked = el("p", "ps-asked", `“${question}”`);
+      const prose = el("div", "ps-prose");
       // Rendered and sanitized by the brain from the model's plain markdown.
       prose.innerHTML = typeof answer.html === "string" ? answer.html : "";
       body.append(asked, prose);
       if (Array.isArray(answer.sources) && answer.sources.length) {
         const sources = el(
           "p",
-          "sf-sources",
+          "ps-sources",
           `From: ${answer.sources.map((source) => source.title).join(" · ")}`,
         );
         body.append(sources);
@@ -1102,7 +1102,7 @@
             Math.max(anchorZ.get(layer.anchor) || 0, z),
           );
       }
-      for (const anchor of this.stage.querySelectorAll(".sf-anchor"))
+      for (const anchor of this.stage.querySelectorAll(".ps-anchor"))
         anchor.style.zIndex = anchorZ.has(anchor)
           ? String(anchorZ.get(anchor))
           : "";
@@ -1169,14 +1169,14 @@
      * with long lines, the row stacks top to bottom instead: the top row
      * from the top edge down, the bottom row from the bottom edge up, the
      * middle row centred and below the top row. Anchors at one place still
-     * overlap, as a stack does. Each anchor moves by --sf-shift.
+     * overlap, as a stack does. Each anchor moves by --ps-shift.
      */
     stackRows() {
-      const anchors = [...this.stage.querySelectorAll(".sf-anchor")];
+      const anchors = [...this.stage.querySelectorAll(".ps-anchor")];
       const standing = anchors.filter((a) => a.querySelector(".is-on"));
       for (const anchor of anchors)
         if (!standing.includes(anchor))
-          anchor.style.removeProperty("--sf-shift");
+          anchor.style.removeProperty("--ps-shift");
       // How far an anchor stands moved now, mid-transition or not.
       const shiftOf = (a) => parseFloat(getComputedStyle(a).marginTop) || 0;
       const top = this.stage.getBoundingClientRect().top;
@@ -1206,7 +1206,7 @@
         );
       const move = (p, y) =>
         p.at.forEach((a) =>
-          a.style.setProperty("--sf-shift", `${y - p.natural}px`),
+          a.style.setProperty("--ps-shift", `${y - p.natural}px`),
         );
       const still = (places) => places.forEach((p) => move(p, p.natural));
 
@@ -1245,7 +1245,7 @@
     }
 
     /**
-     * Where the words at the top end, as --sf-words-bottom on the stage: a
+     * Where the words at the top end, as --ps-words-bottom on the stage: a
      * portrait stage stands its players hung from the top below them, so a
      * light never sits in the narration and no thread crosses it. A top
      * anchor counts with all its words, those of later beats included, so
@@ -1254,12 +1254,12 @@
     markWords() {
       const top = this.stage.getBoundingClientRect().top;
       const bottoms = [
-        ...this.stage.querySelectorAll('.sf-anchor[data-place^="top"]'),
+        ...this.stage.querySelectorAll('.ps-anchor[data-place^="top"]'),
       ]
         .filter((anchor) => anchor.querySelector(".is-on"))
         .map((anchor) => anchor.getBoundingClientRect().bottom - top);
       this.stage.style.setProperty(
-        "--sf-words-bottom",
+        "--ps-words-bottom",
         `${Math.max(0, ...bottoms)}px`,
       );
     }
@@ -1273,11 +1273,11 @@
       const reach = Math.min(height, this.stage.clientWidth * 0.625);
       this.viewTarget = (VIEW_SHIFT[view] || 0) * reach;
       const world = this.world;
-      world.style.setProperty("--sf-below", `${-VIEW_SHIFT.down * reach}px`);
-      world.style.setProperty("--sf-above", `${VIEW_SHIFT.up * reach}px`);
-      world.style.setProperty("--sf-stage-h", `${height}px`);
+      world.style.setProperty("--ps-below", `${-VIEW_SHIFT.down * reach}px`);
+      world.style.setProperty("--ps-above", `${VIEW_SHIFT.up * reach}px`);
+      world.style.setProperty("--ps-stage-h", `${height}px`);
       world.classList.toggle("is-still", !animate || reducedMotion.matches);
-      world.style.setProperty("--sf-view", `${this.viewTarget}px`);
+      world.style.setProperty("--ps-view", `${this.viewTarget}px`);
     }
 
     /** Where the world stands now, mid-move or not. */
@@ -1315,8 +1315,8 @@
         ({ x, y } = this.lampAt);
       }
       this.lampAt = { x, y };
-      this.stage.style.setProperty("--sf-lamp-x", `${x.toFixed(1)}%`);
-      this.stage.style.setProperty("--sf-lamp-y", `${y.toFixed(1)}%`);
+      this.stage.style.setProperty("--ps-lamp-x", `${x.toFixed(1)}%`);
+      this.stage.style.setProperty("--ps-lamp-y", `${y.toFixed(1)}%`);
     }
 
     applyDetails(animate) {
@@ -1435,17 +1435,17 @@
       const { s } = this.step;
       const screen = this.screens[s];
 
-      const nav = el("div", "sf-nav");
-      const prev = button("←", () => this.prev(), "sf-prev");
+      const nav = el("div", "ps-nav");
+      const prev = button("←", () => this.prev(), "ps-prev");
       prev.setAttribute("aria-label", "Back");
       const nextLabel = this.nextLabel();
-      const next = button(`${nextLabel} →`, () => this.next(), "sf-next");
+      const next = button(`${nextLabel} →`, () => this.next(), "ps-next");
       // Where it leads is its own part, which a narrow bar leaves out.
       const where = nextLabel.match(/^(Next|Recall)(: .+)$/);
       if (where) {
         next.replaceChildren(
           where[1],
-          el("span", "sf-next-where", where[2]),
+          el("span", "ps-next-where", where[2]),
           " →",
         );
       }
@@ -1453,13 +1453,13 @@
         this.position === this.steps.length - 1 && this.detail === null;
       nav.append(prev, next);
 
-      const extra = el("div", "sf-extra");
+      const extra = el("div", "ps-extra");
       if (this.detail !== null) {
         extra.append(
           button(
-            `↑ Back to ${screen.label || "the storyfold"}`,
+            `↑ Back to ${screen.label || "the paperstage"}`,
             () => this.closeOverlays(),
-            "sf-back",
+            "ps-back",
           ),
         );
       } else {
@@ -1468,19 +1468,19 @@
             button(
               `↓ ${detail.label}`,
               () => this.openDetail(d),
-              "sf-open-detail",
+              "ps-open-detail",
             ),
           ),
         );
       }
 
-      const meta = el("div", "sf-meta");
-      const dots = el("div", "sf-dots");
+      const meta = el("div", "ps-meta");
+      const dots = el("div", "ps-dots");
       this.screens.forEach((_, j) => {
         const dot = button(
           "",
           () => this.jump(j),
-          j === s ? "sf-dot is-on" : "sf-dot",
+          j === s ? "ps-dot is-on" : "ps-dot",
         );
         dot.title = this.labelOf(j);
         dot.setAttribute("aria-label", dot.title);
@@ -1488,7 +1488,7 @@
       });
       meta.append(dots);
       if (this.canAsk)
-        meta.append(button("Ask ✦", () => this.ask(), "sf-ask-open"));
+        meta.append(button("Ask ✦", () => this.ask(), "ps-ask-open"));
       meta.append(
         button(this.mode === "present" ? "Reading mode" : "Present ▶", () =>
           this.setMode(this.mode === "present" ? "reading" : "present"),
@@ -1582,13 +1582,13 @@
   }
 
   function init() {
-    for (const root of document.querySelectorAll("[data-storyfold]")) {
+    for (const root of document.querySelectorAll("[data-paperstage]")) {
       if (root.classList.contains("is-live")) continue;
-      if (!root.querySelector(".sf-stage > .sf-screen")) continue;
-      const storyfold = new Storyfold(root);
-      if (!storyfold.steps.length) continue;
-      storyfold.start();
-      window.storyfold = storyfold;
+      if (!root.querySelector(".ps-stage > .ps-screen")) continue;
+      const paperstage = new Paperstage(root);
+      if (!paperstage.steps.length) continue;
+      paperstage.start();
+      window.paperstage = paperstage;
     }
   }
 

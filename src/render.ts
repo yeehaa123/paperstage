@@ -12,9 +12,9 @@ import {
   VIEWS,
 } from "./parse";
 import { STAGE_NAME } from "./metadata";
-import storyfoldCss from "./storyfold.css" with { type: "text" };
+import paperstageCss from "./paperstage.css" with { type: "text" };
 
-// The parsed storyfold as the caller hands it over, checked again here, since
+// The parsed paperstage as the caller hands it over, checked again here, since
 // it may have travelled as JSON.
 const timing = {
   place: z.enum(ANCHORS),
@@ -91,7 +91,7 @@ const modelSchema = z.object({
   ),
 });
 
-/** What a page is rendered from: the parsed storyfold and how to dress it. */
+/** What a page is rendered from: the parsed paperstage and how to dress it. */
 export const renderOptionsSchema = z.object({
   title: z.string(),
   model: modelSchema,
@@ -101,7 +101,7 @@ export const renderOptionsSchema = z.object({
   stage: z.string().regex(STAGE_NAME).nullable().optional().catch(undefined),
   /** An id for the page that hosts it, stated for its own scripts. */
   id: z.string().nullable().optional(),
-  /** Behind the curtain: ridges when the storyfold names none; a stage may hide it. */
+  /** Behind the curtain: ridges when the paperstage names none; a stage may hide it. */
   backdrop: z.string().nullable().optional(),
   /** Who made it: a stage may show it above the title. */
   author: z.string().nullable().optional(),
@@ -182,11 +182,11 @@ function timingAttributes(part: BlockView | ActorView): Attributes {
 }
 
 function block(part: BlockView, maker: string | undefined): string {
-  const classes = ["sf-part", "sf-block"];
-  if (part.heading) classes.push("sf-heading");
-  if (maker !== undefined) classes.push("sf-title-card");
+  const classes = ["ps-part", "ps-block"];
+  if (part.heading) classes.push("ps-heading");
+  if (maker !== undefined) classes.push("ps-title-card");
   const prose = markdown.parse(part.markdown, { async: false });
-  return `<div${attributes({ class: classes.join(" "), ...timingAttributes(part) })}><div${attributes({ class: "sf-body", "data-maker": maker || undefined })}><div class="sf-prose">${prose}</div></div></div>`;
+  return `<div${attributes({ class: classes.join(" "), ...timingAttributes(part) })}><div${attributes({ class: "ps-body", "data-maker": maker || undefined })}><div class="ps-prose">${prose}</div></div></div>`;
 }
 
 /** An image id shows the URL the caller gave for it; one it gave none for is left out rather than shown broken. */
@@ -198,7 +198,7 @@ function imageSource(src: string, images: Images): string | undefined {
 /** A line between two named layers; the script lays and draws it. */
 function thread(part: ThreadView): string {
   return `<div${attributes({
-    class: "sf-part sf-thread",
+    class: "ps-part ps-thread",
     "aria-hidden": "true",
     "data-beat": part.beat,
     "data-ends": JSON.stringify(part.ends),
@@ -207,7 +207,7 @@ function thread(part: ThreadView): string {
     "data-keep": part.keep === true,
     "data-name": part.id,
     style: layer(part.order),
-  })}><div class="sf-body"></div></div>`;
+  })}><div class="ps-body"></div></div>`;
 }
 
 function actor(
@@ -225,13 +225,13 @@ function actor(
     .map((child) => actor(child, children, images, false))
     .join("");
   return `<div${attributes({
-    class: "sf-part sf-actor",
+    class: "ps-part ps-actor",
     "data-place": part.place,
     "data-size": part.size,
     "data-on": elsewhere ? part.on : undefined,
     style: layer(part.order),
     ...timingAttributes(part),
-  })}><div class="sf-body">${image}${own}</div></div>`;
+  })}><div class="ps-body">${image}${own}</div></div>`;
 }
 
 /** The curtain's backdrop, layered into the haze behind its title. */
@@ -240,14 +240,14 @@ function backdropLayer(backdrop: string, images: Images): string {
   let body: string;
   if (backdrop === "ridges") {
     body = [3, 2, 1]
-      .map((depth) => `<div class="sf-ridge sf-ridge-${depth}"></div>`)
+      .map((depth) => `<div class="ps-ridge ps-ridge-${depth}"></div>`)
       .join("");
   } else {
     const src = imageSource(backdrop, images);
     if (src === undefined) return "";
-    body = `<img${attributes({ class: "sf-backdrop", src, alt: "" })}>`;
+    body = `<img${attributes({ class: "ps-backdrop", src, alt: "" })}>`;
   }
-  return `<div class="sf-part sf-backdrop-layer" data-beat="0" data-from="bottom" aria-hidden="true"><div class="sf-body">${body}</div></div>`;
+  return `<div class="ps-part ps-backdrop-layer" data-beat="0" data-from="bottom" aria-hidden="true"><div class="ps-body">${body}</div></div>`;
 }
 
 /** One face: text blocks grouped at their anchors, actors nested on their parents. */
@@ -281,13 +281,13 @@ function face(
   const placed = [...anchors]
     .map(
       ([place, blocks]) =>
-        `<div${attributes({ class: "sf-anchor", "data-place": place, style: layer(blocks[0]?.order ?? 0) })}>${blocks
+        `<div${attributes({ class: "ps-anchor", "data-place": place, style: layer(blocks[0]?.order ?? 0) })}>${blocks
           .map((b) => block(b, maker))
           .join("")}</div>`,
     )
     .join("");
   return `<div${attributes({
-    class: "sf-face",
+    class: "ps-face",
     "data-face": side,
     "data-removes":
       view.removes.length > 0 ? JSON.stringify(view.removes) : undefined,
@@ -303,9 +303,9 @@ function screen(
   options: { backdrop?: string; detailOf?: number; maker?: string },
 ): string {
   const { backdrop, detailOf, maker } = options;
-  const classes = ["sf-screen"];
-  if (!view.title) classes.push("sf-curtain");
-  if (detailOf !== undefined) classes.push("sf-detail");
+  const classes = ["ps-screen"];
+  if (!view.title) classes.push("ps-curtain");
+  if (detailOf !== undefined) classes.push("ps-detail");
   const curtain = !view.title && detailOf === undefined;
   const faces = view.faces
     .map((f, i) =>
@@ -328,7 +328,7 @@ function screen(
     "data-clear": view.clear,
     "data-view": view.view,
     "data-parent": detailOf,
-  })}><div class="sf-flipper">${faces}</div></section>`;
+  })}><div class="ps-flipper">${faces}</div></section>`;
 }
 
 /** Script-safe JSON: a `<` never closes the script element. */
@@ -336,14 +336,14 @@ const scriptJson = (value: unknown): string =>
   JSON.stringify(value).replace(/</g, "\\u003c");
 
 /**
- * The storyfold as HTML: an outline of every screen, readable and printable as
- * it stands, which the storyfold script (`storyfold/storyfold.js`) turns into
+ * The paperstage as HTML: an outline of every screen, readable and printable as
+ * it stands, which the paperstage script (`paperstage/paperstage.js`) turns into
  * the live presentation. Its stylesheet comes with it.
  */
-export function renderStoryfold(options: unknown): string {
+export function renderPaperstage(options: unknown): string {
   const parsed = renderOptionsSchema.safeParse(options);
   if (!parsed.success) {
-    return `<div class="storyfold"><style>${storyfoldCss}</style><p style="padding:2rem">This storyfold could not be shown.</p></div>`;
+    return `<div class="paperstage"><style>${paperstageCss}</style><p style="padding:2rem">This paperstage could not be shown.</p></div>`;
   }
   const { title, model, images, stage, id, author } = parsed.data;
   const backdrop = parsed.data.backdrop ?? "ridges";
@@ -359,10 +359,10 @@ export function renderStoryfold(options: unknown): string {
     ])
     .join("");
   return `<div${attributes({
-    class: "storyfold",
-    "data-storyfold": true,
+    class: "paperstage",
+    "data-paperstage": true,
     "data-title": title,
     "data-stage": stage || undefined,
-    "data-storyfold-id": id || undefined,
-  })}><style>${storyfoldCss}</style><div class="sf-stage">${screens}</div><script type="application/json" class="sf-path">${scriptJson(model.path)}</script></div>`;
+    "data-paperstage-id": id || undefined,
+  })}><style>${paperstageCss}</style><div class="ps-stage">${screens}</div><script type="application/json" class="ps-path">${scriptJson(model.path)}</script></div>`;
 }

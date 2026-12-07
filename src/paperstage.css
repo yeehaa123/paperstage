@@ -1,0 +1,1416 @@
+/*
+ * Paperstage: two modes on one DOM.
+ * - The outline (no script, and print): every screen and face as a 16:9
+ *   page in order, details after their parent, all parts in their final place.
+ * - Live (.is-live, set by paperstage.js): a lamp-lit paper stage with flats in
+ *   depth before it. What stands further back is paler, hazier and smaller,
+ *   and follows the eye less. Text is ink on the paper.
+ * Its stage (data-stage) dresses it: paper (the default), night, or site,
+ * which takes the site's theme colours; a site's theme may define more (the
+ * rizom.ai theme defines rizom). The site's fonts are used throughout.
+ */
+.paperstage {
+  --ps-stage: paper;
+  --ps-paper: #f1e3c6;
+  --ps-lamp: #fff7e6;
+  --ps-paper-edge: #d8bd8e;
+  --ps-room: #6b4a2b;
+  --ps-ink: #1d1611;
+  --ps-ink-soft: #4a3a2c;
+  --ps-haze: #efe2c8;
+  --ps-accent: #a8281e;
+  --ps-on-accent: #fff7e6;
+  --ps-shadow: rgba(60, 32, 10, 0.32);
+  --ps-ridge-1: #312419;
+  --ps-ridge-2: #493628;
+  --ps-ridge-3: #604a35;
+  --ps-ridge-opacity-1: 0.5;
+  --ps-ridge-opacity-2: 0.32;
+  --ps-ridge-opacity-3: 0.22;
+  --ps-grain: 0.55;
+  --ps-grain-blend: multiply;
+  --ps-edge: 5vmin;
+  --ps-font-heading: var(--font-heading, Georgia, serif);
+  --ps-font-body: var(--font-sans, system-ui, sans-serif);
+  background: var(--ps-room);
+  color: var(--ps-ink);
+  font-family: var(--ps-font-body);
+}
+
+/* theatre: a paper theatre in daylight. Warm paper, indigo ink, vermilion for
+   what stands out; cut-outs in flat woodblock colours with an indigo key line.
+   At night (a dark color scheme, or a site switched to dark) the paper turns
+   deep indigo and the ink cream. Its type is Young Serif and Figtree where the
+   page loads them. */
+.paperstage[data-stage="theatre"] {
+  --ps-stage: theatre;
+  --ps-motion: smooth;
+  --ps-paper: #f5ecdb;
+  --ps-lamp: #fff8ea;
+  --ps-paper-edge: #e6d4b2;
+  --ps-room: #1f1b3d;
+  --ps-ink: #1f1b3d;
+  --ps-ink-soft: #4d4770;
+  --ps-haze: #efe3c9;
+  --ps-accent: #e2553a;
+  --ps-on-accent: #fff8ea;
+  --ps-shadow: rgba(31, 27, 61, 0.22);
+  --ps-thread: #e2553a;
+  --ps-thread-glow: rgba(226, 85, 58, 0.2);
+  --ps-thread-straight: #e2553a;
+  --ps-thread-straight-glow: rgba(226, 85, 58, 0.25);
+  --ps-ridge-1: #1f6f5c;
+  --ps-ridge-2: #e3a63a;
+  --ps-ridge-3: #7e9bd1;
+  --ps-ridge-opacity-1: 0.95;
+  --ps-ridge-opacity-2: 0.9;
+  --ps-ridge-opacity-3: 0.85;
+  --ps-grain: 0.5;
+  --ps-grain-blend: multiply;
+  --ps-font-heading: "Young Serif", Georgia, serif;
+  --ps-font-body: "Figtree", system-ui, sans-serif;
+}
+.paperstage[data-stage="theatre"] .ps-heading .ps-prose :is(h1, h2, h3) {
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.paperstage[data-stage="theatre"] .ps-prose code {
+  color: #c4432b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .paperstage[data-stage="theatre"] {
+    --ps-paper: #221d45;
+    --ps-lamp: #3a3370;
+    --ps-paper-edge: #141032;
+    --ps-room: #0b0920;
+    --ps-ink: #f5ecdb;
+    --ps-ink-soft: #c9c2e0;
+    --ps-haze: #2a2452;
+    --ps-accent: #ff8a65;
+    --ps-on-accent: #0b0920;
+    --ps-shadow: rgba(4, 3, 16, 0.45);
+    --ps-thread: #ff9a76;
+    --ps-thread-glow: rgba(255, 154, 118, 0.35);
+    --ps-thread-straight: #ff9a76;
+    --ps-thread-straight-glow: rgba(255, 154, 118, 0.4);
+    --ps-grain: 0.3;
+    --ps-grain-blend: soft-light;
+  }
+  :root:not([data-theme="light"])
+    .paperstage[data-stage="theatre"]
+    .ps-prose
+    code {
+    color: #ffb399;
+  }
+  :root:not([data-theme="light"])
+    .paperstage[data-stage="theatre"].is-live
+    .ps-controls {
+    color: var(--ps-ink-soft);
+  }
+}
+:root[data-theme="dark"] .paperstage[data-stage="theatre"] {
+  --ps-paper: #221d45;
+  --ps-lamp: #3a3370;
+  --ps-paper-edge: #141032;
+  --ps-room: #0b0920;
+  --ps-ink: #f5ecdb;
+  --ps-ink-soft: #c9c2e0;
+  --ps-haze: #2a2452;
+  --ps-accent: #ff8a65;
+  --ps-on-accent: #0b0920;
+  --ps-shadow: rgba(4, 3, 16, 0.45);
+  --ps-thread: #ff9a76;
+  --ps-thread-glow: rgba(255, 154, 118, 0.35);
+  --ps-thread-straight: #ff9a76;
+  --ps-thread-straight-glow: rgba(255, 154, 118, 0.4);
+  --ps-grain: 0.3;
+  --ps-grain-blend: soft-light;
+}
+:root[data-theme="dark"] .paperstage[data-stage="theatre"] .ps-prose code {
+  color: #ffb399;
+}
+:root[data-theme="dark"] .paperstage[data-stage="theatre"].is-live .ps-controls {
+  color: var(--ps-ink-soft);
+}
+
+/* riso: a risograph print. Off-white paper, three spot inks (pink, blue,
+   yellow) that mix where layers overlap, printed a touch out of register; a
+   layer behind keeps its hue with less ink. At night (a dark color scheme,
+   or a site switched to dark) fluorescent inks on black paper, which lighten
+   where they overlap. Its type is Bricolage Grotesque and Space Grotesk where
+   the page loads them. */
+.paperstage[data-stage="riso"] {
+  --ps-stage: riso;
+  --ps-pushed-back: fade;
+  --ps-paper: #f4f0e6;
+  --ps-lamp: #fffdf6;
+  --ps-paper-edge: #e9e2d2;
+  --ps-room: #1d1d1b;
+  --ps-ink: #23356b;
+  --ps-ink-soft: #4a5a8c;
+  --ps-haze: #efe9dc;
+  --ps-accent: #ff48b0;
+  --ps-on-accent: #1d1d1b;
+  --ps-shadow: rgba(0, 0, 0, 0);
+  --ps-thread: #ff48b0;
+  --ps-thread-glow: rgba(255, 72, 176, 0);
+  --ps-thread-straight: #0078bf;
+  --ps-thread-straight-glow: rgba(0, 120, 191, 0);
+  --ps-ridge-1: #0078bf;
+  --ps-ridge-2: #ff48b0;
+  --ps-ridge-3: #ffe800;
+  --ps-ridge-opacity-1: 0.85;
+  --ps-ridge-opacity-2: 0.85;
+  --ps-ridge-opacity-3: 0.9;
+  --ps-grain: 0.75;
+  --ps-grain-blend: multiply;
+  --ps-font-heading: "Bricolage Grotesque", system-ui, sans-serif;
+  --ps-font-body: "Space Grotesk", system-ui, sans-serif;
+}
+.paperstage[data-stage="riso"]
+  :is(.ps-heading, .ps-title-card)
+  .ps-prose
+  :is(h1, h2, h3) {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.paperstage[data-stage="riso"] .ps-actor img {
+  mix-blend-mode: multiply;
+  filter: none;
+}
+/* A print is flat paper: no lamp, no vignette. Its ridges are solid inks,
+   crisp and low enough to leave the title room. */
+.paperstage[data-stage="riso"] .ps-face,
+.paperstage[data-stage="riso"].is-live .ps-stage {
+  background: var(--ps-paper);
+}
+.paperstage[data-stage="riso"].is-live .ps-stage::after {
+  box-shadow: none;
+}
+.paperstage[data-stage="riso"] .ps-ridge {
+  filter: none;
+}
+.paperstage[data-stage="riso"] .ps-ridge-3 {
+  height: 34%;
+}
+.paperstage[data-stage="riso"] .ps-ridge-2 {
+  height: 26%;
+}
+.paperstage[data-stage="riso"] .ps-ridge-1 {
+  height: 18%;
+}
+.paperstage[data-stage="riso"] .ps-prose code {
+  color: #0078bf;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .paperstage[data-stage="riso"] {
+    --ps-paper: #141416;
+    --ps-lamp: #26262b;
+    --ps-paper-edge: #08080a;
+    --ps-room: #000000;
+    --ps-ink: #f4f0e6;
+    --ps-ink-soft: #bdb8cc;
+    --ps-haze: #1c1c20;
+    --ps-on-accent: #000000;
+    --ps-thread-straight: #2fb4ff;
+    --ps-grain: 0.35;
+    --ps-grain-blend: screen;
+  }
+  :root:not([data-theme="light"]) .paperstage[data-stage="riso"] .ps-actor img {
+    mix-blend-mode: screen;
+  }
+  :root:not([data-theme="light"]) .paperstage[data-stage="riso"] .ps-prose code {
+    color: #5cc8ff;
+  }
+  :root:not([data-theme="light"])
+    .paperstage[data-stage="riso"].is-live
+    .ps-controls {
+    color: var(--ps-ink-soft);
+  }
+}
+:root[data-theme="dark"] .paperstage[data-stage="riso"] {
+  --ps-paper: #141416;
+  --ps-lamp: #26262b;
+  --ps-paper-edge: #08080a;
+  --ps-room: #000000;
+  --ps-ink: #f4f0e6;
+  --ps-ink-soft: #bdb8cc;
+  --ps-haze: #1c1c20;
+  --ps-on-accent: #000000;
+  --ps-thread-straight: #2fb4ff;
+  --ps-grain: 0.35;
+  --ps-grain-blend: screen;
+}
+:root[data-theme="dark"] .paperstage[data-stage="riso"] .ps-actor img {
+  mix-blend-mode: screen;
+}
+:root[data-theme="dark"] .paperstage[data-stage="riso"] .ps-prose code {
+  color: #5cc8ff;
+}
+:root[data-theme="dark"] .paperstage[data-stage="riso"].is-live .ps-controls {
+  color: var(--ps-ink-soft);
+}
+
+/* dusk: the blue hour. An indigo sky that pales towards the lamp, layers in
+   blues that grow lighter and hazier with distance, and only what is lit
+   (words, the moon, lines of light) in warm cream and gold. */
+.paperstage[data-stage="dusk"] {
+  --ps-stage: dusk;
+  --ps-motion: smooth;
+  --ps-pushed-back: dark;
+  --ps-spotlight: on;
+  --ps-paper: #1a2148;
+  --ps-lamp: #3c3f7a;
+  --ps-paper-edge: #0b0f2a;
+  --ps-room: #04050f;
+  --ps-ink: #f7ecd6;
+  --ps-ink-soft: #c7c4dc;
+  --ps-haze: #222a55;
+  --ps-accent: #f1c375;
+  --ps-on-accent: #04050f;
+  --ps-shadow: rgba(2, 3, 16, 0.6);
+  --ps-thread: #f1c375;
+  --ps-thread-glow: rgba(241, 195, 117, 0.45);
+  --ps-thread-straight: #f7ecd6;
+  --ps-thread-straight-glow: rgba(247, 236, 214, 0.5);
+  --ps-pool: rgba(118, 112, 196, 0.32);
+  --ps-pool-edge: rgba(4, 5, 15, 0);
+  --ps-darkness: rgba(4, 5, 15, 0.5);
+  --ps-ridge-1: #070a1e;
+  --ps-ridge-2: #10163a;
+  --ps-ridge-3: #1c2453;
+  --ps-ridge-opacity-1: 0.9;
+  --ps-ridge-opacity-2: 0.75;
+  --ps-ridge-opacity-3: 0.6;
+  --ps-grain: 0.28;
+  --ps-grain-blend: soft-light;
+}
+/* night: a dark room, a dim amber lamp, pale ink. */
+.paperstage[data-stage="night"] {
+  --ps-stage: night;
+  --ps-paper: #2b2118;
+  --ps-lamp: #5a3f22;
+  --ps-paper-edge: #17110b;
+  --ps-room: #050304;
+  --ps-ink: #f3e6cc;
+  --ps-ink-soft: #cbb58e;
+  --ps-haze: #2a2018;
+  --ps-accent: #e2763c;
+  --ps-on-accent: #050304;
+  --ps-shadow: rgba(0, 0, 0, 0.6);
+  --ps-ridge-1: #050302;
+  --ps-ridge-2: #0d0906;
+  --ps-ridge-3: #1a120b;
+  --ps-ridge-opacity-1: 0.85;
+  --ps-ridge-opacity-2: 0.7;
+  --ps-ridge-opacity-3: 0.55;
+  --ps-grain: 0.35;
+  --ps-grain-blend: soft-light;
+}
+
+/* site: the site's own colours, with the same depth and haze. */
+.paperstage[data-stage="site"] {
+  --ps-stage: site;
+  --ps-paper: var(--color-bg, #f2eee8);
+  --ps-lamp: color-mix(in srgb, var(--color-bg, #f2eee8) 80%, white);
+  --ps-paper-edge: color-mix(in srgb, var(--color-bg, #f2eee8) 88%, black);
+  --ps-room: var(--color-bg-dark, #1a1625);
+  --ps-ink: var(--color-text, #1a1625);
+  --ps-ink-soft: var(--color-text-muted, #6b6477);
+  --ps-haze: var(--color-bg-subtle, #ebe5dc);
+  --ps-accent: var(--color-brand, #e87722);
+  --ps-on-accent: var(--color-on-accent, #fff);
+  --ps-shadow: color-mix(in srgb, var(--color-text, #1a1625) 25%, transparent);
+  --ps-ridge-1: var(--color-text, #1a1625);
+  --ps-ridge-2: var(--color-text, #1a1625);
+  --ps-ridge-3: var(--color-text, #1a1625);
+  --ps-ridge-opacity-1: 0.16;
+  --ps-ridge-opacity-2: 0.1;
+  --ps-ridge-opacity-3: 0.06;
+  --ps-grain: 0.12;
+}
+
+.paperstage *,
+.paperstage *::before,
+.paperstage *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- The outline ---------- */
+
+.paperstage .ps-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 2rem;
+  max-width: 80rem;
+  margin: 0 auto;
+}
+
+.paperstage .ps-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.paperstage .ps-face {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse 75% 65% at 50% 42%,
+    var(--ps-lamp) 0%,
+    var(--ps-paper) 52%,
+    var(--ps-paper-edge) 100%
+  );
+  container-type: inline-size;
+  --ps-edge: 4cqw;
+}
+
+/* The curtain's backdrop is a layer of its first face. */
+.paperstage .ps-backdrop-layer,
+.paperstage .ps-backdrop-layer > .ps-body {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Parts that leave are not in the final picture. */
+.paperstage:not(.is-live) .ps-part[data-leave] {
+  display: none;
+}
+
+/* ---------- Named anchors ---------- */
+
+.paperstage .ps-anchor,
+.paperstage .ps-actor {
+  position: absolute;
+}
+
+.paperstage .ps-anchor {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 42%;
+}
+
+.paperstage .ps-anchor[data-place="center"] {
+  max-width: 72%;
+}
+
+/* When a row's places would overlap they stack instead (the script measures
+   them): a top anchor moves by its margin-top, a bottom one by its
+   margin-bottom. */
+.paperstage.is-live .ps-anchor {
+  margin-top: var(--ps-shift, 0px);
+  margin-bottom: calc(-1 * var(--ps-shift, 0px));
+  transition: margin 600ms cubic-bezier(0.45, 0, 0.25, 1);
+}
+.paperstage .ps-anchor[data-place="top"],
+.paperstage .ps-anchor[data-place="bottom"] {
+  max-width: 80%;
+}
+
+.paperstage [data-place="top-left"] {
+  top: var(--ps-edge);
+  left: var(--ps-edge);
+}
+.paperstage [data-place="top"] {
+  top: var(--ps-edge);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.paperstage [data-place="top-right"] {
+  top: var(--ps-edge);
+  right: var(--ps-edge);
+}
+.paperstage [data-place="left"] {
+  top: 50%;
+  left: var(--ps-edge);
+  transform: translateY(-50%);
+}
+.paperstage [data-place="center"] {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.paperstage [data-place="right"] {
+  top: 50%;
+  right: var(--ps-edge);
+  transform: translateY(-50%);
+}
+.paperstage [data-place="bottom-left"] {
+  bottom: var(--ps-edge);
+  left: var(--ps-edge);
+}
+.paperstage [data-place="bottom"] {
+  bottom: var(--ps-edge);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.paperstage [data-place="bottom-right"] {
+  bottom: var(--ps-edge);
+  right: var(--ps-edge);
+}
+
+.paperstage .ps-anchor[data-place$="right"] {
+  align-items: flex-end;
+  text-align: right;
+}
+.paperstage .ps-anchor[data-place="top"],
+.paperstage .ps-anchor[data-place="center"],
+.paperstage .ps-anchor[data-place="bottom"] {
+  align-items: center;
+  text-align: center;
+}
+
+/* Actors stand on the floor; the bottom row has no margin. */
+.paperstage .ps-actor[data-place^="bottom"] {
+  bottom: 0;
+}
+.paperstage .ps-body .ps-actor[data-place^="top"] {
+  top: 0;
+}
+.paperstage .ps-body .ps-actor[data-place$="left"] {
+  left: 0;
+}
+.paperstage .ps-body .ps-actor[data-place$="right"] {
+  right: 0;
+}
+
+.paperstage .ps-actor[data-size="xs"] {
+  width: 8%;
+}
+.paperstage .ps-actor[data-size="s"] {
+  width: 14%;
+}
+.paperstage .ps-actor[data-size="m"] {
+  width: 24%;
+}
+.paperstage .ps-actor[data-size="l"] {
+  width: 36%;
+}
+.paperstage .ps-actor[data-size="xl"] {
+  width: 52%;
+}
+.paperstage .ps-actor[data-size="full"] {
+  width: 100%;
+}
+
+.paperstage .ps-body {
+  position: relative;
+}
+
+.paperstage .ps-actor img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(0.3vmin 0.9vmin 0.7vmin var(--ps-shadow));
+}
+
+.paperstage .ps-body .ps-actor img {
+  filter: none;
+}
+
+.paperstage .ps-actor .ps-actor-image,
+.paperstage .ps-actor .ps-actor-image p {
+  margin: 0;
+  max-width: none;
+}
+
+/* ---------- Blocks ---------- */
+
+.paperstage .ps-block .ps-body {
+  color: var(--ps-ink);
+  padding: clamp(0.5rem, 1.4cqw, 1.4rem) clamp(0.7rem, 1.8cqw, 1.8rem);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--ps-lamp) 70%, transparent) 55%,
+    transparent
+  );
+  font-size: clamp(0.8rem, 1.6cqw, 1.55rem);
+  line-height: 1.45;
+}
+
+.paperstage .ps-heading .ps-body {
+  background: none;
+  padding: 0;
+}
+
+.paperstage .ps-curtain .ps-block .ps-body {
+  background: none;
+  color: var(--ps-ink-soft);
+  font-size: clamp(1rem, 2cqw, 1.9rem);
+}
+
+.paperstage .ps-prose {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  max-width: none;
+}
+
+.paperstage .ps-prose > :first-child {
+  margin-top: 0;
+}
+.paperstage .ps-prose > :last-child {
+  margin-bottom: 0;
+}
+.paperstage .ps-prose p,
+.paperstage .ps-prose ul,
+.paperstage .ps-prose ol {
+  font-size: inherit;
+  margin: 0 0 0.6em;
+}
+/* Code wraps inside its layer instead of running off the stage. */
+.paperstage .ps-prose pre {
+  margin: 0 0 0.6em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.85em;
+}
+.paperstage .ps-prose code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+/* Text takes its block's color, the curtain's included, over the site's prose. */
+.paperstage .ps-prose p,
+.paperstage .ps-prose li,
+.paperstage .ps-prose td,
+.paperstage .ps-prose th,
+.paperstage .ps-prose strong,
+.paperstage .ps-prose blockquote {
+  color: inherit;
+}
+
+.paperstage .ps-prose h1,
+.paperstage .ps-prose h2,
+.paperstage .ps-prose h3 {
+  font-family: var(--ps-font-heading);
+  font-weight: 520;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
+  margin: 0 0 0.4em;
+  padding: 0;
+  border: 0;
+  color: inherit;
+}
+
+.paperstage .ps-prose h1,
+.paperstage .ps-heading .ps-prose h2,
+.paperstage .ps-heading .ps-prose h3 {
+  color: var(--ps-ink);
+  font-weight: 480;
+  letter-spacing: -0.015em;
+}
+.paperstage .ps-prose h1 {
+  font-size: clamp(2rem, 5.2cqw, 5.5rem);
+}
+.paperstage .ps-prose h2 {
+  font-size: clamp(1.6rem, 4.6cqw, 4.4rem);
+}
+.paperstage .ps-prose h3 {
+  font-size: clamp(1.3rem, 3.2cqw, 3rem);
+}
+.paperstage .ps-prose em {
+  color: var(--ps-accent);
+  font-style: italic;
+}
+.paperstage .ps-prose a {
+  color: var(--ps-accent);
+}
+.paperstage .ps-prose blockquote {
+  margin: 0;
+  font-family: var(--ps-font-heading);
+  font-size: 1.5em;
+  border-left: 0.12em solid var(--ps-accent);
+  padding: 0 0 0 0.6em;
+}
+.paperstage .ps-prose table {
+  border-collapse: collapse;
+  font-size: 0.82em;
+  text-align: left;
+  margin: 0;
+}
+.paperstage .ps-prose th,
+.paperstage .ps-prose td {
+  padding: 0.45em 0.7em;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  vertical-align: top;
+}
+.paperstage .ps-prose ul,
+.paperstage .ps-prose ol {
+  padding-left: 1.2em;
+  text-align: left;
+}
+.paperstage .ps-prose li {
+  margin: 0;
+}
+.paperstage .ps-prose li + li {
+  margin-top: 0.35em;
+}
+
+/* ---------- Live ---------- */
+
+html:has(.paperstage.is-live),
+body:has(.paperstage.is-live) {
+  overflow: hidden;
+}
+
+/* Paper lit from behind. */
+.paperstage.is-live .ps-stage {
+  position: fixed;
+  inset: 0 0 var(--ps-controls-height, 3.4rem);
+  display: block;
+  padding: 0;
+  max-width: none;
+  margin: 0;
+  perspective: 1400px;
+  perspective-origin: 50% 45%;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse 75% 65% at 50% 42%,
+    var(--ps-lamp) 0%,
+    var(--ps-paper) 52%,
+    var(--ps-paper-edge) 86%,
+    var(--ps-room) 118%
+  );
+  touch-action: none;
+  user-select: none;
+}
+
+/* The paper's grain and fibres lie over everything on it. */
+.paperstage.is-live .ps-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  mix-blend-mode: var(--ps-grain-blend);
+  opacity: var(--ps-grain);
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.3 0 0 0 0 0.16 0 0 0 0.16 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.015 0.05' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.32 0 0 0 0 0.18 0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
+}
+
+/* The lamp falls off towards the frame. */
+.paperstage.is-live .ps-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 71;
+  pointer-events: none;
+  box-shadow: inset 0 0 18vmin 4vmin
+    color-mix(in srgb, var(--ps-room) 70%, transparent);
+}
+
+.paperstage.is-live[data-mode="present"] .ps-stage {
+  bottom: 0;
+}
+
+/* Every screen is a scene of layers on the one stage; it has no surface. */
+.paperstage.is-live .ps-screen,
+.paperstage.is-live .ps-flipper,
+.paperstage.is-live .ps-face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.paperstage.is-live .ps-face {
+  aspect-ratio: auto;
+  overflow: visible;
+  background: none;
+  container-type: normal;
+  --ps-edge: 5vmin;
+}
+
+/* Layers start off stage; the script moves each on and off. */
+.paperstage.is-live .ps-part > .ps-body {
+  visibility: hidden;
+}
+
+.paperstage.is-live .ps-part.is-on {
+  pointer-events: auto;
+}
+
+/* A layer pushed back in its stack shrinks, dims and rises a little, as if
+   further upstage; when the layer in front goes, it comes forward again. */
+.paperstage.is-live .ps-part > .ps-body {
+  transition:
+    scale 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    translate 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 700ms ease;
+  transform-origin: 50% 100%;
+}
+
+.paperstage.is-live .ps-part.is-back {
+  pointer-events: none;
+}
+
+/* The curtain's backdrop: ridges one behind the other in the haze, or an image. */
+.paperstage .ps-ridge {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: -2%;
+  pointer-events: none;
+  transition: translate 700ms ease-out;
+}
+.paperstage .ps-ridge-3 {
+  height: 46%;
+  opacity: var(--ps-ridge-opacity-3);
+  filter: blur(2px);
+  background-color: var(--ps-ridge-3);
+  translate: calc(var(--ps-px, 0) * -6px) 0;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'><path d='M0 300 L0 170 C80 150 120 90 190 80 C250 70 280 130 340 120 C420 105 450 40 520 30 C590 20 620 100 690 110 C760 120 800 60 880 55 C960 50 1000 120 1080 115 C1140 110 1170 90 1200 95 L1200 300 Z' fill='black'/></svg>")
+    no-repeat 0 0 / 100% 100%;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'><path d='M0 300 L0 170 C80 150 120 90 190 80 C250 70 280 130 340 120 C420 105 450 40 520 30 C590 20 620 100 690 110 C760 120 800 60 880 55 C960 50 1000 120 1080 115 C1140 110 1170 90 1200 95 L1200 300 Z' fill='black'/></svg>")
+    no-repeat 0 0 / 100% 100%;
+}
+.paperstage .ps-ridge-2 {
+  height: 36%;
+  opacity: var(--ps-ridge-opacity-2);
+  filter: blur(1px);
+  background-color: var(--ps-ridge-2);
+  translate: calc(var(--ps-px, 0) * -14px) 0;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'><path d='M0 300 L0 200 C60 190 110 130 170 135 C240 140 260 200 330 190 C410 180 430 100 510 95 C580 90 610 170 680 175 C760 180 790 120 860 115 C930 110 960 180 1040 185 C1110 190 1160 150 1200 150 L1200 300 Z' fill='black'/></svg>")
+    no-repeat 0 0 / 100% 100%;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'><path d='M0 300 L0 200 C60 190 110 130 170 135 C240 140 260 200 330 190 C410 180 430 100 510 95 C580 90 610 170 680 175 C760 180 790 120 860 115 C930 110 960 180 1040 185 C1110 190 1160 150 1200 150 L1200 300 Z' fill='black'/></svg>")
+    no-repeat 0 0 / 100% 100%;
+}
+.paperstage .ps-ridge-1 {
+  height: 26%;
+  opacity: var(--ps-ridge-opacity-1);
+  background-color: var(--ps-ridge-1);
+  translate: calc(var(--ps-px, 0) * -26px) 0;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'><path d='M0 300 L0 230 C70 225 100 175 160 170 C230 165 250 230 320 235 C400 240 420 160 500 150 C570 142 600 210 670 215 C750 220 780 170 850 165 C930 160 950 230 1030 228 C1100 226 1150 200 1200 205 L1200 300 Z' fill='black'/></svg>")
+    no-repeat 0 0 / 100% 100%;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'><path d='M0 300 L0 230 C70 225 100 175 160 170 C230 165 250 230 320 235 C400 240 420 160 500 150 C570 142 600 210 670 215 C750 220 780 170 850 165 C930 160 950 230 1030 228 C1100 226 1150 200 1200 205 L1200 300 Z' fill='black'/></svg>")
+    no-repeat 0 0 / 100% 100%;
+}
+.paperstage .ps-backdrop {
+  position: absolute;
+  left: -4%;
+  bottom: -2%;
+  width: 108%;
+  max-height: 70%;
+  object-fit: cover;
+  object-position: bottom;
+  opacity: 0.45;
+  filter: blur(1px) sepia(0.3);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  translate: calc(var(--ps-px, 0) * -10px) 0;
+  transition: translate 700ms ease-out;
+}
+.paperstage:is([data-stage="night"], [data-stage="dusk"]) .ps-backdrop {
+  mix-blend-mode: screen;
+  opacity: 0.35;
+}
+
+.paperstage.is-live .ps-block .ps-body {
+  padding: clamp(0.6rem, 1.4vw, 1.4rem) clamp(0.8rem, 1.8vw, 1.8rem);
+  font-size: clamp(1rem, 1.6vw, 1.55rem);
+}
+.paperstage.is-live .ps-heading .ps-body {
+  padding: 0;
+}
+.paperstage.is-live .ps-curtain .ps-block .ps-body {
+  font-size: clamp(1.2rem, 2vw, 1.9rem);
+}
+.paperstage.is-live .ps-prose h1 {
+  font-size: clamp(2.6rem, 6vw, 6rem);
+}
+.paperstage.is-live .ps-prose h2 {
+  font-size: clamp(2rem, 4.4vw, 4.2rem);
+}
+.paperstage.is-live .ps-prose h3 {
+  font-size: clamp(1.6rem, 3vw, 2.8rem);
+}
+.paperstage.is-live .ps-anchor {
+  max-width: min(42vw, 34rem);
+}
+.paperstage.is-live .ps-anchor[data-place="center"] {
+  max-width: min(72vw, 62rem);
+}
+.paperstage.is-live .ps-anchor[data-place="top"],
+.paperstage.is-live .ps-anchor[data-place="bottom"] {
+  max-width: min(80vw, 64rem);
+}
+
+/* A screen pulled back in front, over the haze. */
+.paperstage .ps-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    color-mix(in srgb, var(--ps-haze) 80%, transparent),
+    color-mix(in srgb, var(--ps-paper-edge) 85%, transparent)
+  );
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms;
+}
+
+.paperstage .ps-scrim.is-on {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ---------- The world, views and depth ---------- */
+
+/* Everything that plays stands in the world. A paperstage that names views has
+   a taller world, with room below the stage (what "down" shows) and above it
+   (what "up" shows), which a view moves into sight; the words, the lamp and
+   the title's night move back by as much, so they stay put. The world stands
+   above the stage's grain and vignette, which would otherwise dim the words. */
+.paperstage.is-live .ps-world {
+  position: absolute;
+  inset: 0;
+  z-index: 72;
+  transform: translateY(var(--ps-view, 0px));
+  transition: transform 1.8s cubic-bezier(0.45, 0, 0.25, 1);
+}
+.paperstage.is-live .ps-world.is-tall {
+  inset: calc(-1 * var(--ps-above)) 0 calc(-1 * var(--ps-below));
+}
+.paperstage.is-live .ps-world .ps-anchor,
+.paperstage.is-live .ps-world > .ps-fixed {
+  translate: 0 calc(-1 * var(--ps-view, 0px));
+  transition: translate 1.8s cubic-bezier(0.45, 0, 0.25, 1);
+}
+.paperstage.is-live .ps-world.is-tall > .ps-fixed {
+  inset: var(--ps-above) 0 var(--ps-below);
+}
+.paperstage.is-live .ps-world.is-still,
+.paperstage.is-live .ps-world.is-still .ps-anchor,
+.paperstage.is-live .ps-world.is-still > .ps-fixed {
+  transition: none;
+}
+.paperstage.is-live .ps-world.is-tall .ps-anchor[data-place^="top"] {
+  top: calc(var(--ps-above) + var(--ps-edge));
+}
+.paperstage.is-live .ps-world.is-tall .ps-anchor[data-place^="bottom"] {
+  bottom: calc(var(--ps-below) + var(--ps-edge));
+}
+.paperstage.is-live .ps-world.is-tall .ps-anchor[data-place="left"],
+.paperstage.is-live .ps-world.is-tall .ps-anchor[data-place="center"],
+.paperstage.is-live .ps-world.is-tall .ps-anchor[data-place="right"] {
+  top: calc(var(--ps-above) + 0.5 * var(--ps-stage-h));
+}
+/* Players hung from the top stand at the stage's top edge when level. */
+.paperstage.is-live .ps-world.is-tall .ps-face > .ps-actor[data-place^="top"] {
+  top: calc(var(--ps-above) + var(--ps-edge));
+}
+
+/* A counter's back keeps its heading's place. */
+.paperstage .ps-spacer {
+  visibility: hidden;
+}
+
+/* ---------- Threads: lines between two named layers ---------- */
+
+.paperstage.is-live .ps-thread,
+.paperstage.is-live .ps-thread > .ps-body {
+  position: absolute;
+  inset: 0;
+  pointer-events: none !important;
+}
+.paperstage .ps-thread svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.paperstage .ps-strand {
+  fill: none;
+  stroke: var(--ps-thread, var(--ps-accent));
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+}
+.paperstage .ps-strand.ps-main {
+  stroke-width: 2.2;
+}
+.paperstage .ps-strand.ps-fine {
+  stroke-width: 1;
+  opacity: 0.65;
+}
+.paperstage .ps-strand.ps-tendril {
+  stroke-width: 1;
+  opacity: 0.5;
+}
+/* The outline has no layout to lay threads in. */
+.paperstage:not(.is-live) .ps-thread {
+  display: none;
+}
+
+/* ---------- What a stage can switch on: flats, a lamp, glowing threads ---------- */
+
+/*
+ * A stage is a rule `.paperstage[data-stage="name"]`, here or in a site's theme.
+ * It names itself (`--ps-stage: name`), sets the colour and font tokens, and
+ * may switch these on: `--ps-motion: smooth` (no stop-motion steps),
+ * `--ps-pushed-back: dark` (a layer behind goes dark instead of shrinking),
+ * `--ps-spotlight: on` (a lamp that follows what just came on) and
+ * `--ps-flats: on` (far flats in depth). The tokens below dress what they
+ * switch on.
+ */
+
+@property --ps-lamp-x {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+@property --ps-lamp-y {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+
+/* Far flats: cut paper, the shape in a fill and the same shape a hair
+   towards the lamp behind it, so only the lit edge shows. They come on with
+   the first screen, not on the title. */
+.paperstage.is-live .ps-set {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 1.4s cubic-bezier(0.45, 0, 0.25, 1);
+}
+.paperstage.is-opening .ps-set {
+  opacity: 0;
+}
+.paperstage .ps-flat {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.paperstage .ps-flat::before,
+.paperstage .ps-flat::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--ps-shape) no-repeat 0 0 / 100% 100%;
+  mask: var(--ps-shape) no-repeat 0 0 / 100% 100%;
+}
+.paperstage .ps-flat::before {
+  background: var(--ps-rim);
+  translate: var(--ps-rim-offset);
+}
+.paperstage .ps-flat::after {
+  background: var(--ps-fill);
+}
+.paperstage .ps-flat-far {
+  z-index: 1;
+  bottom: 18%;
+  height: 30%;
+  --ps-shape: var(
+    --ps-flat-far-shape,
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'><path d='M0 300 L0 150 L90 110 L170 140 L260 70 L340 120 L430 90 L520 30 L600 100 L690 80 L780 130 L860 60 L950 110 L1040 85 L1120 125 L1200 95 L1200 300Z'/></svg>")
+  );
+  --ps-fill: var(--ps-flat-far-fill, var(--ps-paper-edge));
+  --ps-rim: var(--ps-flat-far-rim, transparent);
+  --ps-rim-offset: 0 -1px;
+}
+.paperstage .ps-flat-middle {
+  z-index: 2;
+  bottom: 15%;
+  height: 20%;
+  --ps-shape: var(
+    --ps-flat-middle-shape,
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'><path d='M0 300 L0 190 L110 160 L200 200 L300 130 L390 175 L470 150 L560 205 L660 160 L760 190 L850 140 L940 185 L1040 165 L1130 200 L1200 170 L1200 300Z'/></svg>")
+  );
+  --ps-fill: var(--ps-flat-middle-fill, var(--ps-room));
+  --ps-rim: var(--ps-flat-middle-rim, var(--ps-accent));
+  --ps-rim-offset: 0 -2px;
+}
+.paperstage.is-live .ps-world.is-tall .ps-flat-far {
+  bottom: calc(var(--ps-below) + 0.18 * var(--ps-stage-h));
+}
+.paperstage.is-live .ps-world.is-tall .ps-flat-middle {
+  bottom: calc(var(--ps-below) + 0.15 * var(--ps-stage-h));
+}
+
+/* The lamp: a pool where the eye should be, darkness everywhere else. It
+   lies over the players; words and threads stand above it. */
+.paperstage.is-live .ps-world > .ps-lamp {
+  position: absolute;
+  inset: 0;
+  z-index: 15000000;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--ps-lamp-x) var(--ps-lamp-y),
+    var(--ps-pool, rgb(255 255 255 / 0.1)) 0,
+    var(--ps-pool-edge, rgb(255 255 255 / 0.035)) 16vmin,
+    transparent 26vmin,
+    var(--ps-darkness, rgb(0 0 0 / 0.66)) 72vmin
+  );
+  transition:
+    --ps-lamp-x 1.4s cubic-bezier(0.45, 0, 0.25, 1),
+    --ps-lamp-y 1.4s cubic-bezier(0.45, 0, 0.25, 1),
+    translate 1.8s cubic-bezier(0.45, 0, 0.25, 1);
+}
+.paperstage.is-live .ps-world.is-still > .ps-lamp {
+  transition:
+    --ps-lamp-x 1.4s cubic-bezier(0.45, 0, 0.25, 1),
+    --ps-lamp-y 1.4s cubic-bezier(0.45, 0, 0.25, 1);
+}
+.paperstage.has-spotlight.is-live .ps-thread {
+  z-index: 15500000 !important;
+}
+.paperstage.has-spotlight.is-live .ps-anchor {
+  z-index: 19000000 !important;
+}
+
+/* Threads glow as their stage says; a straight one is a line of light. */
+.paperstage .ps-thread svg {
+  filter: var(--ps-thread-glow, none);
+}
+.paperstage .ps-thread[data-straight] .ps-strand {
+  stroke: var(--ps-thread-straight, var(--ps-thread, var(--ps-accent)));
+}
+.paperstage .ps-thread[data-straight] .ps-strand.ps-main {
+  stroke-width: 1.6;
+}
+.paperstage .ps-thread[data-straight] svg {
+  filter: var(--ps-thread-straight-glow, var(--ps-thread-glow, none));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paperstage.is-live .ps-world,
+  .paperstage.is-live .ps-world .ps-anchor,
+  .paperstage.is-live .ps-world > .ps-fixed {
+    transition: none;
+  }
+}
+
+/* ---------- Controls ---------- */
+
+.paperstage .ps-controls,
+.paperstage .ps-kept-bar {
+  display: none;
+}
+
+.paperstage.is-live .ps-controls {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.55rem 1rem;
+  font: 0.9rem/1.2 var(--ps-font-heading);
+  background: var(--ps-room);
+  color: var(--ps-paper);
+  transition: opacity 200ms;
+}
+.paperstage:is([data-stage="night"], [data-stage="dusk"]).is-live .ps-controls {
+  color: var(--ps-ink-soft);
+}
+
+.paperstage.is-live[data-mode="present"] .ps-controls {
+  opacity: 0;
+  background: transparent;
+}
+
+.paperstage.is-live[data-mode="present"] .ps-controls:hover,
+.paperstage.is-live[data-mode="present"] .ps-controls:focus-within {
+  opacity: 1;
+}
+
+.paperstage .ps-controls > div {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.paperstage .ps-controls button,
+.paperstage .ps-kept-bar button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  padding: 0.3rem 0.2rem;
+  cursor: pointer;
+}
+
+.paperstage .ps-controls button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.paperstage .ps-controls .ps-next {
+  border-bottom: 2px solid var(--ps-accent);
+}
+.paperstage .ps-controls .ps-open-detail {
+  font-style: italic;
+}
+.paperstage .ps-controls .ps-dots {
+  display: flex;
+  gap: 0.35rem;
+}
+.paperstage .ps-controls .ps-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, currentColor 60%, transparent);
+  border-radius: 50%;
+}
+.paperstage .ps-controls .ps-dot.is-on {
+  background: var(--ps-accent);
+  border-color: var(--ps-accent);
+}
+
+.paperstage.is-live .ps-kept-bar {
+  position: fixed;
+  top: 0.8rem;
+  left: 1rem;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  max-width: 70vw;
+  color: var(--ps-ink-soft);
+  font: italic 0.85rem/1.2 var(--ps-font-heading);
+}
+
+.paperstage .ps-kept-bar button.is-on {
+  color: var(--ps-accent);
+  border-color: var(--ps-accent);
+}
+
+/* Asking during a showing. */
+.paperstage .ps-ask {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--ps-controls-height, 3.4rem) + 1rem);
+  transform: translateX(-50%);
+  z-index: 120;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  width: min(40rem, 92vw);
+  padding: 0.8rem;
+  background: var(--ps-room);
+  color: var(--ps-paper);
+  font: 1rem/1.3 var(--ps-font-body);
+  box-shadow: 0 0.6rem 2rem rgba(0, 0, 0, 0.35);
+}
+.paperstage .ps-ask input {
+  flex: 1 1 18rem;
+  font: inherit;
+  padding: 0.5rem 0.6rem;
+  border: 0;
+  background: var(--ps-lamp);
+  color: var(--ps-ink);
+}
+.paperstage .ps-ask button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--ps-accent);
+  cursor: pointer;
+}
+.paperstage .ps-ask-status {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+.paperstage .ps-answer .ps-asked {
+  font-style: italic;
+  color: var(--ps-ink-soft);
+  margin: 0 0 0.6em;
+}
+.paperstage .ps-answer .ps-sources {
+  font-size: 0.75em;
+  color: var(--ps-ink-soft);
+  margin: 0.8em 0 0;
+}
+
+/* Phone width: tighter edges, wider text. */
+@media (max-width: 700px) {
+  .paperstage.is-live .ps-controls .ps-dots {
+    display: none;
+  }
+  .paperstage.is-live .ps-face {
+    --ps-edge: 4vmin;
+  }
+  .paperstage.is-live .ps-anchor {
+    max-width: 88vw;
+  }
+  .paperstage.is-live .ps-anchor[data-place^="top"] {
+    top: calc(var(--ps-edge) + 2rem);
+  }
+  /* One row: the next button drops where it leads, a long detail is cut. */
+  .paperstage.is-live .ps-controls,
+  .paperstage.is-live .ps-controls > div {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  .paperstage.is-live .ps-controls {
+    gap: 0.6rem;
+    padding: 0.45rem 0.75rem;
+  }
+  .paperstage.is-live .ps-controls .ps-extra {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+  }
+  .paperstage.is-live .ps-controls button {
+    white-space: nowrap;
+  }
+  .paperstage.is-live .ps-controls .ps-extra button {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .paperstage.is-live .ps-controls .ps-next-where {
+    display: none;
+  }
+}
+
+/* Portrait: actors are sized by width, so they grow. */
+@media (max-aspect-ratio: 1/1) {
+  .paperstage.is-live .ps-face > .ps-actor[data-size="xs"] {
+    width: 14%;
+  }
+  .paperstage.is-live .ps-face > .ps-actor[data-size="s"] {
+    width: 24%;
+  }
+  .paperstage.is-live .ps-face > .ps-actor[data-size="m"] {
+    width: 40%;
+  }
+  .paperstage.is-live .ps-face > .ps-actor[data-size="l"] {
+    width: 60%;
+  }
+  .paperstage.is-live .ps-face > .ps-actor[data-size="xl"] {
+    width: 80%;
+  }
+  /* The ground is wider than the screen: the stage shows its middle, and
+     everything standing on it grows with it. */
+  .paperstage.is-live
+    .ps-face
+    > .ps-actor[data-place^="bottom"][data-size="full"] {
+    width: max(100%, calc(var(--ps-stage-h, 100svh) * 0.6));
+  }
+  /* What stands on the ground grows, so the scene reaches up the screen. */
+  .paperstage.is-live
+    .ps-face
+    > .ps-actor[data-place^="bottom"][data-size="full"]
+    .ps-body
+    .ps-actor[data-size="s"] {
+    width: 21%;
+  }
+  .paperstage.is-live
+    .ps-face
+    > .ps-actor[data-place^="bottom"][data-size="full"]
+    .ps-body
+    .ps-actor[data-size="m"] {
+    width: 32%;
+  }
+  /* The words keep the top: what hangs from the top stands below them (the
+     script measures where they end), so no light sits in the narration and
+     no thread crosses it. */
+  .paperstage.is-live .ps-face > .ps-actor[data-place^="top"],
+  .paperstage.is-live .ps-world.is-tall .ps-face > .ps-actor[data-place^="top"] {
+    top: calc(
+      var(--ps-above, 0px) +
+        max(
+          var(--ps-stage-h, 100svh) * 0.18,
+          var(--ps-words-bottom, 0px) + 1.5rem
+        )
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paperstage.is-live .ps-flipper,
+  .paperstage .ps-ridge,
+  .paperstage .ps-backdrop {
+    transition: none;
+    translate: none;
+  }
+}
+
+/* ---------- Print: the outline, whatever the live state ---------- */
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 0;
+  }
+  html:has(.paperstage.is-live),
+  body:has(.paperstage.is-live) {
+    overflow: visible;
+  }
+  .paperstage .ps-set,
+  .paperstage .ps-lamp,
+  .paperstage .ps-thread,
+  .paperstage .ps-controls,
+  .paperstage .ps-kept-bar,
+  .paperstage .ps-scrim,
+  .paperstage .ps-screen.is-door {
+    display: none !important;
+  }
+  .paperstage .ps-world,
+  .paperstage.is-live .ps-world {
+    position: static !important;
+    transform: none !important;
+  }
+  .paperstage .ps-stage,
+  .paperstage.is-live .ps-stage {
+    position: static !important;
+    display: block !important;
+    padding: 0 !important;
+    perspective: none !important;
+    overflow: visible !important;
+  }
+  .paperstage .ps-screen,
+  .paperstage.is-live .ps-screen {
+    position: static !important;
+    transform: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  .paperstage.is-live .ps-flipper {
+    position: static !important;
+    transform: none !important;
+  }
+  .paperstage .ps-face,
+  .paperstage.is-live .ps-face {
+    position: relative !important;
+    aspect-ratio: 16 / 9 !important;
+    overflow: hidden !important;
+    transform: none !important;
+    visibility: visible !important;
+    display: block !important;
+    break-after: page;
+    container-type: inline-size;
+    --ps-edge: 4cqw;
+  }
+  .paperstage .ps-body {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    visibility: visible !important;
+    scale: none !important;
+    translate: none !important;
+    filter: none !important;
+  }
+  .paperstage .ps-part[data-leave] {
+    display: none !important;
+  }
+}

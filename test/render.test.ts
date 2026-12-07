@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { parseStoryfold } from "../src/parse";
-import { renderStoryfold } from "../src/render";
+import { parsePaperstage } from "../src/parse";
+import { renderPaperstage } from "../src/render";
 
 const BODY = `# Title
 
@@ -30,17 +30,17 @@ Files.
 `;
 
 /** The page's root element: its stage is stated there, if anywhere. */
-const ROOT = /<div class="storyfold"[^>]*>/;
+const ROOT = /<div class="paperstage"[^>]*>/;
 const rootOf = (page: string): string => ROOT.exec(page)?.[0] ?? "";
 
 function render(props: unknown): string {
-  return renderStoryfold(props);
+  return renderPaperstage(props);
 }
 
-describe("the storyfold outline", () => {
+describe("the paperstage outline", () => {
   const html = render({
     title: "Title",
-    model: parseStoryfold(BODY),
+    model: parsePaperstage(BODY),
     images: { "head-cutout": "data:image/svg+xml;base64,PHN2Zy8+" },
   });
 
@@ -49,9 +49,9 @@ describe("the storyfold outline", () => {
       ...html.matchAll(/<section class="([^"]+)" id="([^"]+)"/g),
     ].map(([, classes, id]) => `${id}:${classes}`);
     expect(ids).toEqual([
-      "curtain:sf-screen sf-curtain",
-      "owned:sf-screen",
-      "owned--underneath:sf-screen sf-detail",
+      "curtain:ps-screen ps-curtain",
+      "owned:ps-screen",
+      "owned--underneath:ps-screen ps-detail",
     ]);
     expect(html).toContain('data-parent="1"');
     expect(html).toContain('data-role="counter"');
@@ -59,12 +59,12 @@ describe("the storyfold outline", () => {
   });
 
   it("gives a counter a front and a back face", () => {
-    expect(html.match(/class="sf-face" data-face="front"/g)).toHaveLength(3);
-    expect(html.match(/class="sf-face" data-face="back"/g)).toHaveLength(1);
+    expect(html.match(/class="ps-face" data-face="front"/g)).toHaveLength(3);
+    expect(html.match(/class="ps-face" data-face="back"/g)).toHaveLength(1);
   });
 
   it("groups text at its anchors and nests an actor on its parent", () => {
-    expect(html).toContain('class="sf-anchor" data-place="top-left"');
+    expect(html).toContain('class="ps-anchor" data-place="top-left"');
     // An image entity's id shows the bytes the data source read for it.
     expect(html).toContain('src="data:image/svg+xml;base64,PHN2Zy8+"');
     const head = html.indexOf('data-place="bottom-right"');
@@ -79,14 +79,14 @@ describe("the storyfold outline", () => {
     expect(html).not.toContain("javascript:");
     const unread = render({
       title: "Title",
-      model: parseStoryfold('## One\n\n<!-- .actor: src="missing-image" -->\n'),
+      model: parsePaperstage('## One\n\n<!-- .actor: src="missing-image" -->\n'),
     });
     expect(unread).not.toContain("<img");
   });
 
   it("hands the path to the script as JSON", () => {
     const path =
-      /<script type="application\/json" class="sf-path">(.*?)<\/script>/.exec(
+      /<script type="application\/json" class="ps-path">(.*?)<\/script>/.exec(
         html,
       )?.[1];
     expect(JSON.parse(path ?? "null")).toEqual([
@@ -98,7 +98,7 @@ describe("the storyfold outline", () => {
 
   it("renders a notice instead of a broken page when its data does not fit", () => {
     expect(render({ title: "x" })).toContain(
-      "This storyfold could not be shown.",
+      "This paperstage could not be shown.",
     );
   });
 
@@ -106,57 +106,57 @@ describe("the storyfold outline", () => {
     expect(rootOf(html)).not.toContain("data-stage=");
     const night = render({
       title: "T",
-      model: parseStoryfold(BODY),
+      model: parsePaperstage(BODY),
       stage: "night",
     });
     expect(night).toContain('data-stage="night"');
     const theirs = render({
       title: "T",
-      model: parseStoryfold(BODY),
+      model: parsePaperstage(BODY),
       stage: "neon",
     });
     expect(theirs).toContain('data-stage="neon"');
     const malformed = render({
       title: "T",
-      model: parseStoryfold(BODY),
+      model: parsePaperstage(BODY),
       stage: "Neon Lights",
     });
     expect(rootOf(malformed)).not.toContain("data-stage=");
   });
 
   it("puts the backdrop behind the curtain only: ridges, none, or an image", () => {
-    expect(html.match(/class="sf-ridge sf-ridge-/g)).toHaveLength(3);
+    expect(html.match(/class="ps-ridge ps-ridge-/g)).toHaveLength(3);
     const curtain = html.indexOf('id="curtain"');
     const owned = html.indexOf('id="owned"');
-    expect(html.indexOf('class="sf-ridge')).toBeGreaterThan(curtain);
-    expect(html.indexOf('class="sf-ridge')).toBeLessThan(owned);
+    expect(html.indexOf('class="ps-ridge')).toBeGreaterThan(curtain);
+    expect(html.indexOf('class="ps-ridge')).toBeLessThan(owned);
     const none = render({
       title: "T",
-      model: parseStoryfold(BODY),
+      model: parsePaperstage(BODY),
       backdrop: "none",
     });
-    expect(none).not.toContain('class="sf-ridge');
+    expect(none).not.toContain('class="ps-ridge');
     const image = render({
       title: "T",
-      model: parseStoryfold(BODY),
+      model: parsePaperstage(BODY),
       backdrop: "hills",
       images: { hills: "data:image/png;base64,AA==" },
     });
     expect(image).toContain(
-      'class="sf-backdrop" src="data:image/png;base64,AA=="',
+      'class="ps-backdrop" src="data:image/png;base64,AA=="',
     );
     const unsafe = render({
       title: "T",
-      model: parseStoryfold(BODY),
+      model: parsePaperstage(BODY),
       backdrop: "javascript:x",
     });
-    expect(unsafe).not.toContain('class="sf-backdrop');
+    expect(unsafe).not.toContain('class="ps-backdrop');
   });
 
   it("states each layer's name, edge, keeping and removals for the script", () => {
     const page = render({
       title: "T",
-      model: parseStoryfold(
+      model: parsePaperstage(
         '## A\n<!-- .place: left keep id="files" from="top" -->\nFiles.\n<!-- .remove: old beat="1" -->\n',
       ),
     });
@@ -168,14 +168,14 @@ describe("the storyfold outline", () => {
     );
   });
 
-  it("names its storyfold for asking during a showing, and only when it has an id", () => {
-    expect(html).not.toContain("data-storyfold-id");
+  it("names its paperstage for asking during a showing, and only when it has an id", () => {
+    expect(html).not.toContain("data-paperstage-id");
     const named = render({
       title: "T",
-      model: parseStoryfold(BODY),
+      model: parsePaperstage(BODY),
       id: "owned",
     });
-    expect(named).toContain('data-storyfold-id="owned"');
+    expect(named).toContain('data-paperstage-id="owned"');
   });
 });
 
@@ -203,13 +203,13 @@ It starts with one light.
 `;
   const html = render({
     title: "How a brain works",
-    model: parseStoryfold(GROVE),
+    model: parsePaperstage(GROVE),
     stage: "rizom",
     author: "Rizom",
   });
 
   it("states a thread's ends, and whether it is straight, for the script", () => {
-    expect(html).toContain('class="sf-part sf-thread"');
+    expect(html).toContain('class="ps-part ps-thread"');
     expect(html).toContain('data-ends="[&quot;trunk&quot;,&quot;roots&quot;]"');
     expect(html).toContain('data-straight=""');
     expect(html).toContain('data-name="up"');
@@ -222,23 +222,23 @@ It starts with one light.
   });
 
   it("names a parent on an earlier screen, for the script to stand the child on it", () => {
-    expect(html).toMatch(/class="sf-part sf-actor"[^>]*data-on="roots"/);
+    expect(html).toMatch(/class="ps-part ps-actor"[^>]*data-on="roots"/);
   });
 
-  it("makes the curtain's words a title card under the storyfold's author", () => {
-    expect(html).toContain("sf-title-card");
-    expect(html).toContain('<div class="sf-body" data-maker="Rizom">');
+  it("makes the curtain's words a title card under the paperstage's author", () => {
+    expect(html).toContain("ps-title-card");
+    expect(html).toContain('<div class="ps-body" data-maker="Rizom">');
   });
 
-  it("puts the backdrop the storyfold names behind the curtain, whatever its stage", () => {
-    expect(html).toContain('class="sf-ridge sf-ridge-1"');
+  it("puts the backdrop the paperstage names behind the curtain, whatever its stage", () => {
+    expect(html).toContain('class="ps-ridge ps-ridge-1"');
     const none = render({
       title: "T",
-      model: parseStoryfold(GROVE),
+      model: parsePaperstage(GROVE),
       stage: "rizom",
       backdrop: "none",
     });
-    expect(none).not.toContain('class="sf-part sf-backdrop-layer"');
+    expect(none).not.toContain('class="ps-part ps-backdrop-layer"');
   });
 });
 
@@ -246,7 +246,7 @@ describe("markdown in the outline", () => {
   it("renders markdown, but not raw HTML or unsafe links", () => {
     const page = render({
       title: "T",
-      model: parseStoryfold(
+      model: parsePaperstage(
         '## A\n\nSome **bold** words, <img src=x onerror="alert(1)">, [a link](https://example.com) and [a trap](javascript:alert(1)).\n',
       ),
     });
