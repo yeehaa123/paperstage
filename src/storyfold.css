@@ -167,7 +167,10 @@
   --sf-font-heading: "Bricolage Grotesque", system-ui, sans-serif;
   --sf-font-body: "Space Grotesk", system-ui, sans-serif;
 }
-.storyfold[data-stage="riso"] .sf-heading .sf-prose :is(h1, h2, h3) {
+.storyfold[data-stage="riso"]
+  :is(.sf-heading, .sf-title-card)
+  .sf-prose
+  :is(h1, h2, h3) {
   font-weight: 800;
   letter-spacing: -0.03em;
 }
@@ -175,8 +178,26 @@
   mix-blend-mode: multiply;
   filter: none;
 }
+/* A print is flat paper: no lamp, no vignette. Its ridges are solid inks,
+   crisp and low enough to leave the title room. */
+.storyfold[data-stage="riso"] .sf-face,
+.storyfold[data-stage="riso"].is-live .sf-stage {
+  background: var(--sf-paper);
+}
+.storyfold[data-stage="riso"].is-live .sf-stage::after {
+  box-shadow: none;
+}
 .storyfold[data-stage="riso"] .sf-ridge {
-  mix-blend-mode: multiply;
+  filter: none;
+}
+.storyfold[data-stage="riso"] .sf-ridge-3 {
+  height: 34%;
+}
+.storyfold[data-stage="riso"] .sf-ridge-2 {
+  height: 26%;
+}
+.storyfold[data-stage="riso"] .sf-ridge-1 {
+  height: 18%;
 }
 .storyfold[data-stage="riso"] .sf-prose code {
   color: #0078bf;
@@ -197,9 +218,6 @@
   }
   :root:not([data-theme="light"]) .storyfold[data-stage="riso"] .sf-actor img {
     mix-blend-mode: screen;
-  }
-  :root:not([data-theme="light"]) .storyfold[data-stage="riso"] .sf-ridge {
-    mix-blend-mode: normal;
   }
   :root:not([data-theme="light"]) .storyfold[data-stage="riso"] .sf-prose code {
     color: #5cc8ff;
@@ -225,9 +243,6 @@
 }
 :root[data-theme="dark"] .storyfold[data-stage="riso"] .sf-actor img {
   mix-blend-mode: screen;
-}
-:root[data-theme="dark"] .storyfold[data-stage="riso"] .sf-ridge {
-  mix-blend-mode: normal;
 }
 :root[data-theme="dark"] .storyfold[data-stage="riso"] .sf-prose code {
   color: #5cc8ff;
