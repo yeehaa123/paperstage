@@ -78,3 +78,15 @@ describe("a storyfold as a page", () => {
     );
   });
 });
+
+describe("a stage's typefaces", () => {
+  it("loads the typefaces of a stage that names them, and none for one that does not", () => {
+    const theatre = renderPage("# T\n\n## One\n", { stage: "theatre" });
+    expect(theatre).toContain(
+      '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif',
+    );
+    expect(renderPage("# T\n\n## One\n", { stage: "paper" })).not.toContain(
+      "fonts.googleapis.com",
+    );
+  });
+});

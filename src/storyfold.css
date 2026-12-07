@@ -37,6 +37,133 @@
   font-family: var(--sf-font-body);
 }
 
+/* theatre: a paper theatre in daylight. Warm paper, indigo ink, vermilion for
+   what stands out; cut-outs in flat woodblock colours with an indigo key line.
+   At night (a dark color scheme, or a site switched to dark) the paper turns
+   deep indigo and the ink cream. Its type is Young Serif and Figtree where the
+   page loads them. */
+.storyfold[data-stage="theatre"] {
+  --sf-stage: theatre;
+  --sf-motion: smooth;
+  --sf-paper: #f5ecdb;
+  --sf-lamp: #fff8ea;
+  --sf-paper-edge: #e6d4b2;
+  --sf-room: #1f1b3d;
+  --sf-ink: #1f1b3d;
+  --sf-ink-soft: #4d4770;
+  --sf-haze: #efe3c9;
+  --sf-accent: #e2553a;
+  --sf-on-accent: #fff8ea;
+  --sf-shadow: rgba(31, 27, 61, 0.22);
+  --sf-thread: #e2553a;
+  --sf-thread-glow: rgba(226, 85, 58, 0.2);
+  --sf-thread-straight: #e2553a;
+  --sf-thread-straight-glow: rgba(226, 85, 58, 0.25);
+  --sf-ridge-1: #1f6f5c;
+  --sf-ridge-2: #e3a63a;
+  --sf-ridge-3: #7e9bd1;
+  --sf-ridge-opacity-1: 0.95;
+  --sf-ridge-opacity-2: 0.9;
+  --sf-ridge-opacity-3: 0.85;
+  --sf-grain: 0.5;
+  --sf-grain-blend: multiply;
+  --sf-font-heading: "Young Serif", Georgia, serif;
+  --sf-font-body: "Figtree", system-ui, sans-serif;
+}
+.storyfold[data-stage="theatre"] .sf-heading .sf-prose :is(h1, h2, h3) {
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.storyfold[data-stage="theatre"] .sf-prose code {
+  color: #c4432b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .storyfold[data-stage="theatre"] {
+    --sf-paper: #221d45;
+    --sf-lamp: #3a3370;
+    --sf-paper-edge: #141032;
+    --sf-room: #0b0920;
+    --sf-ink: #f5ecdb;
+    --sf-ink-soft: #c9c2e0;
+    --sf-haze: #2a2452;
+    --sf-on-accent: #0b0920;
+    --sf-shadow: rgba(4, 3, 16, 0.45);
+    --sf-grain: 0.3;
+    --sf-grain-blend: soft-light;
+  }
+  :root:not([data-theme="light"]) .storyfold[data-stage="theatre"] .sf-prose code {
+    color: #f08a6a;
+  }
+  :root:not([data-theme="light"]) .storyfold[data-stage="theatre"].is-live .sf-controls {
+    color: var(--sf-ink-soft);
+  }
+}
+:root[data-theme="dark"] .storyfold[data-stage="theatre"] {
+  --sf-paper: #221d45;
+  --sf-lamp: #3a3370;
+  --sf-paper-edge: #141032;
+  --sf-room: #0b0920;
+  --sf-ink: #f5ecdb;
+  --sf-ink-soft: #c9c2e0;
+  --sf-haze: #2a2452;
+  --sf-on-accent: #0b0920;
+  --sf-shadow: rgba(4, 3, 16, 0.45);
+  --sf-grain: 0.3;
+  --sf-grain-blend: soft-light;
+}
+:root[data-theme="dark"] .storyfold[data-stage="theatre"] .sf-prose code {
+  color: #f08a6a;
+}
+:root[data-theme="dark"] .storyfold[data-stage="theatre"].is-live .sf-controls {
+  color: var(--sf-ink-soft);
+}
+
+/* riso: a risograph print. Off-white paper, three spot inks (pink, blue,
+   yellow) that mix where layers overlap, printed a touch out of register.
+   Its type is Bricolage Grotesque and Space Grotesk where the page loads
+   them. */
+.storyfold[data-stage="riso"] {
+  --sf-stage: riso;
+  --sf-paper: #f4f0e6;
+  --sf-lamp: #fffdf6;
+  --sf-paper-edge: #e9e2d2;
+  --sf-room: #1d1d1b;
+  --sf-ink: #23356b;
+  --sf-ink-soft: #4a5a8c;
+  --sf-haze: #efe9dc;
+  --sf-accent: #ff48b0;
+  --sf-on-accent: #1d1d1b;
+  --sf-shadow: rgba(0, 0, 0, 0);
+  --sf-thread: #ff48b0;
+  --sf-thread-glow: rgba(255, 72, 176, 0);
+  --sf-thread-straight: #0078bf;
+  --sf-thread-straight-glow: rgba(0, 120, 191, 0);
+  --sf-ridge-1: #0078bf;
+  --sf-ridge-2: #ff48b0;
+  --sf-ridge-3: #ffe800;
+  --sf-ridge-opacity-1: 0.85;
+  --sf-ridge-opacity-2: 0.85;
+  --sf-ridge-opacity-3: 0.9;
+  --sf-grain: 0.75;
+  --sf-grain-blend: multiply;
+  --sf-font-heading: "Bricolage Grotesque", system-ui, sans-serif;
+  --sf-font-body: "Space Grotesk", system-ui, sans-serif;
+}
+.storyfold[data-stage="riso"] .sf-heading .sf-prose :is(h1, h2, h3) {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.storyfold[data-stage="riso"] .sf-actor img {
+  mix-blend-mode: multiply;
+  filter: none;
+}
+.storyfold[data-stage="riso"] .sf-ridge {
+  mix-blend-mode: multiply;
+}
+.storyfold[data-stage="riso"] .sf-prose code {
+  color: #0078bf;
+}
+
 /* dusk: the blue hour. An indigo sky that pales towards the lamp, layers in
    blues that grow lighter and hazier with distance, and only what is lit
    (words, the moon, lines of light) in warm cream and gold. */

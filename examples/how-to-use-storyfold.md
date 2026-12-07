@@ -1,6 +1,6 @@
 ---
 title: How to use Storyfold
-stage: night
+stage: theatre
 description: A storyfold is a markdown outline that plays like a stage of cut-out layers. This one builds a landscape, takes it apart, and builds it back a move at a time.
 ---
 

@@ -1,3 +1,4 @@
+import { STAGE_FONTS } from "./metadata";
 import { firstHeading, parseStoryfold, plainLabel } from "./parse";
 import { renderStoryfold } from "./render";
 import storyfoldScript from "./storyfold.boot.js" with { type: "text" };
@@ -77,6 +78,10 @@ export function renderPage(text: string, options: PageOptions = {}): string {
   });
   // The script travels inline; no "</script" in it may end the element.
   const script = storyfoldScript.replace(/<\/script/gi, "<\\/script");
+  const fonts = stage && STAGE_FONTS[stage];
+  const fontLink = fonts
+    ? `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="${fonts.replace(/&/g, "&amp;")}">`
+    : "";
   const extra = options.css
     ? `<style>${options.css.replace(/<\/style/gi, "<\\/style")}</style>`
     : "";
@@ -86,7 +91,7 @@ export function renderPage(text: string, options: PageOptions = {}): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeText(metadata.title)}</title>
-<style>html,body{margin:0;height:100%}</style>${extra}
+<style>html,body{margin:0;height:100%}</style>${fontLink}${extra}
 </head>
 <body>
 ${storyfold}

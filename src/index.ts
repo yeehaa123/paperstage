@@ -39,6 +39,7 @@ export {
   type ThreadPart,
 } from "./parse";
 export {
+  STAGE_FONTS,
   STAGE_NAME,
   STORYFOLD_STAGES,
   storyfoldMetadataSchema,
