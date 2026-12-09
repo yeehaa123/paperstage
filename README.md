@@ -48,24 +48,243 @@ PaperstageLive.render(container, markdown); // → { title, position }
 
 parses the file, renders it into `container` and plays it. Called again with the edited text, it replaces the stage and opens at the step the reader had reached. A server that serves the script itself can import it as text: `import { liveScript } from "paperstage/live-script"`.
 
+## The format
+
+A paperstage is a markdown file. Headings make its screens, and HTML comments that start with a dot (`<!-- .name: … -->`) are its directives. Anything the parser does not understand is left out and reported in the model's `warnings`; it never fails on content.
+
+### The file
+
+```md
+---
+title: Own the brain
+author: Jan Hein Hoogstad
+stage: riso
+---
+
+# Own the brain
+
+The curtain: everything before the first screen.
+
+## The uneasy trade
+
+A screen.
+
+### The figures
+
+A detail behind that screen.
+```
+
+- **Frontmatter** (optional, `key: value` lines between `---`): `title`, `description`, `author`, `stage` and `backdrop`; other keys are ignored. Without a `title`, the first `#` heading names the paperstage, then the first `##` heading, then "Untitled".
+- **The curtain** is everything before the first `##` heading: the title screen, played first. Its words carry the `author` (as `data-maker`), and behind them stands the `backdrop`: `ridges` (the default), `none`, an image id or a path.
+- **`##` starts a screen.** Its heading is shown on it (see `heading` below), and what follows comes on as its layers. Its id, for links (`#the-uneasy-trade`) and recalls, is its heading in lowercase with dashes; a repeated heading gets `-2`, `-3`.
+- **`###` starts a detail** behind the screen above it, opened on request (↓, a swipe up, or its button) and closed with ↑ or Escape. Its id is `<screen id>--<detail id>`. A detail shows all its layers at once: beats and `keep` play no part in it, and it does not turn.
+- Inside code (fenced blocks and inline spans), headings and directives are text: that is how a paperstage shows its own syntax.
+- Raw HTML is shown as text. Links work for `http(s):`, `mailto:`, `#`, `/`, `./` and `../`; images for `http(s):`, `/`, `./`, `../` and `folder/` paths.
+
+### Directives
+
+| Directive                           | Where                 | What it does                                                     |
+| ----------------------------------- | --------------------- | ---------------------------------------------------------------- |
+| `<!-- .screen: … -->`               | in a screen or detail | Sets how the screen plays.                                       |
+| `<!-- .place: … -->`                | before words          | Places and times the words that follow, up to the next `.place`. |
+| `<!-- .actor: src="…" … -->`        | anywhere in a screen  | Puts a picture on stage.                                         |
+| `<!-- .remove: name -->`            | anywhere in a screen  | Takes a named layer off.                                         |
+| `<!-- .thread: from="a" to="b" -->` | anywhere in a screen  | Draws a line between two named layers.                           |
+| `<!-- .back -->`                    | in a counter          | Splits the screen into a front and a back.                       |
+| `<!-- .recall: name -->`            | on its own line       | Brings an earlier screen back for one step.                      |
+| `> note: …`                         | in a screen           | A speaker note, never shown on stage.                            |
+
+Attribute values go in double or single quotes (`size="l"`); a bare word sets a switch (`keep`) or, for `.place` and `.actor`, names a place (`left`). Other comments are dropped.
+
+#### `.screen`
+
+```md
+## The uneasy trade
+
+<!-- .screen: role="counter" heading="top-left" view="down" -->
+```
+
+| Attribute | Values                                                              | Default                           |
+| --------- | ------------------------------------------------------------------- | --------------------------------- |
+| `role`    | `claim`, `context`, `counter`                                       | `claim`                           |
+| `move`    | `open`, `slide-left`, `slide-right`, `lift`, `turn`, `fold`, `stay` | `fold` for `context`, else `open` |
+| `heading` | a place (see below) or `hidden`                                     | `center`                          |
+| `view`    | `down`, `level`, `up`                                               | the last view named, else `level` |
+| `id`      | any text, made into an id as a heading is                           | from the heading                  |
+| `clear`   | a switch                                                            | off                               |
+
+- `role="claim"`: the screen's layers go when the next screen comes.
+- `role="context"`: its layers (not its heading) stay on stage through the screens after it, as if each were kept.
+- `role="counter"`: a screen with two sides, split by `<!-- .back -->`. Moving on from the front's last beat turns it over: the front's words go, its pictures turn with it (unless they name an `exit`), the heading stays, and the back's layers come on. A counter without `.back` does not turn; a `.back` in any other screen is shown after its front.
+- `move="stay"` and `move="fold"` keep the screen's layers on stage, as `context` does. The other moves are accepted and currently play as `open`.
+- `heading` places the screen's heading, or hides it. The script sets the heading's act number ("01 — ") in `--ps-act` for a stage to show.
+- `view` moves the scenery: `down` looks into the ground, `up` into the sky. Words stay where they are. A view holds until a later screen names another.
+- `clear` takes every kept layer off as the screen comes on.
+
+#### `.place`
+
+```md
+<!-- .place: left beat="1" keep id="problem" -->
+
+When knowledge lives on someone else's platform, you borrow it back.
+
+<!-- .place: right beat="2" enter="drop" -->
+
+Owned, it can be corrected.
+```
+
+Words before any `.place` stand at `center` on beat 0. The words after a `.place` are one layer, up to the next `.place` (an `.actor`, `.remove` or `.thread` in between starts a new layer with the same settings). Words at one place in a screen stand in a column.
+
+#### `.actor`
+
+```md
+<!-- .actor: src="landscape-pines" alt="A stand of pines" place="bottom-left" size="l" enter="grow" pivot="bottom" keep -->
+```
+
+`src` is required. It is either an image id (letters, digits, `-` and `_`, such as `landscape-pines`), which shows the URL the caller maps it to in `images` and nothing when it maps none, or a path or URL (`https://…`, `/…`, `./…`, `../…`, `folder/…`). Besides the layer attributes below, an actor takes:
+
+| Attribute | Values                                   | Default        |
+| --------- | ---------------------------------------- | -------------- |
+| `alt`     | text                                     | empty          |
+| `size`    | `xs`, `s`, `m`, `l`, `xl`, `full`        | `m`            |
+| `on`      | the `id` of another actor                | none           |
+| `pivot`   | a place: the point its move turns around | the move's own |
+
+Sizes are a share of the stage's width: 8, 14, 24, 36, 52 and 100%; on a portrait stage the first five are 14, 24, 40, 60 and 80%. An actor `on` another, named before it in this screen or an earlier one, stands on it and moves with it; its place is then its spot on that actor.
+
+#### Layer attributes
+
+`.place` and `.actor` take these; `.thread` takes `beat`, `leave`, `keep` and `id`.
+
+| Attribute | Values                                                                                                                | Default                                    |
+| --------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `place`   | `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right` (or the bare word) | `center`                                   |
+| `beat`    | a whole number: the press it comes on at (0 comes with the screen)                                                    | `0`                                        |
+| `leave`   | a whole number: the beat it goes at                                                                                   | stays                                      |
+| `enter`   | a move (see below)                                                                                                    | a slide from its edge                      |
+| `exit`    | a move, played in reverse                                                                                             | `enter` reversed, else a slide to its edge |
+| `from`    | `left`, `right`, `top`, `bottom`: the edge the default slide comes from                                               | its place's edge                           |
+| `keep`    | a switch: it stays through the next screens until removed, its `leave`, or a `clear`                                  | off                                        |
+| `depth`   | `back`, `middle`, `front`: a layer stands behind every layer of a nearer depth                                        | `middle`                                   |
+| `id`      | a name, for `.remove`, `.thread` and `on`                                                                             | none                                       |
+
+A place's edge: the left corners and `left` slide from the left, the right ones from the right, `top` from the top, and `center` and the bottom row rise from the bottom. A screen has as many beats as its highest `beat`, `leave` or remove `beat`; each press of → plays the next one. At one place, the newest screen's layers stand in front and earlier ones step back.
+
+Moves, for `enter` and `exit`:
+
+| Move          | What it does                                                                      |
+| ------------- | --------------------------------------------------------------------------------- |
+| `none`        | Appears at once.                                                                  |
+| `fade`        | Fades in.                                                                         |
+| `drop`        | Falls from above, tilted, and bounces once.                                       |
+| `pop`         | Grows from nothing, overshoots and settles.                                       |
+| `slide-left`  | Slides in from the right, moving left.                                            |
+| `slide-right` | Slides in from the left, moving right.                                            |
+| `rise`        | Rises from below.                                                                 |
+| `hinge`       | Swings about 100° counterclockwise around its bottom-left corner and stays there. |
+| `stomp`       | Drops onto its bottom edge, squashes and springs back.                            |
+| `wobble`      | Pops in, then keeps rocking.                                                      |
+| `grow`        | Grows from nothing in six steps.                                                  |
+| `peel`        | Is uncovered from left to right, with a slight tilt.                              |
+| `squash`      | Springs up from flat on its bottom edge.                                          |
+| `raise`       | Swings up into place: for a piece drawn in its raised pose.                       |
+| `turn`        | Flips round to face the way it is drawn.                                          |
+
+Every move but `fade` plays in stop-motion steps, unless the stage sets `--ps-motion: smooth`; the default slide is always smooth. With reduced motion asked for, layers come and go without moving.
+
+#### `.remove`
+
+```md
+<!-- .remove: problem beat="1" -->
+```
+
+Takes the layer with that `id` off at the given beat of this screen (default 0), with what stands on it. The name must belong to a layer somewhere in the paperstage.
+
+#### `.thread`
+
+```md
+<!-- .thread: from="notes" to="team" straight beat="1" id="call" -->
+```
+
+A line between two named layers, drawn while both stand. With `straight` it is a line of light; without, it sags like a root, with a finer strand and two tendrils. It takes `beat`, `leave`, `keep` and `id`. The outline without the script leaves threads out.
+
+#### `.back`
+
+```md
+## Two views
+
+<!-- .screen: role="counter" -->
+
+The front.
+
+<!-- .back -->
+
+The back.
+```
+
+#### `.recall`
+
+```md
+## What changes
+
+Owned, it can be corrected.
+
+<!-- .recall: the-uneasy-trade -->
+```
+
+After the screen it sits in, the path takes one more step: that screen as it ended, with the layers that stood at the end of the recalled screen brought back in front. The name is one word without spaces, matched as an id (so `the-uneasy-trade` or `Problem` for a screen headed "Problem"). A recall that names no screen is skipped with a warning.
+
+#### Notes
+
+```md
+## The uneasy trade
+
+> note: Pause here. Ask who has lost a file
+> to a platform that closed.
+
+When knowledge lives on someone else's platform, you borrow it back.
+```
+
+A blockquote whose first line starts with `note:` (any case) is a speaker note: it is taken out of the screen, kept in the screen's `notes`, and never shown on stage. The lines after it that start with `>` belong to it.
+
+## Playing
+
+The script plays every outline on the page. Without it, or when printed, the page is the outline: each side of each screen as a 16:9 picture, in order, with its parts in their final place.
+
+| Key                    | What it does                                                     |
+| ---------------------- | ---------------------------------------------------------------- |
+| → , Space, Page Down   | Next beat, side or screen                                        |
+| ← , Backspace, Page Up | Back                                                             |
+| ↓                      | Open the screen's first detail, or the next                      |
+| ↑ , Escape             | Close the detail                                                 |
+| 0–9                    | Jump to that screen, counting the curtain as 0 when there is one |
+| Home, End              | First or last step                                               |
+| p                      | Present mode (the bar hides until hovered) or back to reading    |
+| f                      | Full screen                                                      |
+
+On a touch screen, a tap on the left third goes back and elsewhere goes on; a swipe left or right moves, up opens a detail, down closes it.
+
 ## Stages
 
-A paperstage's `stage` names how it is dressed. A stage is a stylesheet rule, `.paperstage[data-stage="<name>"]`; the format ships `paper` (also the look of a paperstage that states none), `night`, `dusk` (the blue hour), `theatre` (a paper theatre, light and dark), `riso` (a risograph print) and `site`, and a site's theme may define more. `theatre` and `riso` are set in their own typefaces (`STAGE_FONTS`, which `renderPage` loads). A paperstage that names a stage its site does not define plays on paper, and the script writes one console warning.
+A paperstage's `stage` names how it is dressed. A stage is a stylesheet rule, `.paperstage[data-stage="<name>"]`, and its name is any lowercase name (`STAGE_NAME`: a letter, then letters, digits and dashes). The format ships `paper` (also the look of a paperstage that states none), `night`, `dusk` (the blue hour), `theatre` (a paper theatre, light and dark), `riso` (a risograph print) and `site` (the site's own colors), and a site's theme may define more. `theatre` and `riso` are set in their own typefaces (`STAGE_FONTS`, which `renderPage` loads). A paperstage that names a stage its site does not define plays on paper, and the script writes one console warning.
 
 A stage rule sets:
 
-| Property                                                                                                                             | What it is                                                                                     |
-| ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| `--ps-stage`                                                                                                                         | The stage's own name, so the script knows it is defined.                                       |
-| `--ps-paper`, `--ps-lamp`, `--ps-paper-edge`, `--ps-room`, `--ps-ink`, `--ps-ink-soft`, `--ps-haze`, `--ps-accent`, `--ps-on-accent` | Colours: the stage's surface, its light, its frame, the text and the accent.                   |
-| `--ps-font-heading`, `--ps-font-body`, `--ps-font-mono`                                                                              | Fonts; the site's by default.                                                                  |
-| `--ps-motion: smooth`                                                                                                                | Parts move smoothly instead of in stop-motion steps.                                           |
-| `--ps-pushed-back: dark`                                                                                                             | A layer behind goes dark where it stands, instead of shrinking and rising.                     |
-| `--ps-spotlight: on`                                                                                                                 | A lamp follows what just came on; `--ps-pool`, `--ps-pool-edge` and `--ps-darkness` colour it. |
-| `--ps-flats: on`                                                                                                                     | Far flats in depth; `--ps-flat-far-*` and `--ps-flat-middle-*` (`shape`, `fill`, `rim`).       |
-| `--ps-thread`, `--ps-thread-straight`, `--ps-thread-glow`, `--ps-thread-straight-glow`                                               | Threads: the colour of a root and of a line of light, and their glow as a `filter`.            |
+| Property                                                                                 | What it is                                                                                                   |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `--ps-stage`                                                                             | The stage's own name, so the script knows it is defined.                                                     |
+| `--ps-paper`, `--ps-lamp`, `--ps-paper-edge`, `--ps-room`                                | The stage's surface, its light, its frame and the room around it (also the control bar).                     |
+| `--ps-ink`, `--ps-ink-soft`, `--ps-haze`, `--ps-accent`, `--ps-on-accent`, `--ps-shadow` | Text, quieter text, haze, the accent and what stands on it, and the cut-outs' drop shadow.                   |
+| `--ps-font-heading`, `--ps-font-body`                                                    | Fonts; the site's `--font-heading` and `--font-sans` by default.                                             |
+| `--ps-ridge-1` to `-3`, `--ps-ridge-opacity-1` to `-3`                                   | The curtain's ridges, nearest first.                                                                         |
+| `--ps-grain`, `--ps-grain-blend`                                                         | The paper's grain: its strength and its blend mode.                                                          |
+| `--ps-motion: smooth`                                                                    | Moves play smoothly instead of in stop-motion steps.                                                         |
+| `--ps-pushed-back: dark` or `fade`                                                       | A layer behind goes dark where it stands, or keeps its place with less ink, instead of shrinking and rising. |
+| `--ps-spotlight: on`                                                                     | A lamp follows what just came on; `--ps-pool`, `--ps-pool-edge` and `--ps-darkness` color it.                |
+| `--ps-flats: on`                                                                         | Far flats in depth; `--ps-flat-far-*` and `--ps-flat-middle-*` (`shape`, `fill`, `rim`).                     |
+| `--ps-thread`, `--ps-thread-straight`, `--ps-thread-glow`, `--ps-thread-straight-glow`   | Threads: the color of a root and of a line of light, and their glow as a `filter`.                           |
 
-It may style the page's hooks: `.ps-title-card` (the curtain's words, its `.ps-body` carrying `data-maker`, the paperstage's author), `.ps-heading` (a screen's name; `--ps-act` holds its act number, "01 — "), `.ps-block` (words), `.ps-actor`, `.ps-thread`, `.ps-detail` and `.ps-controls`. The page loads the site's stylesheet, so a theme's stage applies wherever the theme does.
+Unset properties take the paper stage's values. A stage may also style the page's hooks: `.ps-title-card` (the curtain's words, its `.ps-body` carrying `data-maker`, the paperstage's author), `.ps-heading` (a screen's name; `--ps-act` holds its act number, "01 — "), `.ps-block` (words), `.ps-actor`, `.ps-thread`, `.ps-detail` and `.ps-controls`. The page loads the site's stylesheet, so a theme's stage applies wherever the theme does.
 
 ## Example
 
