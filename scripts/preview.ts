@@ -27,7 +27,8 @@ for (const file of process.argv.slice(2)) {
     ]),
   );
   const title = String(metadata.title ?? basename(file, ".md"));
-  const markup = renderPaperstage({ title, model: parsePaperstage(body), images, stage });
+  const backdrop = typeof metadata.backdrop === "string" ? metadata.backdrop : undefined;
+  const markup = renderPaperstage({ title, model: parsePaperstage(body), images, stage, backdrop });
   const fonts = stage ? STAGE_FONTS[stage] : undefined;
   const out = `preview/${basename(file, ".md")}.html`;
   await Bun.write(
