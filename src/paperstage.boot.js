@@ -608,6 +608,9 @@
   class Paperstage {
     constructor(root) {
       this.root = root;
+      // What the player holds on to outside its own nodes, let go by destroy().
+      this.lifetime = new AbortController();
+      this.observers = [];
       this.title = root.dataset.title || document.title;
       const switches = readSwitches(root);
       this.dark = switches.dark;
@@ -835,21 +838,25 @@
             `"${String(act).padStart(2, "0")} — "`,
           );
       }
-      new ResizeObserver(() => {
+      const layout = new ResizeObserver(() => {
         this.stackRows();
         this.markWords();
         this.routeThreads();
-      }).observe(this.stage);
+      });
+      layout.observe(this.stage);
+      this.observers.push(layout);
       this.keptBar = null;
       this.controls = el("nav", "ps-controls");
       this.controls.setAttribute("aria-label", "Paperstage controls");
       this.root.append(this.controls);
-      new ResizeObserver(() => {
+      const controlsSize = new ResizeObserver(() => {
         this.root.style.setProperty(
           "--ps-controls-height",
           `${this.controls.offsetHeight}px`,
         );
-      }).observe(this.controls);
+      });
+      controlsSize.observe(this.controls);
+      this.observers.push(controlsSize);
       this.root.dataset.mode = this.mode;
       this.root.classList.add("is-live");
       this.bindInput();
@@ -1525,7 +1532,7 @@
           else document.documentElement.requestFullscreen().catch(() => {});
         } else return;
         event.preventDefault();
-      });
+      }, { signal: this.lifetime.signal });
 
       let start = null;
       this.stage.addEventListener("pointerdown", (event) => {
@@ -1579,17 +1586,49 @@
       this.detail = detail;
       this.apply({ animate: false });
     }
+
+    /** Stops playing: lets go of the page and takes the controls away. */
+    destroy() {
+      this.lifetime.abort();
+      for (const observer of this.observers) observer.disconnect();
+      this.observers = [];
+      this.controls.remove();
+      this.root.classList.remove("is-live");
+      if (window.paperstage === this) window.paperstage = null;
+    }
   }
 
-  function init() {
-    for (const root of document.querySelectorAll("[data-paperstage]")) {
-      if (root.classList.contains("is-live")) continue;
-      if (!root.querySelector(".ps-stage > .ps-screen")) continue;
-      const paperstage = new Paperstage(root);
-      if (!paperstage.steps.length) continue;
-      paperstage.start();
-      window.paperstage = paperstage;
+  /**
+   * Plays the outline in `root`; null when it holds nothing to play. With
+   * `position`, it opens at that step (the last one, if it has fewer) instead
+   * of where the link's hash points.
+   */
+  function mount(root, options = {}) {
+    if (root.classList.contains("is-live")) return null;
+    if (!root.querySelector(".ps-stage > .ps-screen")) return null;
+    const paperstage = new Paperstage(root);
+    if (!paperstage.steps.length) {
+      paperstage.destroy();
+      return null;
     }
+    paperstage.start();
+    if (options.position !== undefined) {
+      paperstage.position = Math.max(
+        0,
+        Math.min(options.position, paperstage.steps.length - 1),
+      );
+      paperstage.detail = null;
+      paperstage.apply({ animate: false });
+    }
+    window.paperstage = paperstage;
+    return paperstage;
+  }
+
+  window.Paperstage = { mount };
+
+  function init() {
+    for (const root of document.querySelectorAll("[data-paperstage]"))
+      mount(root);
   }
 
   if (document.readyState === "loading") {

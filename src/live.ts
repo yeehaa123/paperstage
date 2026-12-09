@@ -1,0 +1,72 @@
+/**
+ * Live rendering in the browser (`paperstage/live.js`): a paperstage file
+ * turned into its outline and played in a container on the page, again on
+ * every edit, at the step it had reached. The stage script
+ * (`paperstage/paperstage.js`) must be on the page first; it does the playing.
+ */
+import { readPaperstage } from "./file";
+import { parsePaperstage } from "./parse";
+import { renderPaperstage } from "./render";
+
+/** What the stage script puts on the page for live rendering to use. */
+interface Player {
+  position: number;
+  destroy(): void;
+}
+interface PlayerApi {
+  mount(root: Element, options?: { position?: number }): Player | null;
+}
+
+/** How a live paperstage may be dressed beyond what its file states. */
+export interface LiveOptions {
+  stage?: string;
+  backdrop?: string;
+  /** Image ids the paperstage's actors name, mapped to the URL that shows them. */
+  images?: Record<string, string>;
+}
+
+/** What one live rendering shows. */
+export interface LiveResult {
+  title: string;
+  /** The step the stage opened at. */
+  position: number;
+}
+
+const players = new WeakMap<Element, Player>();
+
+function playerApi(): PlayerApi {
+  const api = (window as unknown as { Paperstage?: PlayerApi }).Paperstage;
+  if (!api) throw new Error("paperstage.js must be loaded before live.js");
+  return api;
+}
+
+/** Plays `text` in `container`, replacing what it played before. */
+export function render(
+  container: Element,
+  text: string,
+  options: LiveOptions = {},
+): LiveResult {
+  const previous = players.get(container);
+  const position = previous?.position ?? 0;
+  previous?.destroy();
+  players.delete(container);
+
+  const { metadata, body } = readPaperstage(text);
+  const stage = options.stage ?? metadata.stage;
+  const backdrop = options.backdrop ?? metadata.backdrop;
+  container.innerHTML = renderPaperstage({
+    title: metadata.title,
+    model: parsePaperstage(body),
+    images: options.images ?? {},
+    ...(stage ? { stage } : {}),
+    ...(backdrop ? { backdrop } : {}),
+    ...(metadata.author ? { author: metadata.author } : {}),
+  });
+  const root = container.querySelector("[data-paperstage]");
+  const player = root ? playerApi().mount(root, { position }) : null;
+  if (player) players.set(container, player);
+  return { title: metadata.title, position: player?.position ?? 0 };
+}
+
+(window as unknown as { PaperstageLive: { render: typeof render } }).PaperstageLive =
+  { render };

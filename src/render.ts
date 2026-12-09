@@ -1,5 +1,5 @@
 import { Marked, type Tokens } from "marked";
-import { z } from "zod";
+import * as z from "zod/mini";
 import {
   ANCHORS,
   DEPTHS,
@@ -11,59 +11,61 @@ import {
   SIZES,
   VIEWS,
 } from "./parse";
-import { STAGE_NAME } from "./metadata";
+import { STAGE_NAME } from "./stages";
 import paperstageCss from "./paperstage.css" with { type: "text" };
 
 // The parsed paperstage as the caller hands it over, checked again here, since
-// it may have travelled as JSON.
+// it may have travelled as JSON. zod/mini keeps the browser bundle small.
+const count = z.int().check(z.minimum(0));
 const timing = {
   place: z.enum(ANCHORS),
-  beat: z.number().int().nonnegative(),
-  enter: z.enum(PART_MOVES).optional(),
-  leave: z.number().int().nonnegative().optional(),
-  exit: z.enum(PART_MOVES).optional(),
-  from: z.enum(SIDES).optional(),
-  keep: z.boolean().optional(),
-  depth: z.enum(DEPTHS).optional(),
+  beat: count,
+  enter: z.optional(z.enum(PART_MOVES)),
+  leave: z.optional(count),
+  exit: z.optional(z.enum(PART_MOVES)),
+  from: z.optional(z.enum(SIDES)),
+  keep: z.optional(z.boolean()),
+  depth: z.optional(z.enum(DEPTHS)),
 };
 const blockSchema = z.object({
   kind: z.literal("block"),
-  order: z.number().int(),
+  order: z.int(),
   markdown: z.string(),
-  heading: z.boolean().optional(),
-  id: z.string().optional(),
+  heading: z.optional(z.boolean()),
+  id: z.optional(z.string()),
   ...timing,
 });
 const actorSchema = z.object({
   kind: z.literal("actor"),
-  order: z.number().int(),
+  order: z.int(),
   src: z.string(),
   alt: z.string(),
   size: z.enum(SIZES),
-  id: z.string().optional(),
-  on: z.string().optional(),
-  pivot: z.enum(ANCHORS).optional(),
+  id: z.optional(z.string()),
+  on: z.optional(z.string()),
+  pivot: z.optional(z.enum(ANCHORS)),
   ...timing,
 });
 const threadSchema = z.object({
   kind: z.literal("thread"),
-  order: z.number().int(),
+  order: z.int(),
   place: z.enum(ANCHORS),
-  beat: z.number().int().nonnegative(),
-  leave: z.number().int().nonnegative().optional(),
-  keep: z.boolean().optional(),
-  id: z.string().optional(),
+  beat: count,
+  leave: z.optional(count),
+  keep: z.optional(z.boolean()),
+  id: z.optional(z.string()),
   ends: z.tuple([z.string(), z.string()]),
-  straight: z.boolean().optional(),
+  straight: z.optional(z.boolean()),
 });
 const faceSchema = z.object({
   parts: z.array(
     z.discriminatedUnion("kind", [blockSchema, actorSchema, threadSchema]),
   ),
-  beats: z.number().int().nonnegative(),
-  removes: z
-    .array(z.object({ name: z.string(), beat: z.number().int().nonnegative() }))
-    .default([]),
+  beats: count,
+  removes: z._default(
+    z.array(z.object({ name: z.string(), beat: count })),
+    [],
+  ),
 });
 const screenFields = {
   id: z.string(),
@@ -73,7 +75,7 @@ const screenFields = {
   move: z.enum(SCREEN_MOVES),
   heading: z.union([z.enum(ANCHORS), z.literal("hidden")]),
   clear: z.boolean(),
-  view: z.enum(VIEWS).optional(),
+  view: z.optional(z.enum(VIEWS)),
   notes: z.array(z.string()),
   faces: z.array(faceSchema),
 };
@@ -85,8 +87,8 @@ const modelSchema = z.object({
   screens: z.array(screenSchema),
   path: z.array(
     z.object({
-      screen: z.number().int().nonnegative(),
-      recall: z.literal(true).optional(),
+      screen: count,
+      recall: z.optional(z.literal(true)),
     }),
   ),
 });
@@ -96,15 +98,18 @@ export const renderOptionsSchema = z.object({
   title: z.string(),
   model: modelSchema,
   /** Image ids an actor or backdrop names, mapped to the URL that shows them. */
-  images: z.record(z.string(), z.string()).default({}),
+  images: z._default(z.record(z.string(), z.string()), {}),
   /** The stage it states, if any: a malformed name is dropped. */
-  stage: z.string().regex(STAGE_NAME).nullable().optional().catch(undefined),
+  stage: z.catch(
+    z.optional(z.nullable(z.string().check(z.regex(STAGE_NAME)))),
+    undefined,
+  ),
   /** An id for the page that hosts it, stated for its own scripts. */
-  id: z.string().nullable().optional(),
+  id: z.optional(z.nullable(z.string())),
   /** Behind the curtain: ridges when the paperstage names none; a stage may hide it. */
-  backdrop: z.string().nullable().optional(),
+  backdrop: z.optional(z.nullable(z.string())),
   /** Who made it: a stage may show it above the title. */
-  author: z.string().nullable().optional(),
+  author: z.optional(z.nullable(z.string())),
 });
 export type RenderOptions = z.input<typeof renderOptionsSchema>;
 

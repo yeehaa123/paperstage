@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { readPaperstage, renderPage } from "../src/page";
+import { readPaperstage } from "../src/file";
+import { renderPage } from "../src/page";
 
 const TEXT = `---
 title: "Notes, in layers"

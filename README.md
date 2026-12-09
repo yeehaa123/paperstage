@@ -36,6 +36,18 @@ const html = renderPage(markdown, { stage: "night" });
 
 `renderPage` returns a whole, self-contained page: the outline, its stylesheet and the stage script that plays it. For your own page, `parsePaperstage` and `renderPaperstage` give the outline, `paperstageCss` its stylesheet and `paperstageScript` the script (also `paperstage/paperstage.css` and `paperstage/paperstage.js`).
 
+The script plays every outline on the page when it loads. To play one later, or again after changing it, use `Paperstage.mount(root, { position })`, which returns the player (or `null` when there is nothing to play); `player.destroy()` stops it and takes its controls away.
+
+### Live, in the browser
+
+`paperstage/live.js` renders as you type: load it after `paperstage/paperstage.js`, then
+
+```js
+PaperstageLive.render(container, markdown); // → { title, position }
+```
+
+parses the file, renders it into `container` and plays it. Called again with the edited text, it replaces the stage and opens at the step the reader had reached.
+
 ## Stages
 
 A paperstage's `stage` names how it is dressed. A stage is a stylesheet rule, `.paperstage[data-stage="<name>"]`; the format ships `paper` (also the look of a paperstage that states none), `night`, `dusk` (the blue hour), `theatre` (a paper theatre, light and dark), `riso` (a risograph print) and `site`, and a site's theme may define more. `theatre` and `riso` are set in their own typefaces (`STAGE_FONTS`, which `renderPage` loads). A paperstage that names a stage its site does not define plays on paper, and the script writes one console warning.

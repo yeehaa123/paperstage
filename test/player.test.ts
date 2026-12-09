@@ -1,0 +1,174 @@
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { chromium, type Browser, type Page } from "playwright-core";
+import { parsePaperstage, renderPaperstage } from "../src/index";
+import script from "../src/paperstage.boot.js" with { type: "text" };
+
+const CHROME =
+  process.env.CHROME_PATH ??
+  Bun.which("google-chrome-stable") ??
+  Bun.which("google-chrome") ??
+  Bun.which("chromium") ??
+  "google-chrome";
+
+const outline = (heading: string): string =>
+  renderPaperstage({
+    title: "Player",
+    model: parsePaperstage(
+      `# Player\n\nOpening.\n\n## ${heading}\n\nOne.\n\n## Second\n\nTwo.\n\n## Third\n\nThree.`,
+    ),
+    images: {},
+  });
+
+let browser: Browser;
+let page: Page;
+
+beforeAll(async () => {
+  browser = await chromium.launch({ executablePath: CHROME, headless: true });
+});
+afterAll(async () => {
+  await browser.close();
+});
+
+async function load(markup: string): Promise<void> {
+  page = await browser.newPage();
+  await page.setContent(
+    `<!doctype html><html><body><div id="holder">${markup}</div></body></html>`,
+  );
+  await page.addScriptTag({ content: script });
+}
+
+const position = (): Promise<number> =>
+  page.evaluate(() => (window as any).paperstage.position);
+
+describe("the player", () => {
+  test("plays an outline already on the page", async () => {
+    await load(outline("First"));
+    expect(
+      await page.evaluate(() =>
+        document
+          .querySelector("[data-paperstage]")
+          ?.classList.contains("is-live"),
+      ),
+    ).toBe(true);
+    await page.keyboard.press("ArrowRight");
+    expect(await position()).toBe(1);
+  });
+
+  test("destroy stops it listening and takes its controls away", async () => {
+    await load(outline("First"));
+    await page.evaluate(() => {
+      const w = window as any;
+      w.held = w.paperstage;
+      w.held.destroy();
+    });
+    const state = await page.evaluate(() => {
+      const root = document.querySelector("[data-paperstage]");
+      return {
+        live: root?.classList.contains("is-live"),
+        controls: root?.querySelectorAll(".ps-controls").length,
+        current: (window as any).paperstage,
+      };
+    });
+    expect(state).toEqual({ live: false, controls: 0, current: null });
+    const held = (): Promise<number> =>
+      page.evaluate(() => (window as any).held.position);
+    const before = await held();
+    await page.keyboard.press("ArrowRight");
+    expect(await held()).toBe(before);
+  });
+
+  test("mount plays a new outline in place, at the position asked for", async () => {
+    await load(outline("First"));
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    const next = outline("Renamed");
+    const result = await page.evaluate((markup) => {
+      const w = window as any;
+      const at = w.paperstage.position;
+      w.paperstage.destroy();
+      const holder = document.getElementById("holder")!;
+      holder.innerHTML = markup;
+      const root = holder.querySelector("[data-paperstage]");
+      const player = w.Paperstage.mount(root, { position: at });
+      return {
+        same: player === w.paperstage,
+        position: player.position,
+        heading: document.querySelector(".ps-heading")?.textContent,
+      };
+    }, next);
+    expect(result.same).toBe(true);
+    expect(result.position).toBe(2);
+    expect(result.heading).toContain("Renamed");
+    // One keypress moves one step: the old player no longer listens.
+    await page.keyboard.press("ArrowRight");
+    expect(await position()).toBe(3);
+  });
+});
+
+describe("live rendering", () => {
+  const live = async (): Promise<string> => {
+    const built = await Bun.build({
+      entrypoints: [`${import.meta.dir}/../src/live.ts`],
+      target: "browser",
+      format: "iife",
+    });
+    if (!built.success) throw new AggregateError(built.logs, "live.js");
+    return built.outputs[0]!.text();
+  };
+
+  test("plays markdown in a container, and again after an edit, where it was", async () => {
+    page = await browser.newPage();
+    await page.setContent(
+      `<!doctype html><html><body><div id="preview"></div></body></html>`,
+    );
+    await page.addScriptTag({ content: script });
+    await page.addScriptTag({ content: await live() });
+    const text = (heading: string): string =>
+      `---\ntitle: Live\nstage: riso\n---\n# Live\n\nOpening.\n\n## ${heading}\n\nOne.\n\n## Second\n\nTwo.`;
+    const first = await page.evaluate(
+      (markdown) =>
+        (window as any).PaperstageLive.render(
+          document.getElementById("preview"),
+          markdown,
+        ),
+      text("First"),
+    );
+    expect(first).toEqual({ title: "Live", position: 0 });
+    expect(
+      await page.evaluate(
+        () => document.querySelector("[data-paperstage]")?.getAttribute("data-stage"),
+      ),
+    ).toBe("riso");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    const second = await page.evaluate(
+      (markdown) =>
+        (window as any).PaperstageLive.render(
+          document.getElementById("preview"),
+          markdown,
+        ),
+      text("Edited"),
+    );
+    expect(second).toEqual({ title: "Live", position: 2 });
+    expect(
+      await page.evaluate(() => ({
+        stages: document.querySelectorAll("[data-paperstage]").length,
+        controls: document.querySelectorAll(".ps-controls").length,
+        heading: [...document.querySelectorAll(".ps-heading")]
+          .map((h) => h.textContent)
+          .join("|"),
+      })),
+    ).toEqual({ stages: 1, controls: 1, heading: expect.stringContaining("Edited") });
+  });
+
+  test("an empty outline clears the stage instead of failing", async () => {
+    page = await browser.newPage();
+    await page.setContent(`<!doctype html><html><body><div id="preview"></div></body></html>`);
+    await page.addScriptTag({ content: script });
+    await page.addScriptTag({ content: await live() });
+    const result = await page.evaluate(() =>
+      (window as any).PaperstageLive.render(document.getElementById("preview"), ""),
+    );
+    expect(result).toEqual({ title: "Untitled", position: 0 });
+  });
+});
