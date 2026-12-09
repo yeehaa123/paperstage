@@ -3,7 +3,7 @@ title: A pitch in five screens
 slug: a-pitch-in-five-screens
 status: published
 stage: riso
-description: The shape of a short pitch: the problem, what changes, how it works, who it is for, and the ask.
+description: "The shape of a short pitch: the problem, what changes, how it works, who it is for, and the ask."
 ---
 
 # A pitch in five screens

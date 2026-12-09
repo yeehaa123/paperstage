@@ -3,7 +3,7 @@ title: A lesson that turns
 slug: a-lesson-that-turns
 status: published
 stage: theatre
-description: A lesson built on a question: the common answer, the screen that turns it over, and the detail for those who want more.
+description: "A lesson built on a question: the common answer, the screen that turns it over, and the detail for those who want more."
 ---
 
 # Why is the sky dark at night?
