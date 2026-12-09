@@ -5,6 +5,7 @@ status: published
 stage: night
 backdrop: none
 author: Yeehaa
+publishedAt: 2026-03-16T20:00:00.000Z
 event: Hub Hoi An, March 16, 2026
 description: How AI agents are evolving from tools into genuine participants in human work, and why the future of collaboration depends on agents and humans working as equals in shared ecosystems of knowledge and trust.
 ---
