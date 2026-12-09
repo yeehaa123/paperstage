@@ -46,7 +46,7 @@ The script plays every outline on the page when it loads. To play one later, or 
 PaperstageLive.render(container, markdown); // → { title, position }
 ```
 
-parses the file, renders it into `container` and plays it. Called again with the edited text, it replaces the stage and opens at the step the reader had reached.
+parses the file, renders it into `container` and plays it. Called again with the edited text, it replaces the stage and opens at the step the reader had reached. A server that serves the script itself can import it as text: `import { liveScript } from "paperstage/live-script"`.
 
 ## Stages
 

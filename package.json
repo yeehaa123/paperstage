@@ -1,6 +1,6 @@
 {
   "name": "paperstage",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Presentations in layers, written as markdown: screens that keep their place, turn over and hold detail behind them.",
   "license": "Apache-2.0",
   "type": "module",
@@ -15,7 +15,11 @@
     },
     "./paperstage.css": "./lib/paperstage.css",
     "./paperstage.js": "./lib/paperstage.js",
-    "./live.js": "./lib/live.js"
+    "./live.js": "./lib/live.js",
+    "./live-script": {
+      "types": "./lib/live-script.d.ts",
+      "default": "./lib/live-script.js"
+    }
   },
   "files": [
     "lib",
@@ -27,7 +31,7 @@
   "scripts": {
     "test": "bun test",
     "typecheck": "tsc --noEmit",
-    "build": "rm -rf lib && bun build src/index.ts --outdir lib --target node --format esm --external marked --external zod && tsc -p tsconfig.build.json && cp src/paperstage.css lib/paperstage.css && cp src/paperstage.boot.js lib/paperstage.js && bun build src/live.ts --outfile lib/live.js --target browser --format iife --minify",
+    "build": "rm -rf lib && bun build src/index.ts --outdir lib --target node --format esm --external marked --external zod && tsc -p tsconfig.build.json && cp src/paperstage.css lib/paperstage.css && cp src/paperstage.boot.js lib/paperstage.js && bun scripts/build-live.ts",
     "prepublishOnly": "bun run test && bun run build"
   },
   "dependencies": {
