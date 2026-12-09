@@ -17,11 +17,16 @@ Paperstage is presentations in layers, written as markdown: this library (`paper
 
 ### 1. For the No Excuses Fund (deadline 15 December 2026, US Pacific)
 
-1. **Pictures on the try page.** Built-in cut-out sets anyone can name in their markdown (`src="set/name"`): the landscape set, plus people, objects, and shapes and arrows, drawn in the riso style and served by paperstage.tech. The try page opens with a filled-in example that uses them.
-2. **The try page in the riso look.** It is a forms-engine page today, in the brain's generic look; it takes the site's riso type and colours, and shows the paperstage it makes at once.
-3. **The social card.** A shared paperstage.tech link shows a riso card with the paperstage's title; check it on LinkedIn, Slack and in the fund's form.
-4. **Evidence of use.** Three or four real paperstages in different styles (the Paperstage pitch itself among them), listed at `/paperstages` and linked from the showcase's last screen.
-5. **The application.** Drafted from the fund's criteria (working product, technical execution, insight into the problem, evidence of use, potential, originality); applicant Yeehaa Holding B.V.; discloses the Rizom platform under its licences; submitted by Jan Hein after a final read.
+1. **Write and watch.** The try page becomes a full-screen editor in the riso look: markdown on the left, the stage playing it live on the right (the library runs in the browser, so the preview needs no server). It replaces the forms-engine page.
+2. **Pictures.** Built-in cut-out sets anyone can name in their markdown (`src="set/name"`): landscape, shapes and arrows, people, and objects, six to eight pieces each, drawn in the riso style and served by paperstage.tech. A name that is not in a set plays as a labelled riso shape, never a gap. A drawer in the editor inserts a cut-out with a click.
+3. **Effects as buttons.** Keep on stage, turn over and detail behind are buttons in the editor; nobody needs to read about HTML comments.
+4. **Share.** After making one: the link, the social card it will show, present now, and claim by email. The card is a riso card with the paperstage's title; check it on LinkedIn, Slack and in the fund's form.
+5. **Present mode.** Full screen, keyboard and clicker, swipe on a phone.
+6. **The gallery.** `/paperstages` shows each paperstage as a riso picture of its first screen.
+7. **Evidence of use.** Three or four real paperstages in different styles (the Paperstage pitch itself among them), in the gallery and linked from the showcase's last screen.
+8. **Templates.** A pitch, a lesson, a story and an explainer to start from, instead of one example. If time allows.
+9. **Generated cut-outs.** Any name that is not in a set is drawn on the spot as a riso cut-out by the brain's image model (a fixed style prompt, background removed, reduced to the riso inks), shown as a placeholder until it is ready, kept once drawn, capped per visitor, with a way to redraw. After the drawn sets work; a bonus if time allows.
+10. **The application.** Drafted from the fund's criteria (working product, technical execution, insight into the problem, evidence of use, potential, originality); applicant Yeehaa Holding B.V.; discloses the Rizom platform under its licences; submitted by Jan Hein after a final read. The rename announcement goes out with it: "renamed, and here's what's new", with a short screen recording, also as a comment on the original Storyfold post.
 
 ### 2. Private paperstages
 
@@ -52,5 +57,5 @@ Paperstage is presentations in layers, written as markdown: this library (`paper
 ## Open
 
 - The price itself, monthly and yearly.
-- Which cut-out sets come first, after the landscape set.
+- Which pieces go in each cut-out set.
 - A clearance search by a trademark attorney before a paid launch.
