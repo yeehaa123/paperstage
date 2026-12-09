@@ -226,3 +226,83 @@ describe("cut-outs", () => {
     expect(hit).toEqual({ actorOn: true, actorTakesClicks: false, top: "/somewhere" });
   });
 });
+
+describe("printing", () => {
+  const deck = (): string =>
+    renderPaperstage({
+      title: "Print",
+      model: parsePaperstage(
+        [
+          "# Print\n\nOpening.",
+          '## Kept\n\n<!-- .place: left keep id="kept" -->\n\nStays.\n\n<!-- .place: right beat="1" -->\n\nLater.',
+          "### Behind\n\nThe detail.",
+          '## Turns\n\n<!-- .screen: role="counter" -->\n\nFront.\n\n<!-- .back -->\n\nBack.',
+          "<!-- .recall: kept -->",
+          '## Threads\n\n<!-- .place: left id="a" -->\n\nA.\n\n<!-- .place: right id="b" -->\n\nB.\n\n<!-- .thread: from="a" to="b" -->',
+        ].join("\n\n"),
+      ),
+      images: {},
+    });
+
+  const pages = (): Promise<{ on: string[]; ids: number }[]> =>
+    page.evaluate(() =>
+      [...document.querySelectorAll(".ps-print > .ps-print-page")].map((p) => ({
+        on: [...p.querySelectorAll(".ps-block.is-on:not(.ps-heading) .ps-prose")].map(
+          (b) => b.textContent!.trim().replace(/\s+/g, " "),
+        ),
+        ids: p.querySelectorAll("[id]").length,
+      })),
+    );
+
+  test("lays out a page for every side and every detail, as each stands at its end", async () => {
+    await load(deck());
+    await page.keyboard.press("ArrowRight");
+    await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+    const laid = await pages();
+    expect(laid.map((p) => p.on)).toEqual([
+      ["Print Opening."],
+      ["Stays.", "Later."],
+      ["Stays.", "Later.", "The detail."],
+      ["Stays.", "Front."],
+      ["Stays.", "Back."],
+      ["Stays.", "A.", "B."],
+    ]);
+    // Copies carry no ids: links still point at the stage.
+    expect(laid.every((p) => p.ids === 0)).toBe(true);
+    // Threads are drawn on the page; the stage is where it was.
+    expect(
+      await page.evaluate(() => ({
+        thread: document.querySelectorAll(".ps-print-page .ps-thread.is-on").length,
+        position: (window as any).paperstage.position,
+      })),
+    ).toEqual({ thread: 1, position: 1 });
+    await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+    expect(await pages()).toEqual([]);
+  });
+
+  test("prints one 16:9 page per side, without the controls", async () => {
+    await load(deck());
+    const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+    const text = pdf.toString("latin1");
+    const sizes = [...text.matchAll(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/g)].map(
+      ([, w, h]) => `${Math.round(Number(w))}x${Math.round(Number(h))}`,
+    );
+    expect(sizes).toEqual(Array(6).fill("960x540"));
+  });
+
+  test("the bar has a Save as PDF button that opens the print dialog", async () => {
+    await load(deck());
+    const printed = await page.evaluate(() => {
+      let calls = 0;
+      window.print = () => {
+        calls += 1;
+      };
+      const button = [...document.querySelectorAll(".ps-controls button")].find(
+        (b) => b.textContent === "Save as PDF",
+      ) as HTMLButtonElement | undefined;
+      button?.click();
+      return calls;
+    });
+    expect(printed).toBe(1);
+  });
+});

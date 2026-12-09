@@ -1251,10 +1251,8 @@ body:has(.paperstage.is-live) {
 }
 
 /* Phone width: tighter edges, wider text. */
-@media (max-width: 700px) {
-  .paperstage.is-live .ps-controls .ps-dots {
-    display: none;
-  }
+/* A narrow stage. */
+@container (max-width: 700px) {
   .paperstage.is-live .ps-face {
     --ps-edge: 4cqmin;
   }
@@ -1263,6 +1261,16 @@ body:has(.paperstage.is-live) {
   }
   .paperstage.is-live .ps-anchor[data-place^="top"] {
     top: calc(var(--ps-edge) + 2rem);
+  }
+}
+
+/* A narrow window: the bar keeps to one row. */
+@media (max-width: 700px) {
+  .paperstage.is-live .ps-controls .ps-dots {
+    display: none;
+  }
+  .paperstage.is-live .ps-controls .ps-wide {
+    display: none;
   }
   /* One row: the next button drops where it leads, a long detail is cut. */
   .paperstage.is-live .ps-controls,
@@ -1291,8 +1299,10 @@ body:has(.paperstage.is-live) {
   }
 }
 
-/* Portrait: actors are sized by width, so they grow. */
-@media (max-aspect-ratio: 1/1) {
+/* A portrait stage: actors are sized by width, so they grow. The stage's
+   shape decides, not the window's, so a stage in a panel and a printed page
+   are laid out as they stand. */
+@container (max-aspect-ratio: 1/1) {
   .paperstage.is-live .ps-face > .ps-actor[data-size="xs"] {
     width: 14%;
   }
@@ -1354,72 +1364,96 @@ body:has(.paperstage.is-live) {
   }
 }
 
-/* ---------- Print: the outline, whatever the live state ---------- */
+/* ---------- Print: a page per side, as a deck ---------- */
+
+/* The script lays the pages out just before printing (on a stage of 1280 by
+   720, `is-printing`), as copies of the stage; on screen they never show. */
+.paperstage .ps-print {
+  display: none;
+}
+.paperstage.is-live.is-printing .ps-stage {
+  inset: 0 auto auto 0;
+  width: 1280px;
+  height: 720px;
+}
 
 @media print {
   @page {
-    size: landscape;
+    size: 1280px 720px;
     margin: 0;
   }
-  html:has(.paperstage.is-live),
-  body:has(.paperstage.is-live) {
-    overflow: visible;
+  .paperstage {
+    background: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
-  .paperstage .ps-set,
-  .paperstage .ps-lamp,
-  .paperstage .ps-thread,
   .paperstage .ps-controls,
   .paperstage .ps-kept-bar,
-  .paperstage .ps-scrim,
-  .paperstage .ps-screen.is-door {
+  .paperstage .ps-ask {
     display: none !important;
   }
-  .paperstage .ps-world,
-  .paperstage.is-live .ps-world {
-    position: static !important;
-    transform: none !important;
+
+  /* Played: the pages the script laid out, and not the stage itself. */
+  html:has(.paperstage.is-live),
+  body:has(.paperstage.is-live) {
+    height: auto;
+    margin: 0;
+    overflow: visible;
   }
-  .paperstage .ps-stage,
-  .paperstage.is-live .ps-stage {
-    position: static !important;
-    display: block !important;
-    padding: 0 !important;
-    perspective: none !important;
-    overflow: visible !important;
+  .paperstage.is-live > .ps-stage {
+    display: none;
   }
-  .paperstage .ps-screen,
-  .paperstage.is-live .ps-screen {
-    position: static !important;
-    transform: none !important;
-    opacity: 1 !important;
-    visibility: visible !important;
+  .paperstage.is-live .ps-print {
+    display: block;
   }
-  .paperstage.is-live .ps-flipper {
-    position: static !important;
-    transform: none !important;
-  }
-  .paperstage .ps-face,
-  .paperstage.is-live .ps-face {
-    position: relative !important;
-    aspect-ratio: 16 / 9 !important;
-    overflow: hidden !important;
-    transform: none !important;
-    visibility: visible !important;
-    display: block !important;
+  .paperstage.is-live .ps-stage.ps-print-page {
+    position: relative;
+    inset: auto;
+    width: 1280px;
+    height: 720px;
     break-after: page;
-    container-type: inline-size;
-    --ps-edge: 4cqw;
+    break-inside: avoid;
   }
-  .paperstage .ps-body {
-    opacity: 1 !important;
-    transform: none !important;
-    clip-path: none !important;
-    visibility: visible !important;
-    scale: none !important;
-    translate: none !important;
-    filter: none !important;
+  .paperstage.is-live .ps-stage.ps-print-page:last-child {
+    break-after: auto;
   }
-  .paperstage .ps-part[data-leave] {
-    display: none !important;
+  /* A copy has the classes of its layers but not their moves: what is on is
+     shown in its final pose, a thread drawn in full. */
+  .paperstage .ps-print-page .ps-part.is-on > .ps-body {
+    visibility: visible;
+  }
+  .paperstage .ps-print-page .ps-part.is-on[data-enter="hinge"] > .ps-body {
+    transform: rotate(-100deg);
+  }
+  .paperstage .ps-print-page .ps-thread.is-on .ps-strand {
+    stroke-dashoffset: 0;
+  }
+  .paperstage .ps-print-page .ps-set {
+    opacity: 1;
+    transition: none;
+  }
+  .paperstage .ps-print-page.is-opening .ps-set {
+    opacity: 0;
+  }
+
+  /* The outline, without the script: every side of every screen a page,
+     its parts in their final place. */
+  .paperstage:not(.is-live) .ps-stage {
+    display: block;
+    padding: 0;
+    max-width: none;
+  }
+  .paperstage:not(.is-live) .ps-screen {
+    display: block;
+  }
+  .paperstage:not(.is-live) .ps-face {
+    width: 1280px;
+    height: 720px;
+    aspect-ratio: auto;
+    break-after: page;
+    break-inside: avoid;
+  }
+  .paperstage:not(.is-live) .ps-screen:last-child .ps-face:last-child {
+    break-after: auto;
   }
 }

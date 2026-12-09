@@ -249,7 +249,7 @@ A blockquote whose first line starts with `note:` (any case) is a speaker note: 
 
 ## Playing
 
-The script plays every outline on the page. Without it, or when printed, the page is the outline: each side of each screen as a 16:9 picture, in order, with its parts in their final place.
+The script plays every outline on the page. Without it, the page is the outline: each side of each screen as a 16:9 picture, in order, with only its own parts.
 
 | Key                    | What it does                                                     |
 | ---------------------- | ---------------------------------------------------------------- |
@@ -263,6 +263,10 @@ The script plays every outline on the page. Without it, or when printed, the pag
 | f                      | Full screen                                                      |
 
 On a touch screen, a tap on the left third goes back and elsewhere goes on; a swipe left or right moves, up opens a detail, down closes it.
+
+### Save as PDF
+
+The bar's "Save as PDF" button opens the browser's print dialog; choose "Save as PDF" there. Printing from the browser's own menu does the same. Each side of each screen becomes one 16:9 page (1280 by 720) as it stands at its last beat, with kept layers, threads and the stage's look, followed by a page for each of its details; recalls get no page. The bar does not print. It all happens in the browser: nothing is rendered on a server. Without the script, the outline prints one page per side, with only that side's parts.
 
 ## Stages
 

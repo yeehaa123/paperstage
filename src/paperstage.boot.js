@@ -1496,6 +1496,10 @@
       meta.append(dots);
       if (this.canAsk)
         meta.append(button("Ask ✦", () => this.ask(), "ps-ask-open"));
+      const pdf = button("", () => window.print(), "ps-save-pdf");
+      pdf.append(el("span", "ps-wide", "Save as "), "PDF");
+      pdf.setAttribute("aria-label", "Save as PDF");
+      meta.append(pdf);
       meta.append(
         button(this.mode === "present" ? "Reading mode" : "Present ▶", () =>
           this.setMode(this.mode === "present" ? "reading" : "present"),
@@ -1534,6 +1538,11 @@
         event.preventDefault();
       }, { signal: this.lifetime.signal });
 
+      // The browser's own Save as PDF prints the pages laid out just before.
+      const signal = this.lifetime.signal;
+      window.addEventListener("beforeprint", () => this.layPrint(), { signal });
+      window.addEventListener("afterprint", () => this.clearPrint(), { signal });
+
       let start = null;
       this.stage.addEventListener("pointerdown", (event) => {
         start = { x: event.clientX, y: event.clientY };
@@ -1566,6 +1575,59 @@
       });
     }
 
+    /**
+     * Pages to print: each side of each screen as it stands at its last beat,
+     * then each of its details open, every one laid on a 16:9 stage of
+     * 1280 by 720 and copied, so the browser's own Save as PDF gives one page
+     * apiece with every piece where it stands on screen. Recalls repeat a
+     * screen and get no page. The stage goes back to where it was.
+     */
+    layPrint() {
+      this.clearPrint();
+      const { position, detail } = this;
+      const pages = el("div", "ps-print");
+      pages.setAttribute("aria-hidden", "true");
+      const copy = () => {
+        const page = this.stage.cloneNode(false);
+        page.classList.add("ps-print-page");
+        if (this.root.classList.contains("is-opening"))
+          page.classList.add("is-opening");
+        page.append(this.world.cloneNode(true));
+        page.removeAttribute("id");
+        for (const node of page.querySelectorAll("[id]"))
+          node.removeAttribute("id");
+        pages.append(page);
+      };
+      this.root.classList.add("is-printing");
+      this.screens.forEach((screen, j) => {
+        if (screen.arrival === undefined) return;
+        screen.faces.forEach((face, f) => {
+          const at = this.stepOf(j, f, face.beats);
+          if (at === -1) return;
+          this.position = at;
+          this.detail = null;
+          this.apply({ animate: false });
+          copy();
+        });
+        screen.details.forEach((_, d) => {
+          this.detail = d;
+          this.apply({ animate: false });
+          copy();
+        });
+      });
+      this.root.classList.remove("is-printing");
+      this.position = position;
+      this.detail = detail;
+      this.apply({ animate: false });
+      this.root.append(pages);
+      this.printPages = pages;
+    }
+
+    clearPrint() {
+      if (this.printPages) this.printPages.remove();
+      this.printPages = null;
+    }
+
     start() {
       const hash = decodeURIComponent(location.hash.slice(1));
       let position = 0;
@@ -1593,6 +1655,7 @@
       for (const observer of this.observers) observer.disconnect();
       this.observers = [];
       this.controls.remove();
+      this.clearPrint();
       this.root.classList.remove("is-live");
       if (window.paperstage === this) window.paperstage = null;
     }
