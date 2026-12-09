@@ -29,7 +29,7 @@
   --ps-ridge-opacity-3: 0.22;
   --ps-grain: 0.55;
   --ps-grain-blend: multiply;
-  --ps-edge: 5vmin;
+  --ps-edge: 5cqmin;
   --ps-font-heading: var(--font-heading, Georgia, serif);
   --ps-font-body: var(--font-sans, system-ui, sans-serif);
   background: var(--ps-room);
@@ -508,7 +508,7 @@
   margin: 0;
   border-radius: 0;
   box-shadow: none;
-  filter: drop-shadow(0.3vmin 0.9vmin 0.7vmin var(--ps-shadow));
+  filter: drop-shadow(0.3cqmin 0.9cqmin 0.7cqmin var(--ps-shadow));
 }
 
 .paperstage .ps-body .ps-actor img {
@@ -660,9 +660,13 @@ body:has(.paperstage.is-live) {
 }
 
 /* Paper lit from behind. */
+/* The stage is what its parts are sized by: the window when it fills it, a
+   panel when it plays in one. Outside a stage the units fall back to the
+   window's. */
 .paperstage.is-live .ps-stage {
   position: fixed;
   inset: 0 0 var(--ps-controls-height, 3.4rem);
+  container-type: size;
   display: block;
   padding: 0;
   max-width: none;
@@ -702,7 +706,7 @@ body:has(.paperstage.is-live) {
   inset: 0;
   z-index: 71;
   pointer-events: none;
-  box-shadow: inset 0 0 18vmin 4vmin
+  box-shadow: inset 0 0 18cqmin 4cqmin
     color-mix(in srgb, var(--ps-room) 70%, transparent);
 }
 
@@ -725,7 +729,7 @@ body:has(.paperstage.is-live) {
   overflow: visible;
   background: none;
   container-type: normal;
-  --ps-edge: 5vmin;
+  --ps-edge: 5cqmin;
 }
 
 /* Layers start off stage; the script moves each on and off. */
@@ -813,33 +817,33 @@ body:has(.paperstage.is-live) {
 }
 
 .paperstage.is-live .ps-block .ps-body {
-  padding: clamp(0.6rem, 1.4vw, 1.4rem) clamp(0.8rem, 1.8vw, 1.8rem);
-  font-size: clamp(1rem, 1.6vw, 1.55rem);
+  padding: clamp(0.6rem, 1.4cqw, 1.4rem) clamp(0.8rem, 1.8cqw, 1.8rem);
+  font-size: clamp(1rem, 1.6cqw, 1.55rem);
 }
 .paperstage.is-live .ps-heading .ps-body {
   padding: 0;
 }
 .paperstage.is-live .ps-curtain .ps-block .ps-body {
-  font-size: clamp(1.2rem, 2vw, 1.9rem);
+  font-size: clamp(1.2rem, 2cqw, 1.9rem);
 }
 .paperstage.is-live .ps-prose h1 {
-  font-size: clamp(2.6rem, 6vw, 6rem);
+  font-size: clamp(2.6rem, 6cqw, 6rem);
 }
 .paperstage.is-live .ps-prose h2 {
-  font-size: clamp(2rem, 4.4vw, 4.2rem);
+  font-size: clamp(2rem, 4.4cqw, 4.2rem);
 }
 .paperstage.is-live .ps-prose h3 {
-  font-size: clamp(1.6rem, 3vw, 2.8rem);
+  font-size: clamp(1.6rem, 3cqw, 2.8rem);
 }
 .paperstage.is-live .ps-anchor {
-  max-width: min(42vw, 34rem);
+  max-width: min(42cqw, 34rem);
 }
 .paperstage.is-live .ps-anchor[data-place="center"] {
-  max-width: min(72vw, 62rem);
+  max-width: min(72cqw, 62rem);
 }
 .paperstage.is-live .ps-anchor[data-place="top"],
 .paperstage.is-live .ps-anchor[data-place="bottom"] {
-  max-width: min(80vw, 64rem);
+  max-width: min(80cqw, 64rem);
 }
 
 /* A screen pulled back in front, over the haze. */
@@ -1048,9 +1052,9 @@ body:has(.paperstage.is-live) {
   background: radial-gradient(
     circle at var(--ps-lamp-x) var(--ps-lamp-y),
     var(--ps-pool, rgb(255 255 255 / 0.1)) 0,
-    var(--ps-pool-edge, rgb(255 255 255 / 0.035)) 16vmin,
-    transparent 26vmin,
-    var(--ps-darkness, rgb(0 0 0 / 0.66)) 72vmin
+    var(--ps-pool-edge, rgb(255 255 255 / 0.035)) 16cqmin,
+    transparent 26cqmin,
+    var(--ps-darkness, rgb(0 0 0 / 0.66)) 72cqmin
   );
   transition:
     --ps-lamp-x 1.4s cubic-bezier(0.45, 0, 0.25, 1),
@@ -1181,7 +1185,7 @@ body:has(.paperstage.is-live) {
   display: flex;
   flex-wrap: wrap;
   gap: 0.2rem 1rem;
-  max-width: 70vw;
+  max-width: 70cqw;
   color: var(--ps-ink-soft);
   font: italic 0.85rem/1.2 var(--ps-font-heading);
 }
@@ -1201,7 +1205,7 @@ body:has(.paperstage.is-live) {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  width: min(40rem, 92vw);
+  width: min(40rem, 92cqw);
   padding: 0.8rem;
   background: var(--ps-room);
   color: var(--ps-paper);
@@ -1247,10 +1251,10 @@ body:has(.paperstage.is-live) {
     display: none;
   }
   .paperstage.is-live .ps-face {
-    --ps-edge: 4vmin;
+    --ps-edge: 4cqmin;
   }
   .paperstage.is-live .ps-anchor {
-    max-width: 88vw;
+    max-width: 88cqw;
   }
   .paperstage.is-live .ps-anchor[data-place^="top"] {
     top: calc(var(--ps-edge) + 2rem);

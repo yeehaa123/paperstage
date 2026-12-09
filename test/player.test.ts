@@ -173,3 +173,24 @@ describe("live rendering", () => {
     expect(result).toEqual({ title: "Untitled", position: 0 });
   });
 });
+
+describe("a stage in a panel", () => {
+  test("sizes its words by the stage, not the window", async () => {
+    page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+    await page.setContent(
+      `<!doctype html><html><body><div id="panel" style="position:relative;width:640px;height:400px;contain:strict">${outline("First")}</div></body></html>`,
+    );
+    await page.addScriptTag({ content: script });
+    const sizes = await page.evaluate(() => {
+      const stage = document.querySelector(".ps-stage")!.getBoundingClientRect();
+      const title = document.querySelector(".ps-prose h1")!;
+      return {
+        stageWidth: Math.round(stage.width),
+        titleSize: parseFloat(getComputedStyle(title).fontSize),
+      };
+    });
+    expect(sizes.stageWidth).toBe(640);
+    // 6% of a 640px stage, at least 2.6rem; a 1600px window would give 6rem.
+    expect(sizes.titleSize).toBeLessThan(60);
+  });
+});
