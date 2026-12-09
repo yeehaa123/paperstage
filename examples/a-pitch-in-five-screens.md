@@ -3,41 +3,84 @@ title: A pitch in five screens
 slug: a-pitch-in-five-screens
 status: published
 stage: riso
-description: "The shape of a short pitch: the problem, what changes, how it works, who it is for, and the ask."
+backdrop: none
+description: "A short pitch for a shared pantry, in the five screens most pitches need: the problem, what changes, how it works, who it is for, and the ask."
 ---
 
-# A pitch in five screens
+<!-- .actor: id="building" src="pit-building" alt="An apartment building, some windows lit" place="bottom-right" size="m" enter="rise" -->
 
-Replace each screen with your own. Keep one idea per screen.
+<!-- .place: left -->
+
+# Larder
+
+One shared pantry for every building.
+
+> note: An example pitch. Start from it and replace each screen with your own: one idea per screen, five screens.
 
 ## The problem
 
-<!-- .screen: role="context" -->
+<!-- .actor: src="pit-bin" alt="A bin with bread, flour and a jar sticking out" place="bottom-left" size="m" enter="rise" -->
 
-Say who has it, and what it costs them today.
+<!-- .place: right -->
+
+A half bag of flour goes off on the third floor while the fourth floor buys a new one.
+
+<!-- .place: right beat="1" -->
+
+Neighbors throw away what the people next door would have used.
+
+> note: Say who has the problem, and what it costs them today.
 
 ## What changes
 
-<!-- .actor: src="landscape-hills" alt="Rolling hills" place="bottom" size="full" enter="rise" keep -->
+<!-- .actor: id="shelf" src="pit-shelf" alt="A hallway shelf full of jars, flour, apples and bread" place="bottom-left" size="m" enter="rise" keep -->
 
-One sentence on the world after your product.
+<!-- .place: right -->
+
+Every building gets one shelf in the hallway that everyone fills and everyone takes from.
+
+> note: One sentence on the world after your product.
 
 ## How it works
 
-Three steps, no more.
+<!-- .actor: src="pit-phone" alt="A phone with a notification about a jar" place="right" size="s" enter="slide-left" beat="1" -->
+<!-- .actor: src="pit-hands" alt="One hand passing a jar to another" place="bottom-right" size="m" enter="fade" beat="2" -->
 
-### The detail behind it
+<!-- .place: top-right -->
 
-The part an expert will ask about. It waits here until someone opens it.
+1. Put what you will not finish on the shelf.
+
+<!-- .place: top-right beat="1" -->
+
+2. Larder tells the building what is there.
+
+<!-- .place: top-right beat="2" -->
+
+3. Take what you need.
+
+### Who keeps the shelf clean
+
+A rota, kept in the same app, one week per flat. Only sealed and labeled food goes on the shelf, and nothing that needs a fridge.
+
+> note: Three steps, no more. The detail an expert will ask about waits behind the screen.
 
 ## Who it is for
 
-<!-- .actor: src="landscape-pines" alt="A stand of pines" place="bottom-left" size="l" depth="front" enter="grow" pivot="bottom" keep -->
+<!-- .remove: shelf -->
+<!-- .actor: src="pit-building" alt="An apartment building, some windows lit" place="bottom-right" size="m" enter="fade" -->
 
-Name the first people who will use it.
+<!-- .place: left -->
+
+Buildings with twenty flats or more, starting with the three on our own street.
+
+> note: Name the first people who will use it.
 
 ## The ask
 
-<!-- .actor: src="landscape-moon" alt="The moon" place="top-right" size="s" depth="back" enter="drop" keep -->
+<!-- .actor: src="pit-door" alt="The building's front door, open, light inside" place="bottom-left" size="s" enter="fade" -->
 
-What you want from the room, and by when.
+<!-- .place: center -->
+
+Three buildings to try it this spring, and an introduction to your housing association.
+
+> note: What you want from the room, and by when.

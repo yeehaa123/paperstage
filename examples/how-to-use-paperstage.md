@@ -1,5 +1,8 @@
 ---
 title: How to use Paperstage
+slug: how-to-use-paperstage
+status: published
+author: Paperstage
 stage: riso
 description: A paperstage is a markdown outline that plays like a stage of cut-out layers. This one builds a landscape, takes it apart, and builds it back a move at a time.
 ---
@@ -7,6 +10,8 @@ description: A paperstage is a markdown outline that plays like a stage of cut-o
 # How to use Paperstage
 
 Write an outline in _markdown_. It plays like a stage.
+
+[Skip the tour and write one →](/paperstage/new)
 
 ## A stage of layers
 
@@ -17,12 +22,12 @@ Write an outline in _markdown_. It plays like a stage.
 <!-- .actor: id="hills" src="paperstage-hills" alt="Rolling hills" place="bottom" size="full" enter="rise" beat="1" keep -->
 <!-- .actor: id="pines" src="paperstage-pines" alt="A stand of pines" place="bottom-left" size="l" depth="front" enter="grow" pivot="bottom" beat="2" keep -->
 <!-- .actor: id="s1" src="paperstage-star" alt="A star" place="top-left" size="xs" enter="pop" beat="3" keep -->
-<!-- .actor: id="s2" src="paperstage-star" alt="A star" place="top" size="xs" enter="pop" beat="3" keep -->
-<!-- .actor: id="s3" src="paperstage-star" alt="A star" place="left" size="xs" enter="pop" beat="3" keep -->
+<!-- .actor: id="s2" src="paperstage-star" alt="A star" place="left" size="xs" enter="pop" beat="3" keep -->
+<!-- .actor: id="s3" src="paperstage-star" alt="A star" place="bottom-left" size="xs" depth="front" enter="pop" beat="3" keep -->
 <!-- .thread: from="s1" to="s2" straight keep id="t1" beat="4" -->
 <!-- .thread: from="s1" to="s3" straight keep id="t2" beat="4" -->
 
-<!-- .place: center beat="5" -->
+<!-- .place: top beat="5" -->
 
 Every piece of this scene is a layer, written in markdown. Let's take it apart.
 
@@ -46,9 +51,11 @@ An empty stage. Now build it back, one move at a time.
 
 ## Every heading is a screen
 
+<!-- .screen: heading="top" -->
+
 <!-- .actor: id="mountains" src="paperstage-mountains" alt="A far range of mountains" place="bottom" size="full" depth="back" enter="rise" keep -->
 
-<!-- .place: center beat="1" -->
+<!-- .place: top beat="1" -->
 
 ```md
 ## Every heading is a screen
@@ -58,9 +65,11 @@ A `##` heading starts a screen, and what you write under it comes on as its laye
 
 ## Pictures are layers too
 
+<!-- .screen: heading="top" -->
+
 <!-- .actor: id="hills" src="paperstage-hills" alt="Rolling hills" place="bottom" size="full" enter="rise" keep -->
 
-<!-- .place: center beat="1" -->
+<!-- .place: top beat="1" -->
 
 ```md
 <!-- .actor: src="hills" place="bottom"
@@ -71,9 +80,11 @@ A cut-out, an image with a transparent background, enters with a move: rise, dro
 
 ## Everything has a place
 
+<!-- .screen: heading="top" -->
+
 <!-- .actor: id="moon" src="paperstage-moon" alt="The moon" place="top-right" size="s" depth="back" enter="drop" keep -->
 
-<!-- .place: center beat="1" -->
+<!-- .place: top beat="1" -->
 
 ```md
 <!-- .place: right -->
@@ -83,11 +94,13 @@ Words and pictures slide in from the edge they are placed at: the sides, the top
 
 ## A beat at a time
 
-<!-- .actor: id="s1" src="paperstage-star" alt="A star" place="top-left" size="xs" enter="pop" keep -->
-<!-- .actor: id="s2" src="paperstage-star" alt="A star" place="top" size="xs" enter="pop" beat="1" keep -->
-<!-- .actor: id="s3" src="paperstage-star" alt="A star" place="left" size="xs" enter="pop" beat="2" keep -->
+<!-- .screen: heading="top" -->
 
-<!-- .place: center -->
+<!-- .actor: id="s1" src="paperstage-star" alt="A star" place="top-left" size="xs" enter="pop" keep -->
+<!-- .actor: id="s2" src="paperstage-star" alt="A star" place="left" size="xs" enter="pop" beat="1" keep -->
+<!-- .actor: id="s3" src="paperstage-star" alt="A star" place="bottom-left" size="xs" depth="front" enter="pop" beat="2" keep -->
+
+<!-- .place: top -->
 
 ```md
 <!-- .actor: src="star" beat="1" -->
@@ -97,9 +110,11 @@ A beat holds a layer back until the next press, so a scene, or an argument, buil
 
 ## Keep a layer in view
 
+<!-- .screen: heading="top" -->
+
 <!-- .actor: id="pines" src="paperstage-pines" alt="A stand of pines" place="bottom-left" size="l" depth="front" enter="grow" pivot="bottom" keep -->
 
-<!-- .place: center beat="1" -->
+<!-- .place: top beat="1" -->
 
 ```md
 <!-- .actor: src="pines" keep
@@ -110,11 +125,13 @@ A kept layer stays through the next screens: that is how this scene comes back. 
 
 ## Take one off
 
+<!-- .screen: heading="top" -->
+
 <!-- .actor: id="cloud" src="paperstage-cloud" alt="A cloud in front of the moon" place="top-right" size="m" enter="drop" -->
 
 <!-- .remove: cloud beat="1" -->
 
-<!-- .place: center beat="1" -->
+<!-- .place: top beat="1" -->
 
 ```md
 <!-- .remove: cloud -->
@@ -124,9 +141,9 @@ A remove takes one named layer off, and the stage shows what stood behind it.
 
 ## Turn a screen over
 
-<!-- .screen: role="counter" -->
+<!-- .screen: role="counter" heading="top" -->
 
-<!-- .place: center -->
+<!-- .place: top -->
 
 ```md
 <!-- .screen: role="counter" -->
@@ -136,7 +153,7 @@ The front states one side…
 
 <!-- .back -->
 
-<!-- .place: center -->
+<!-- .place: top -->
 
 ```md
 <!-- .back -->
@@ -146,7 +163,9 @@ The front states one side…
 
 ## Detail behind a screen
 
-<!-- .place: center -->
+<!-- .screen: heading="top" -->
+
+<!-- .place: top -->
 
 ```md
 ### What sits behind
@@ -160,10 +179,12 @@ The figures, the evidence and the long version. The same paperstage runs three m
 
 ## Lines between ideas
 
+<!-- .screen: heading="top" -->
+
 <!-- .thread: from="s1" to="s2" straight keep id="t1" -->
 <!-- .thread: from="s1" to="s3" straight keep id="t2" beat="1" -->
 
-<!-- .place: center beat="1" -->
+<!-- .place: top beat="1" -->
 
 ```md
 <!-- .thread: from="a" to="b" straight -->
@@ -175,8 +196,10 @@ A thread joins two named layers: a line of light, or, without `straight`, a line
 
 <!-- .screen: heading="hidden" -->
 
-<!-- .place: center -->
+<!-- .place: top -->
 
 The whole stage is back, and now you know how it was made.
 
 [Write a paperstage →](/paperstage/new)
+
+[See more paperstages →](/paperstages)

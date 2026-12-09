@@ -9,7 +9,7 @@ publishedAt: 2026-04-27T06:21:39.680Z
 description: A provocative but hopeful talk on why AI is forcing organizations to stop behaving like machines and start evolving as living systems.
 ---
 
-<!-- .actor: id="machine" src="org-machine" alt="A factory machine of interlocking cogs" place="bottom-right" size="m" enter="stomp" keep -->
+<!-- .actor: id="machine" src="org-machine" alt="A factory machine of interlocking cogs" place="bottom-right" size="m" enter="rise" keep -->
 
 <!-- .place: left -->
 
@@ -20,9 +20,6 @@ When intelligence gets cheap, hidden frictions get expensive.
 > note: The machine is the organization as we built it. By the end of the talk it is gone, and something else grows in its place.
 
 ## AI is a stress test for the organization
-
-<!-- .actor: id="shake" src="org-machine" alt="" place="bottom-right" size="m" enter="wobble" -->
-<!-- .remove: machine -->
 
 <!-- .place: left -->
 
@@ -42,9 +39,8 @@ It is exposing the organization.
 
 ## Most companies still operate like machines
 
-<!-- .screen: role="counter" move="slide-left" -->
-
-<!-- .actor: src="org-machine" alt="The machine, as designed" place="bottom-right" size="m" enter="none" -->
+<!-- .actor: id="patched" src="org-machine-patched" alt="The same machine, held together with tape, string and a wedge" place="bottom-right" size="m" depth="front" enter="fade" beat="2" -->
+<!-- .remove: machine beat="2" -->
 
 <!-- .place: left -->
 
@@ -54,17 +50,11 @@ Built for control. Built for predictability. Built for repeatability.
 
 Good at efficiency. Bad at adaptation.
 
-<!-- .back -->
+<!-- .place: top-right beat="2" -->
 
-<!-- .actor: src="org-machine-patched" alt="The same machine, held together with tape, string and a wedge" place="bottom-right" size="m" enter="none" -->
+**What looked stable was often improvised.** AI did not break the organization. It revealed how much was being held together by habit, memory, and human patchwork.
 
-<!-- .place: left -->
-
-**What looked stable was often improvised.**
-
-AI did not break the organization. It revealed how much was being held together by habit, memory, and human patchwork.
-
-> note: Turn it over: the same machine, and what actually holds it together.
+> note: At the third press the machine shows what actually holds it together.
 
 ### A machine is built like this
 
@@ -76,7 +66,7 @@ AI did not break the organization. It revealed how much was being held together 
 
 ## Heroics are not infrastructure
 
-<!-- .actor: id="hero" src="org-hero" alt="One person holding up a huge cog" place="bottom-left" size="m" enter="raise" pivot="bottom" keep -->
+<!-- .actor: id="hero" src="org-hero" alt="One person holding up a huge cog" place="bottom-left" size="m" enter="rise" keep -->
 
 <!-- .place: right -->
 
@@ -92,7 +82,7 @@ What looks like expertise can hide structural fragility.
 ## When that person becomes the bottleneck
 
 <!-- .remove: hero beat="1" -->
-<!-- .actor: src="org-cog-fallen" alt="The cog, fallen and cracked" place="bottom-left" size="m" enter="drop" beat="1" -->
+<!-- .actor: src="org-cog-fallen" alt="The cog, fallen and cracked" place="bottom-left" size="m" enter="fade" beat="1" -->
 
 <!-- .place: right -->
 
@@ -107,9 +97,7 @@ The organization discovers it stored memory **in a person**, not in the system.
 
 ## An organization is a living knowledge system
 
-<!-- .screen: move="lift" clear -->
-
-<!-- .actor: id="roots" src="org-roots" alt="Soil in section, roots joining red nodes of knowledge" place="bottom" size="l" enter="rise" -->
+<!-- .actor: src="org-roots" alt="Soil in section, roots joining red nodes of knowledge" place="bottom" size="l" enter="rise" -->
 
 <!-- .place: top-left -->
 
@@ -134,17 +122,11 @@ If trust does not form, it does not adapt.
 
 ## What becomes more valuable now
 
-<!-- .screen: role="counter" -->
-
 <!-- .place: right -->
 
-Some roles will shrink. Some will split. Some will disappear.
+Some roles will shrink. Some will split. Some will disappear. Repetition loses value.
 
-Repetition loses value.
-
-<!-- .back -->
-
-<!-- .place: right -->
+<!-- .place: right beat="1" -->
 
 Judgment, context, creativity, synthesis, and collaboration **gain** it.
 
@@ -159,7 +141,7 @@ Judgment, context, creativity, synthesis, and collaboration **gain** it.
 
 ## The companies that thrive will be the most alive
 
-<!-- .actor: id="birds" src="org-birds" alt="A flock of birds, rising" place="top-right" size="m" enter="slide-right" beat="1" keep -->
+<!-- .actor: id="birds" src="org-birds" alt="A flock of birds, rising" place="top-right" size="s" enter="slide-right" beat="1" keep -->
 
 <!-- .place: right -->
 

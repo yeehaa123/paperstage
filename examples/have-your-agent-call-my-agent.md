@@ -29,12 +29,10 @@ Transforming how humans and machines work together so that the future of work is
 
 ## The persistent dream
 
-<!-- .screen: role="counter" move="slide-left" -->
-
-<!-- .actor: src="ag-eliza" alt="A 1960s terminal asking how you feel" place="bottom-left" size="m" enter="rise" leave="1" exit="slide-left" -->
-<!-- .actor: src="ag-phone" alt="A smartphone, listening" place="bottom-left" size="s" enter="drop" beat="1" leave="2" exit="fade" -->
-<!-- .actor: src="ag-robot" alt="A boxy robot, stomping, smoking" place="bottom-right" size="m" enter="stomp" beat="2" leave="3" exit="squash" -->
-<!-- .actor: src="ag-claw" alt="A lobster waving a claw from a desk" place="bottom-right" size="m" enter="rise" beat="3" -->
+<!-- .actor: src="ag-eliza" alt="A 1960s terminal asking how you feel" place="bottom-left" size="m" enter="rise" leave="1" exit="fade" -->
+<!-- .actor: src="ag-phone" alt="A smartphone, listening" place="bottom-left" size="s" enter="rise" beat="1" leave="2" exit="fade" -->
+<!-- .actor: src="ag-robot" alt="A boxy robot, stomping, smoking" place="bottom-right" size="m" enter="slide-left" beat="2" leave="3" exit="fade" -->
+<!-- .actor: src="ag-claw" alt="A lobster waving a claw from a desk" place="bottom-right" size="s" enter="rise" beat="3" -->
 
 <!-- .place: center -->
 
@@ -52,17 +50,15 @@ Transforming how humans and machines work together so that the future of work is
 
 **OpenClaw, 2026:** agents that actually live in your world.
 
-<!-- .back -->
+## The shadow history
 
-<!-- .actor: src="ag-glider-1" alt="A glider in the Game of Life" place="bottom-right" size="l" enter="fade" leave="1" exit="none" -->
-<!-- .actor: src="ag-glider-2" alt="The glider, two generations on" place="bottom-right" size="l" enter="none" beat="1" leave="2" exit="none" -->
-<!-- .actor: src="ag-glider-3" alt="The glider, four generations on" place="bottom-right" size="l" enter="none" beat="2" leave="3" exit="none" -->
-<!-- .actor: src="ag-glider-4" alt="The glider, six generations on" place="bottom-right" size="l" enter="none" beat="3" leave="4" exit="none" -->
-<!-- .actor: src="ag-glider-5" alt="The glider, one cell further down" place="bottom-right" size="l" enter="none" beat="4" -->
+<!-- .actor: src="ag-glider-1" alt="A glider in the Game of Life" place="bottom-right" size="m" enter="fade" leave="1" exit="none" -->
+<!-- .actor: src="ag-glider-2" alt="The glider, two generations on" place="bottom-right" size="m" enter="none" beat="1" leave="2" exit="none" -->
+<!-- .actor: src="ag-glider-3" alt="The glider, four generations on" place="bottom-right" size="m" enter="none" beat="2" leave="3" exit="none" -->
+<!-- .actor: src="ag-glider-4" alt="The glider, six generations on" place="bottom-right" size="m" enter="none" beat="3" leave="4" exit="none" -->
+<!-- .actor: src="ag-glider-5" alt="The glider, one cell further down" place="bottom-right" size="m" enter="none" beat="4" -->
 
 <!-- .place: left -->
-
-**The shadow history**
 
 Conway's Game of Life: three simple rules, universal computation.
 
@@ -78,16 +74,13 @@ This lineage never disappeared. It is inside every neural net.
 
 ## Emergence: the key insight
 
-<!-- .screen: move="lift" -->
-
-<!-- .actor: id="a1" src="ag-agent" alt="A small agent" place="top-left" size="xs" enter="pop" -->
-<!-- .actor: id="a2" src="ag-agent" alt="A small agent" place="top-right" size="xs" enter="pop" beat="1" -->
-<!-- .actor: id="a3" src="ag-agent" alt="A small agent" place="bottom-left" size="xs" enter="pop" beat="1" -->
-<!-- .actor: id="a4" src="ag-agent" alt="A small agent" place="bottom-right" size="xs" enter="pop" beat="1" -->
-<!-- .thread: from="a1" to="a2" beat="2" -->
-<!-- .thread: from="a1" to="a3" beat="2" -->
-<!-- .thread: from="a2" to="a4" beat="2" -->
-<!-- .thread: from="a3" to="a4" beat="2" -->
+<!-- .actor: id="a1" src="ag-agent" alt="A small agent" place="top-left" size="xs" enter="fade" -->
+<!-- .actor: id="a2" src="ag-agent" alt="A small agent" place="top-right" size="xs" enter="fade" beat="1" -->
+<!-- .actor: id="a3" src="ag-agent" alt="A small agent" place="bottom-left" size="xs" enter="fade" beat="1" -->
+<!-- .actor: id="a4" src="ag-agent" alt="A small agent" place="bottom-right" size="xs" enter="fade" beat="1" -->
+<!-- .thread: from="a1" to="a3" straight beat="2" -->
+<!-- .thread: from="a2" to="a4" straight beat="2" -->
+<!-- .thread: from="a3" to="a4" straight beat="2" -->
 
 <!-- .place: center -->
 
@@ -132,9 +125,7 @@ What if agents are not tools but genuine participants in how we organize work?
 
 ## The tool trap
 
-<!-- .screen: role="counter" -->
-
-<!-- .actor: src="ag-robot" alt="A robot, waiting for orders" place="bottom" size="s" enter="squash" -->
+<!-- .actor: src="ag-robot" alt="A robot, waiting for orders" place="bottom" size="s" enter="rise" -->
 
 <!-- .place: top -->
 
@@ -144,9 +135,7 @@ Either we reduce agents to obedient command executors.
 
 Or we hand them full autonomy and walk away.
 
-<!-- .back -->
-
-<!-- .place: top -->
+<!-- .place: center beat="2" -->
 
 Both miss the point: collaboration requires **participation**, not control or delegation.
 
@@ -166,17 +155,15 @@ It changes everything: governance, trust, collaboration, ownership.
 
 ## Have your agent call my agent
 
-<!-- .screen: move="turn" -->
-
-<!-- .actor: id="mine" src="ag-agent" alt="My agent, at my shoulder" on="me" place="top-right" size="l" enter="raise" keep -->
-<!-- .actor: id="yours" src="ag-agent" alt="Your agent, at your shoulder" on="you" place="top-left" size="l" enter="raise" beat="1" keep -->
-<!-- .thread: from="mine" to="yours" straight id="call" beat="2" keep -->
+<!-- .actor: id="mine" src="ag-agent" alt="My agent, at my shoulder" on="me" place="top-right" size="l" enter="fade" keep -->
+<!-- .actor: id="yours" src="ag-agent" alt="Your agent, at your shoulder" on="you" place="top-left" size="l" enter="fade" beat="1" keep -->
+<!-- .thread: from="mine" to="yours" straight id="call" beat="2" -->
 
 <!-- .place: top -->
 
 This is not a punchline. It is an architecture.
 
-<!-- .place: center beat="2" -->
+<!-- .place: top beat="2" -->
 
 Your agent knows what you know, my agent knows what I know, and **the call** connects them.
 
@@ -198,7 +185,10 @@ Your agent knows what you know, my agent knows what I know, and **the call** con
 
 ## Rizom: agents as participants
 
-<!-- .place: top -->
+<!-- .remove: me -->
+<!-- .remove: you -->
+
+<!-- .place: center -->
 
 - Brains at every level: professional, team, and collective knowledge
 - Agents hold specialization, build credibility, enable coordination
@@ -207,8 +197,9 @@ Your agent knows what you know, my agent knows what I know, and **the call** con
 
 ## The future of work is play
 
-<!-- .remove: call -->
-<!-- .actor: id="kite" src="ag-kite" alt="A kite flying high" place="top-right" size="s" enter="rise" -->
+<!-- .actor: id="me" src="ag-person-left" alt="A person in profile" place="bottom-left" size="s" depth="front" enter="fade" keep -->
+<!-- .actor: id="you" src="ag-person-right" alt="A second person" place="bottom-right" size="s" depth="front" enter="fade" keep -->
+<!-- .actor: id="kite" src="ag-kite" alt="A kite flying high" place="top-right" size="xs" enter="rise" -->
 <!-- .thread: from="you" to="kite" id="string" beat="1" -->
 
 <!-- .place: center -->
