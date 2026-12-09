@@ -256,3 +256,22 @@ describe("markdown in the outline", () => {
     expect(page).not.toContain("javascript:");
   });
 });
+
+describe("speaker notes", () => {
+  const html = render({
+    title: "Notes",
+    model: parsePaperstage(
+      "## Owned\n\n> note: Pause **here**.\n> <b>Then</b> go on.\n\nWords.\n\n## Plain\n\nNo notes.",
+    ),
+  });
+
+  it("travel with their screen, hidden, for the presenter view", () => {
+    const owned = /<section[^>]*id="owned"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+    expect(owned).toContain('<aside class="ps-notes" hidden>');
+    expect(owned).toContain("<strong>here</strong>");
+    // Notes are markdown like the rest: raw HTML stays text.
+    expect(owned).toContain("&lt;b&gt;Then&lt;/b&gt;");
+    const plain = /<section[^>]*id="plain"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+    expect(plain).not.toContain("ps-notes");
+  });
+});

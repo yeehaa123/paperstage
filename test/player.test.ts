@@ -306,3 +306,86 @@ describe("printing", () => {
     expect(printed).toBe(1);
   });
 });
+
+describe("the presenter view", () => {
+  const talk = (): string =>
+    renderPaperstage({
+      title: "Talk",
+      model: parsePaperstage(
+        [
+          "# Talk\n\n> note: Welcome everyone.\n\nOpening.",
+          '## First\n\n> note: Say it **slowly**.\n\nOne.\n\n<!-- .place: right beat="1" -->\n\nMore.',
+          "## Second\n\nTwo.",
+        ].join("\n\n"),
+      ),
+      images: {},
+    });
+
+  const shown = (presenter: Page) =>
+    presenter.evaluate(() => ({
+      now: document.querySelector(".pp-now-label")?.textContent,
+      notes: document.querySelector(".pp-notes")?.textContent?.trim(),
+      next: document.querySelector(".pp-next-label")?.textContent,
+      timer: document.querySelector(".pp-timer")?.textContent,
+    }));
+
+  test("opens on s with the screen's notes, what comes next and a timer", async () => {
+    await load(talk());
+    const [presenter] = await Promise.all([
+      page.waitForEvent("popup"),
+      page.keyboard.press("s"),
+    ]);
+    expect(await shown(presenter)).toEqual({
+      now: "Talk",
+      notes: "Welcome everyone.",
+      next: "Next: First",
+      timer: "0:00",
+    });
+    expect(
+      await presenter.evaluate(() => document.querySelector(".pp-notes strong")),
+    ).toBeNull();
+  });
+
+  test("follows the stage, and moves it", async () => {
+    await load(talk());
+    const [presenter] = await Promise.all([
+      page.waitForEvent("popup"),
+      page.keyboard.press("s"),
+    ]);
+    await page.keyboard.press("ArrowRight");
+    expect(await shown(presenter)).toMatchObject({
+      now: "First",
+      notes: "Say it slowly.",
+      next: "Continue",
+    });
+    // The presenter's own keys move the stage.
+    await presenter.keyboard.press("ArrowRight");
+    await presenter.keyboard.press("ArrowRight");
+    expect(await position()).toBe(3);
+    expect(await shown(presenter)).toMatchObject({
+      now: "Second",
+      notes: "No notes for this screen.",
+      next: "End",
+    });
+  });
+
+  test("the bar opens it too, and destroy closes it", async () => {
+    await load(talk());
+    const [presenter] = await Promise.all([
+      page.waitForEvent("popup"),
+      page.evaluate(() =>
+        (
+          [...document.querySelectorAll(".ps-controls button")].find(
+            (b) => b.textContent === "Presenter view",
+          ) as HTMLButtonElement
+        ).click(),
+      ),
+    ]);
+    expect((await shown(presenter)).now).toBe("Talk");
+    await Promise.all([
+      presenter.waitForEvent("close"),
+      page.evaluate(() => (window as any).paperstage.destroy()),
+    ]);
+    expect(presenter.isClosed()).toBe(true);
+  });
+});

@@ -154,6 +154,83 @@
     ],
   };
 
+  /** The presenter view's page: the player fills it in and drives it. */
+  const PRESENTER_PAGE = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presenter</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 1.25rem;
+    padding: 1.25rem 1.5rem;
+    background: #141416;
+    color: #f4f0e6;
+    font: 1.05rem/1.45 system-ui, sans-serif;
+  }
+  header, footer { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .pp-timer { font: 600 2.6rem/1 ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .pp-timer.is-paused { opacity: 0.5; }
+  .pp-clock { margin-left: auto; font-size: 1.4rem; opacity: 0.7; font-variant-numeric: tabular-nums; }
+  main { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; min-height: 0; }
+  section, aside { min-height: 0; overflow: auto; }
+  .pp-kicker { margin: 0 0 0.3rem; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.6; }
+  .pp-now-label { margin: 0; font-size: 2rem; line-height: 1.15; }
+  .pp-where { margin: 0.35rem 0 1.25rem; opacity: 0.7; }
+  .pp-notes { font-size: 1.5rem; line-height: 1.45; }
+  .pp-notes.is-empty { opacity: 0.45; font-style: italic; }
+  .pp-notes p { margin: 0 0 0.8em; }
+  .pp-notes .ps-note + .ps-note { border-top: 1px solid #3a3a40; padding-top: 0.8em; }
+  aside { border-left: 1px solid #3a3a40; padding-left: 1.5rem; }
+  .pp-next-label { margin: 0; font-size: 1.5rem; line-height: 1.2; color: #ff9ad5; }
+  .pp-then { margin: 0.6rem 0 0; opacity: 0.7; }
+  button {
+    font: inherit; color: inherit; background: #26262b; border: 1px solid #3a3a40;
+    border-radius: 0.4rem; padding: 0.5rem 1rem; cursor: pointer;
+  }
+  button:disabled { opacity: 0.35; cursor: default; }
+  .pp-next { background: #ff48b0; border-color: #ff48b0; color: #141416; }
+  .pp-keys { margin-left: auto; font-size: 0.85rem; opacity: 0.55; }
+  @media (max-width: 700px) {
+    main { grid-template-columns: 1fr; }
+    aside { border-left: 0; padding-left: 0; border-top: 1px solid #3a3a40; padding-top: 1rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <span class="pp-timer" aria-label="Time since the view opened">0:00</span>
+  <button type="button" class="pp-pause">Pause</button>
+  <button type="button" class="pp-reset">Reset</button>
+  <span class="pp-clock"></span>
+</header>
+<main>
+  <section>
+    <p class="pp-kicker">Now</p>
+    <h1 class="pp-now-label"></h1>
+    <p class="pp-where"></p>
+    <div class="pp-notes"></div>
+  </section>
+  <aside>
+    <p class="pp-kicker">Next</p>
+    <p class="pp-next-label"></p>
+    <p class="pp-then"></p>
+  </aside>
+</main>
+<footer>
+  <button type="button" class="pp-prev" aria-label="Back">←</button>
+  <button type="button" class="pp-next">Next →</button>
+  <span class="pp-keys">← → move · ↓ ↑ details · the stage follows</span>
+</footer>
+</body>
+</html>`;
+
   /** Whether parts move smoothly instead of in stop-motion steps: the stage's `--ps-motion`. */
   let smoothMoves = false;
 
@@ -1123,6 +1200,7 @@
       this.setView(this.screens[step.s].viewIs, animate);
       this.aimLamp(states, k);
       this.renderControls();
+      this.renderPresenter();
       const screen = this.screens[step.s];
       const id =
         this.detail !== null
@@ -1496,6 +1574,9 @@
       meta.append(dots);
       if (this.canAsk)
         meta.append(button("Ask ✦", () => this.ask(), "ps-ask-open"));
+      meta.append(
+        button("Presenter view", () => this.openPresenter(), "ps-presenter-open"),
+      );
       const pdf = button("", () => window.print(), "ps-save-pdf");
       pdf.append(el("span", "ps-wide", "Save as "), "PDF");
       pdf.setAttribute("aria-label", "Save as PDF");
@@ -1508,35 +1589,39 @@
       controls.append(nav, extra, meta);
     }
 
+    /** A key pressed in the stage's window or the presenter's. */
+    onKey(event) {
+      const target = event.target;
+      // Tested by name: the presenter's elements belong to another window.
+      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName || ""))
+        return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const key = event.key;
+      if (key === "ArrowRight" || key === " " || key === "PageDown")
+        this.next();
+      else if (key === "ArrowLeft" || key === "PageUp" || key === "Backspace")
+        this.prev();
+      else if (key === "ArrowDown")
+        this.detail === null ? this.openDetail(0) : this.next();
+      else if (key === "ArrowUp" || key === "Escape") this.closeOverlays();
+      else if (/^[0-9]$/.test(key)) this.jump(Number(key));
+      else if (key === "Home") this.go(0);
+      else if (key === "End") this.go(this.steps.length - 1);
+      else if (key === "p")
+        this.setMode(this.mode === "present" ? "reading" : "present");
+      else if (key === "a" && this.canAsk) this.ask();
+      else if (key === "s") this.openPresenter();
+      else if (key === "f") {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else document.documentElement.requestFullscreen().catch(() => {});
+      } else return;
+      event.preventDefault();
+    }
+
     bindInput() {
-      document.addEventListener("keydown", (event) => {
-        const target = event.target;
-        if (
-          target instanceof HTMLElement &&
-          /INPUT|TEXTAREA|SELECT/.test(target.tagName)
-        )
-          return;
-        if (event.metaKey || event.ctrlKey || event.altKey) return;
-        const key = event.key;
-        if (key === "ArrowRight" || key === " " || key === "PageDown")
-          this.next();
-        else if (key === "ArrowLeft" || key === "PageUp" || key === "Backspace")
-          this.prev();
-        else if (key === "ArrowDown")
-          this.detail === null ? this.openDetail(0) : this.next();
-        else if (key === "ArrowUp" || key === "Escape") this.closeOverlays();
-        else if (/^[0-9]$/.test(key)) this.jump(Number(key));
-        else if (key === "Home") this.go(0);
-        else if (key === "End") this.go(this.steps.length - 1);
-        else if (key === "p")
-          this.setMode(this.mode === "present" ? "reading" : "present");
-        else if (key === "a" && this.canAsk) this.ask();
-        else if (key === "f") {
-          if (document.fullscreenElement) document.exitFullscreen();
-          else document.documentElement.requestFullscreen().catch(() => {});
-        } else return;
-        event.preventDefault();
-      }, { signal: this.lifetime.signal });
+      document.addEventListener("keydown", (event) => this.onKey(event), {
+        signal: this.lifetime.signal,
+      });
 
       // The browser's own Save as PDF prints the pages laid out just before.
       const signal = this.lifetime.signal;
@@ -1628,6 +1713,177 @@
       this.printPages = null;
     }
 
+    /**
+     * The presenter view: a second window, for the presenter's screen, with
+     * the notes of what is showing, what comes next and a timer. The stage
+     * writes it on every step, and its keys and buttons move the stage, so
+     * the two windows never disagree. It opens on s or from the bar.
+     */
+    openPresenter() {
+      if (this.presenter && !this.presenter.win.closed) {
+        this.presenter.win.focus();
+        return;
+      }
+      const name = `paperstage-presenter-${this.root.dataset.paperstageId || this.title}`;
+      const win = window.open("", name, "popup,width=1000,height=680");
+      if (!win) {
+        console.warn("Paperstage: the presenter view was blocked as a popup.");
+        return;
+      }
+      const doc = win.document;
+      doc.open();
+      doc.write(PRESENTER_PAGE);
+      doc.close();
+      doc.title = `Presenter: ${this.title}`;
+      const find = (selector) => doc.querySelector(selector);
+      const presenter = {
+        win,
+        doc,
+        started: Date.now(),
+        pausedAt: null,
+        now: find(".pp-now-label"),
+        where: find(".pp-where"),
+        notes: find(".pp-notes"),
+        next: find(".pp-next-label"),
+        then: find(".pp-then"),
+        timer: find(".pp-timer"),
+        clock: find(".pp-clock"),
+        pause: find(".pp-pause"),
+        controller: new AbortController(),
+      };
+      this.presenter = presenter;
+      const signal = presenter.controller.signal;
+      const on = (selector, act) =>
+        find(selector).addEventListener(
+          "click",
+          (event) => {
+            act();
+            event.currentTarget.blur();
+          },
+          { signal },
+        );
+      on(".pp-prev", () => this.prev());
+      on(".pp-next", () => this.next());
+      on(".pp-pause", () => {
+        if (presenter.pausedAt === null) presenter.pausedAt = Date.now();
+        else {
+          presenter.started += Date.now() - presenter.pausedAt;
+          presenter.pausedAt = null;
+        }
+        this.tickPresenter();
+      });
+      on(".pp-reset", () => {
+        presenter.started = Date.now();
+        if (presenter.pausedAt !== null) presenter.pausedAt = presenter.started;
+        this.tickPresenter();
+      });
+      doc.addEventListener("keydown", (event) => this.onKey(event), { signal });
+      win.addEventListener("pagehide", () => this.closePresenter(false), {
+        signal,
+      });
+      const ticking = setInterval(() => this.tickPresenter(), 1000);
+      signal.addEventListener("abort", () => clearInterval(ticking));
+      this.renderPresenter();
+    }
+
+    /** Stops writing the presenter view; closes its window unless it closed itself. */
+    closePresenter(close = true) {
+      const presenter = this.presenter;
+      if (!presenter) return;
+      this.presenter = null;
+      presenter.controller.abort();
+      if (close && !presenter.win.closed) presenter.win.close();
+    }
+
+    /** The timer (it starts when the view opens) and the time of day. */
+    tickPresenter() {
+      const presenter = this.presenter;
+      if (!presenter) return;
+      if (presenter.win.closed) return this.closePresenter(false);
+      const until = presenter.pausedAt ?? Date.now();
+      const seconds = Math.max(0, Math.floor((until - presenter.started) / 1000));
+      const hours = Math.floor(seconds / 3600);
+      const minutes = Math.floor(seconds / 60) % 60;
+      const pad = (n) => String(n).padStart(2, "0");
+      presenter.timer.textContent = hours
+        ? `${hours}:${pad(minutes)}:${pad(seconds % 60)}`
+        : `${minutes}:${pad(seconds % 60)}`;
+      presenter.pause.textContent = presenter.pausedAt === null ? "Pause" : "Resume";
+      presenter.timer.classList.toggle("is-paused", presenter.pausedAt !== null);
+      presenter.clock.textContent = new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+
+    /** What the presenter sees: this screen (or detail), its notes, and what comes next. */
+    renderPresenter() {
+      const presenter = this.presenter;
+      if (!presenter) return;
+      if (presenter.win.closed) return this.closePresenter(false);
+      const step = this.step;
+      const screen = this.screens[step.s];
+      const detail = this.detail !== null ? screen.details[this.detail] : null;
+      const showing = detail || screen;
+      presenter.now.textContent =
+        step.recall !== undefined
+          ? `Recall: ${this.labelOf(step.recall)}`
+          : detail
+            ? detail.label
+            : this.labelOf(step.s);
+      const numbered = this.screens.filter((s) => s.label);
+      const where = [];
+      if (screen.label)
+        where.push(`Screen ${numbered.indexOf(screen) + 1} of ${numbered.length}`);
+      if (detail) where.push(`detail behind ${this.labelOf(step.s)}`);
+      else {
+        const face = screen.faces[step.face];
+        if (screen.faces.length > 1) where.push(step.face ? "back" : "front");
+        if (face && face.beats > 0)
+          where.push(`beat ${step.beat + 1} of ${face.beats + 1}`);
+      }
+      presenter.where.textContent = where.join(" · ");
+      const notes = showing.node.querySelector(":scope > .ps-notes");
+      if (notes) {
+        presenter.notes.replaceChildren(
+          ...[...notes.children].map((note) =>
+            presenter.doc.importNode(note, true),
+          ),
+        );
+      } else {
+        presenter.notes.replaceChildren(
+          presenter.doc.createTextNode(
+            detail ? "No notes for this detail." : "No notes for this screen.",
+          ),
+        );
+      }
+      presenter.notes.classList.toggle("is-empty", !notes);
+      presenter.next.textContent = this.nextLabel();
+      // When the next press stays on this screen, also what follows it.
+      const later = this.steps
+        .slice(this.position + 1)
+        .find((s) => s.s !== step.s || s.recall !== undefined);
+      const staying =
+        this.detail === null &&
+        this.steps[this.position + 1] &&
+        this.steps[this.position + 1].s === step.s &&
+        this.steps[this.position + 1].recall === undefined;
+      presenter.then.textContent =
+        staying && later
+          ? `Then: ${later.recall !== undefined ? `Recall: ${this.labelOf(later.recall)}` : this.labelOf(later.s)}`
+          : "";
+      presenter.doc
+        .querySelector(".pp-prev")
+        .toggleAttribute("disabled", this.position === 0 && this.detail === null);
+      presenter.doc
+        .querySelector(".pp-next")
+        .toggleAttribute(
+          "disabled",
+          this.position === this.steps.length - 1 && this.detail === null,
+        );
+      this.tickPresenter();
+    }
+
     start() {
       const hash = decodeURIComponent(location.hash.slice(1));
       let position = 0;
@@ -1656,6 +1912,7 @@
       this.observers = [];
       this.controls.remove();
       this.clearPrint();
+      this.closePresenter();
       this.root.classList.remove("is-live");
       if (window.paperstage === this) window.paperstage = null;
     }

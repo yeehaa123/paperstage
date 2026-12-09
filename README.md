@@ -92,7 +92,7 @@ A detail behind that screen.
 | `<!-- .thread: from="a" to="b" -->` | anywhere in a screen  | Draws a line between two named layers.                           |
 | `<!-- .back -->`                    | in a counter          | Splits the screen into a front and a back.                       |
 | `<!-- .recall: name -->`            | on its own line       | Brings an earlier screen back for one step.                      |
-| `> note: …`                         | in a screen           | A speaker note, never shown on stage.                            |
+| `> note: …`                         | in a screen           | A speaker note, for the presenter view.                          |
 
 Attribute values go in double or single quotes (`size="l"`); a bare word sets a switch (`keep`) or, for `.place` and `.actor`, names a place (`left`). Other comments are dropped.
 
@@ -245,7 +245,7 @@ After the screen it sits in, the path takes one more step: that screen as it end
 When knowledge lives on someone else's platform, you borrow it back.
 ```
 
-A blockquote whose first line starts with `note:` (any case) is a speaker note: it is taken out of the screen, kept in the screen's `notes`, and never shown on stage. The lines after it that start with `>` belong to it.
+A blockquote whose first line starts with `note:` (any case) is a speaker note: it is taken out of the screen, kept in the screen's `notes`, and shown only in the presenter view. The lines after it that start with `>` belong to it, and it is markdown like the rest. A screen may have several; a detail may have its own.
 
 ## Playing
 
@@ -260,9 +260,14 @@ The script plays every outline on the page. Without it, the page is the outline:
 | 0–9                    | Jump to that screen, counting the curtain as 0 when there is one |
 | Home, End              | First or last step                                               |
 | p                      | Present mode (the bar hides until hovered) or back to reading    |
+| s                      | Presenter view, in a second window                               |
 | f                      | Full screen                                                      |
 
 On a touch screen, a tap on the left third goes back and elsewhere goes on; a swipe left or right moves, up opens a detail, down closes it.
+
+### Presenter view
+
+Press s, or the bar's "Presenter view" button, to open a second window for the presenter's screen; the stage stays where it is, for the room. It shows what is on stage now (the screen or detail, and which side and beat), its notes, what the next press brings and the screen after it, a timer that starts when the window opens (with pause and reset) and the time of day. The two windows move together: keys pressed in either window, a clicker included, and the presenter's own back and next buttons move the stage. A browser that blocks popups opens nothing and the script writes a console warning.
 
 ### Save as PDF
 

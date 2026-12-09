@@ -375,6 +375,11 @@
   pointer-events: none;
 }
 
+/* Speaker notes are for the presenter view only. */
+.paperstage .ps-notes {
+  display: none;
+}
+
 /* Parts that leave are not in the final picture. */
 .paperstage:not(.is-live) .ps-part[data-leave] {
   display: none;
@@ -1269,7 +1274,8 @@ body:has(.paperstage.is-live) {
   .paperstage.is-live .ps-controls .ps-dots {
     display: none;
   }
-  .paperstage.is-live .ps-controls .ps-wide {
+  .paperstage.is-live .ps-controls .ps-wide,
+  .paperstage.is-live .ps-controls .ps-presenter-open {
     display: none;
   }
   /* One row: the next button drops where it leads, a long detail is cut. */

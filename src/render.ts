@@ -301,6 +301,18 @@ function face(
     .join("")}${threads.map(thread).join("")}</div>`;
 }
 
+/** A screen's speaker notes, hidden: the presenter view shows them. */
+function notes(view: ScreenView | DetailView): string {
+  if (!view.notes.length) return "";
+  const each = view.notes
+    .map(
+      (note) =>
+        `<div class="ps-note">${markdown.parse(note, { async: false })}</div>`,
+    )
+    .join("");
+  return `<aside class="ps-notes" hidden>${each}</aside>`;
+}
+
 function screen(
   view: ScreenView | DetailView,
   title: string,
@@ -333,7 +345,7 @@ function screen(
     "data-clear": view.clear,
     "data-view": view.view,
     "data-parent": detailOf,
-  })}><div class="ps-flipper">${faces}</div></section>`;
+  })}><div class="ps-flipper">${faces}</div>${notes(view)}</section>`;
 }
 
 /** Script-safe JSON: a `<` never closes the script element. */
