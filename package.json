@@ -1,6 +1,6 @@
 {
   "name": "paperstage",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Presentations in layers, written as markdown: screens that keep their place, turn over and hold detail behind them.",
   "license": "Apache-2.0",
   "type": "module",

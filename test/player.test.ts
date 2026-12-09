@@ -194,3 +194,35 @@ describe("a stage in a panel", () => {
     expect(sizes.titleSize).toBeLessThan(60);
   });
 });
+
+describe("cut-outs", () => {
+  test("are scenery: a link under one still takes the click", async () => {
+    page = await browser.newPage({ viewport: { width: 1200, height: 800 } });
+    const markup = renderPaperstage({
+      title: "Scenery",
+      model: parsePaperstage(
+        `# Scenery\n\nOpening.\n\n## Over the words\n\n<!-- .actor: src="wall" alt="A wall" size="full" place="center" depth="front" -->\n\n[A link](/somewhere)`,
+      ),
+      images: {
+        wall: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+      },
+    });
+    await page.setContent(`<!doctype html><html><body>${markup}</body></html>`);
+    await page.addScriptTag({ content: script });
+    await page.keyboard.press("End");
+    await page.waitForTimeout(1200);
+    const hit = await page.evaluate(() => {
+      const a = [...document.querySelectorAll('a[href="/somewhere"]')].find(
+        (x) => x.getClientRects().length,
+      )!;
+      const r = a.getBoundingClientRect();
+      const actor = document.querySelector(".ps-actor.is-on");
+      return {
+        actorOn: Boolean(actor),
+        actorTakesClicks: actor ? getComputedStyle(actor).pointerEvents !== "none" : null,
+        top: document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest("a")?.getAttribute("href") ?? null,
+      };
+    });
+    expect(hit).toEqual({ actorOn: true, actorTakesClicks: false, top: "/somewhere" });
+  });
+});

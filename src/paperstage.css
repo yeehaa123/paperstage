@@ -740,6 +740,11 @@ body:has(.paperstage.is-live) {
 .paperstage.is-live .ps-part.is-on {
   pointer-events: auto;
 }
+/* A cut-out is scenery: its picture is a rectangle, and its clear corners
+   must not take the click meant for a link beneath. */
+.paperstage.is-live .ps-actor.is-on {
+  pointer-events: none;
+}
 
 /* A layer pushed back in its stack shrinks, dims and rises a little, as if
    further upstage; when the layer in front goes, it comes forward again. */
