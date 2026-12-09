@@ -22,11 +22,12 @@ const outline = (heading: string): string =>
 let browser: Browser;
 let page: Page;
 
+// A cold browser can take a while to start on a CI machine.
 beforeAll(async () => {
   browser = await chromium.launch({ executablePath: CHROME, headless: true });
-});
+}, 30_000);
 afterAll(async () => {
-  await browser.close();
+  await browser?.close();
 });
 
 async function load(markup: string): Promise<void> {
