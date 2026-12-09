@@ -57,3 +57,4 @@ export { renderPage, type PageOptions } from "./page";
 export const paperstageCss: string = css;
 /** The stage script that plays the outline; inline it or serve it as a file. */
 export const paperstageScript: string = script;
+export { CUTOUT_SETS, cutoutArt, cutoutImages, cutoutPalette, type CutoutPiece, type CutoutSet } from "./cutouts";
