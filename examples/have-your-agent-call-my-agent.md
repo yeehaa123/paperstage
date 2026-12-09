@@ -10,11 +10,18 @@ event: Hub Hoi An, March 16, 2026
 description: How AI agents are evolving from tools into genuine participants in human work, and why the future of collaboration depends on agents and humans working as equals in shared ecosystems of knowledge and trust.
 ---
 
+<!-- .actor: id="me" src="ag-person-left" alt="A person in profile, about to speak" place="bottom-left" size="s" depth="front" enter="slide-left" -->
+<!-- .actor: id="you" src="ag-person-right" alt="A second person, facing the first" place="bottom-right" size="s" depth="front" enter="slide-right" beat="1" -->
+
 # Have Your Agent Call My Agent
 
 Transforming how humans and machines work together so that the future of work is play.
 
+> note: Two people on the stage, facing each other. By the end, their agents will be talking too.
+
 ## Who am I
+
+<!-- .place: right -->
 
 - Jan Hein 'Yeehaa' Hoogstad
 - Professor turned entrepreneur
@@ -22,28 +29,67 @@ Transforming how humans and machines work together so that the future of work is
 
 ## The persistent dream
 
-<!-- .screen: role="counter" -->
+<!-- .screen: role="counter" move="slide-left" -->
 
-- ELIZA (1966): the illusion of understanding
-- Siri (2011): agents go mainstream, disappoint
-- AutoGPT (2023): the autonomous dream reborn, fizzles
-- OpenClaw (2026): agents that actually live in your world
+<!-- .actor: src="ag-eliza" alt="A 1960s terminal asking how you feel" place="bottom-left" size="m" enter="rise" leave="1" exit="slide-left" -->
+<!-- .actor: src="ag-phone" alt="A smartphone, listening" place="bottom-left" size="s" enter="drop" beat="1" leave="2" exit="fade" -->
+<!-- .actor: src="ag-robot" alt="A boxy robot, stomping, smoking" place="bottom-right" size="m" enter="stomp" beat="2" leave="3" exit="squash" -->
+<!-- .actor: src="ag-claw" alt="A lobster waving a claw from a desk" place="bottom-right" size="m" enter="rise" beat="3" -->
+
+<!-- .place: center -->
+
+**ELIZA, 1966:** the illusion of understanding.
+
+<!-- .place: center beat="1" -->
+
+**Siri, 2011:** agents go mainstream, and disappoint.
+
+<!-- .place: center beat="2" -->
+
+**AutoGPT, 2023:** the autonomous dream reborn. It fizzles.
+
+<!-- .place: center beat="3" -->
+
+**OpenClaw, 2026:** agents that actually live in your world.
 
 <!-- .back -->
 
+<!-- .actor: src="ag-glider-1" alt="A glider in the Game of Life" place="bottom-right" size="l" enter="fade" leave="1" exit="none" -->
+<!-- .actor: src="ag-glider-2" alt="The glider, two generations on" place="bottom-right" size="l" enter="none" beat="1" leave="2" exit="none" -->
+<!-- .actor: src="ag-glider-3" alt="The glider, four generations on" place="bottom-right" size="l" enter="none" beat="2" leave="3" exit="none" -->
+<!-- .actor: src="ag-glider-4" alt="The glider, six generations on" place="bottom-right" size="l" enter="none" beat="3" leave="4" exit="none" -->
+<!-- .actor: src="ag-glider-5" alt="The glider, one cell further down" place="bottom-right" size="l" enter="none" beat="4" -->
+
+<!-- .place: left -->
+
 **The shadow history**
 
-- Conway's Game of Life: 3 simple rules, universal computation
-- Generative coding: intelligence through emergence, not control
-- This lineage never disappeared, it is inside every neural net
+Conway's Game of Life: three simple rules, universal computation.
+
+<!-- .place: left beat="2" -->
+
+Generative coding: intelligence through emergence, not control.
+
+<!-- .place: left beat="4" -->
+
+This lineage never disappeared. It is inside every neural net.
+
+> note: Press through the back slowly: the glider walks. Nobody steers it; three rules do.
 
 ## Emergence: the key insight
 
-<!-- .actor: id="s1" src="landscape-star" alt="A star" place="top-left" size="xs" enter="pop" beat="1" keep -->
-<!-- .actor: id="s2" src="landscape-star" alt="A star" place="top" size="xs" enter="pop" beat="1" keep -->
-<!-- .actor: id="s3" src="landscape-star" alt="A star" place="left" size="xs" enter="pop" beat="1" keep -->
-<!-- .thread: from="s1" to="s2" straight keep id="t1" beat="2" -->
-<!-- .thread: from="s1" to="s3" straight keep id="t2" beat="2" -->
+<!-- .screen: move="lift" -->
+
+<!-- .actor: id="a1" src="ag-agent" alt="A small agent" place="top-left" size="xs" enter="pop" -->
+<!-- .actor: id="a2" src="ag-agent" alt="A small agent" place="top-right" size="xs" enter="pop" beat="1" -->
+<!-- .actor: id="a3" src="ag-agent" alt="A small agent" place="bottom-left" size="xs" enter="pop" beat="1" -->
+<!-- .actor: id="a4" src="ag-agent" alt="A small agent" place="bottom-right" size="xs" enter="pop" beat="1" -->
+<!-- .thread: from="a1" to="a2" beat="2" -->
+<!-- .thread: from="a1" to="a3" beat="2" -->
+<!-- .thread: from="a2" to="a4" beat="2" -->
+<!-- .thread: from="a3" to="a4" beat="2" -->
+
+<!-- .place: center -->
 
 The mainstream dream: build intelligence by design.
 
@@ -51,29 +97,34 @@ The mainstream dream: build intelligence by design.
 
 The shadow truth: intelligence emerges from interaction.
 
-<!-- .place: bottom beat="2" -->
+<!-- .place: center beat="2" -->
 
-The same principle that drives ecosystems, organisms, and every living system.
+The same principle drives ecosystems, organisms, and every living system.
 
-## Rizom (2024–now)
+## Rizom, 2024 to now
 
-<!-- .remove: t1 -->
-<!-- .remove: t2 -->
+<!-- .actor: id="me" src="ag-person-left" alt="A person in profile" place="bottom-left" size="s" depth="front" enter="slide-left" keep -->
+<!-- .actor: id="you" src="ag-person-right" alt="A second person" place="bottom-right" size="s" depth="front" enter="slide-right" keep -->
 
-- A decentralized network where independent professionals and AI agents work side by side
-- A living ecosystem where talent flows to where it is needed most, and work serves human flourishing
+<!-- .place: center -->
 
-<!-- .place: bottom beat="1" -->
+A decentralized network where independent professionals and AI agents work side by side.
+
+<!-- .place: center beat="1" -->
+
+A living ecosystem where talent flows to where it is needed most, and work serves human flourishing.
+
+<!-- .place: center beat="2" -->
 
 What if agents are not tools but genuine participants in how we organize work?
 
-### Bots with an Attitude (2019)
+### Bots with an Attitude, 2019
 
 - Planet B: distributed community, async collaboration
 - Agents designed as equal community members
 - Reframing AI as "ethical creative intelligence"
 
-### Lefthoek (2020)
+### Lefthoek, 2020
 
 - Network of specialized AI agents for real organizational problems
 - Narrow AI: focused agents beat general-purpose fantasies
@@ -83,33 +134,53 @@ What if agents are not tools but genuine participants in how we organize work?
 
 <!-- .screen: role="counter" -->
 
+<!-- .actor: src="ag-robot" alt="A robot, waiting for orders" place="bottom" size="s" enter="squash" -->
+
+<!-- .place: top -->
+
 Either we reduce agents to obedient command executors.
+
+<!-- .place: top beat="1" -->
 
 Or we hand them full autonomy and walk away.
 
 <!-- .back -->
 
-Both miss the point: collaboration requires participation, not control or delegation.
+<!-- .place: top -->
+
+Both miss the point: collaboration requires **participation**, not control or delegation.
 
 ## Agency trumps humanness
 
-- What matters is not whether an agent is human, it is whether it meaningfully contributes
-- This was the design principle from the start, not a conclusion we arrived at
-- It changes everything: governance, trust, collaboration, ownership
+<!-- .place: top -->
+
+What matters is not whether an agent is human, but whether it meaningfully contributes.
+
+<!-- .place: center beat="1" -->
+
+This was the design principle from the start, not a conclusion we arrived at.
+
+<!-- .place: bottom beat="2" -->
+
+It changes everything: governance, trust, collaboration, ownership.
 
 ## Have your agent call my agent
 
-<!-- .remove: s2 -->
-<!-- .actor: id="you" src="landscape-star" alt="A star across the sky" place="right" size="xs" enter="pop" beat="1" keep -->
-<!-- .thread: from="s3" to="you" straight keep id="call" beat="2" -->
+<!-- .screen: move="turn" -->
 
-<!-- .place: center -->
+<!-- .actor: id="mine" src="ag-agent" alt="My agent, at my shoulder" on="me" place="top-right" size="l" enter="raise" keep -->
+<!-- .actor: id="yours" src="ag-agent" alt="Your agent, at your shoulder" on="you" place="top-left" size="l" enter="raise" beat="1" keep -->
+<!-- .thread: from="mine" to="yours" straight id="call" beat="2" keep -->
 
-This is not a punchline, it is an architecture.
+<!-- .place: top -->
 
-<!-- .place: bottom beat="1" -->
+This is not a punchline. It is an architecture.
 
-Your agent knows what you know, my agent knows what I know, the call connects them.
+<!-- .place: center beat="2" -->
+
+Your agent knows what you know, my agent knows what I know, and **the call** connects them.
+
+> note: The line of light at beat two is the call. Pause on it.
 
 ### Transactive memory systems
 
@@ -117,19 +188,30 @@ Your agent knows what you know, my agent knows what I know, the call connects th
 - Three dimensions: specialization, credibility, coordination
 - Agents as carriers of transactive memory: they hold your expertise, establish trust, and coordinate on your behalf
 
+## The call is the protocol
+
+<!-- .actor: id="board" src="ag-switchboard" alt="An old telephone switchboard, one cord lit" place="bottom" size="s" enter="rise" -->
+
+<!-- .place: top -->
+
+…that makes distributed collaboration possible.
+
 ## Rizom: agents as participants
 
-<!-- .actor: id="hills" src="landscape-hills" alt="Rolling hills" place="bottom" size="full" enter="rise" keep -->
+<!-- .place: top -->
 
 - Brains at every level: professional, team, and collective knowledge
 - Agents hold specialization, build credibility, enable coordination
-- Open standards, you own your knowledge
-- Not a platform that extracts, a living system that circulates
+- Open standards: you own your knowledge
+- Not a platform that extracts, but a living system that circulates
 
 ## The future of work is play
 
-<!-- .actor: id="pines" src="landscape-pines" alt="A stand of pines" place="bottom-left" size="l" depth="front" enter="grow" pivot="bottom" keep -->
-<!-- .actor: id="moon" src="landscape-moon" alt="The moon" place="top-right" size="s" depth="back" enter="drop" keep -->
+<!-- .remove: call -->
+<!-- .actor: id="kite" src="ag-kite" alt="A kite flying high" place="top-right" size="s" enter="rise" -->
+<!-- .thread: from="you" to="kite" id="string" beat="1" -->
+
+<!-- .place: center -->
 
 Agents will not replace us, and we will not just use them.
 
