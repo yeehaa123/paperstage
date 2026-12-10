@@ -6,9 +6,12 @@ stage: riso
 description: "A short pitch for a shared pantry, in the five screens most pitches need: the problem, what changes, how it works, who it is for, and the ask."
 ---
 
-<!-- .actor: id="building" src="pit-building" alt="An apartment building, some windows lit" place="bottom-right" size="m" enter="rise" -->
+<!-- .actor: id="skyline" src="pit-skyline" alt="A city skyline in the distance" place="bottom" size="full" depth="far" enter="rise" keep -->
+<!-- .actor: id="street" src="pit-street" alt="A street of apartment buildings" place="bottom" size="full" depth="back" enter="rise" keep -->
+<!-- .actor: id="trees" src="pit-trees" alt="Street trees along the pavement" place="bottom" size="full" depth="near" enter="rise" beat="1" keep -->
+<!-- .actor: id="hedge" src="pit-hedge" alt="A low hedge with yellow flowers" place="bottom" size="full" depth="front" enter="rise" beat="1" keep -->
 
-<!-- .place: left -->
+<!-- .place: top-left -->
 
 # Larder
 
@@ -18,7 +21,7 @@ One shared pantry for every building.
 
 ## The problem
 
-<!-- .actor: src="pit-bin" alt="A bin with bread, flour and a jar sticking out" place="bottom-left" size="m" enter="rise" -->
+<!-- .actor: src="pit-bin" alt="A bin with bread, flour and a jar sticking out" place="bottom-left" size="m" depth="front" enter="rise" -->
 
 <!-- .place: right -->
 
@@ -32,7 +35,7 @@ Neighbors throw away what the people next door would have used.
 
 ## What changes
 
-<!-- .actor: id="shelf" src="pit-shelf" alt="A hallway shelf full of jars, flour, apples and bread" place="bottom-left" size="m" enter="rise" keep -->
+<!-- .actor: id="shelf" src="pit-shelf" alt="A hallway shelf full of jars, flour, apples and bread" place="bottom-left" size="m" depth="front" enter="rise" keep -->
 
 <!-- .place: right -->
 
@@ -42,8 +45,8 @@ Every building gets one shelf in the hallway that everyone fills and everyone ta
 
 ## How it works
 
-<!-- .actor: src="pit-phone" alt="A phone with a notification about a jar" place="right" size="s" enter="slide-left" beat="1" -->
-<!-- .actor: src="pit-hands" alt="One hand passing a jar to another" place="bottom-right" size="m" enter="fade" beat="2" -->
+<!-- .actor: src="pit-phone" alt="A phone with a notification about a jar" place="right" size="s" depth="front" enter="slide-left" beat="1" -->
+<!-- .actor: src="pit-hands" alt="One hand passing a jar to another" place="bottom-right" size="m" depth="front" enter="fade" beat="2" -->
 
 <!-- .place: top-right -->
 
@@ -66,7 +69,7 @@ A rota, kept in the same app, one week per flat. Only sealed and labeled food go
 ## Who it is for
 
 <!-- .remove: shelf -->
-<!-- .actor: src="pit-building" alt="An apartment building, some windows lit" place="bottom-right" size="m" enter="fade" -->
+<!-- .actor: src="pit-building" alt="An apartment building, some windows lit" place="bottom-right" size="m" depth="front" enter="rise" -->
 
 <!-- .place: left -->
 
@@ -76,9 +79,9 @@ Buildings with twenty flats or more, starting with the three on our own street.
 
 ## The ask
 
-<!-- .actor: src="pit-door" alt="The building's front door, open, light inside" place="bottom-left" size="s" enter="fade" -->
+<!-- .actor: src="pit-door" alt="The building's front door, open, light inside" place="bottom" size="s" depth="front" enter="rise" -->
 
-<!-- .place: center -->
+<!-- .place: top -->
 
 Three buildings to try it this spring, and an introduction to your housing association.
 
