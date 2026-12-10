@@ -251,7 +251,7 @@ function actor(
           draggable: "false",
           style:
             part.depth !== undefined && part.depth in HAZES
-              ? `filter:url(#ps-haze-${part.depth})`
+              ? `filter:url(#ps-haze-${part.depth});--ps-air:${HAZES[part.depth]!.air}`
               : undefined,
         })}>`;
   const own = (children[part.order] ?? [])

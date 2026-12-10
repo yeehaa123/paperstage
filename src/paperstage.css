@@ -1355,6 +1355,42 @@ body:has(.paperstage.is-live) {
     opacity: 0;
   }
 
+  /* A PDF turns every filter and every soft shadow into pixels, again on
+     each page: a deck of a few pictures would weigh a hundred megabytes. A
+     print keeps the look in what a PDF draws as it is: the air before a far
+     flat is less ink; the paper's grain and a cut-out's shadow are
+     pictures the script draws once, and the lamp's fall-off a gradient in
+     the colour it reads (each left off when it has not). */
+  .paperstage .ps-actor img,
+  .paperstage .ps-thread svg {
+    filter: none !important;
+  }
+  .paperstage .ps-actor img {
+    opacity: calc(1 - var(--ps-air, 0));
+  }
+  .paperstage .ps-print-page .ps-actor > .ps-body {
+    isolation: isolate;
+  }
+  .paperstage .ps-print-page .ps-actor img.ps-shade {
+    position: absolute;
+    z-index: -1;
+    max-width: none;
+    height: auto;
+    translate: 0.3cqmin 0.9cqmin;
+    pointer-events: none;
+  }
+  .paperstage.is-live .ps-print-page::before {
+    background-image: var(--ps-grain-print, none);
+  }
+  .paperstage.is-live .ps-print-page::after {
+    box-shadow: none;
+    background:
+      linear-gradient(to right, var(--ps-fall-print), transparent 20cqmin),
+      linear-gradient(to left, var(--ps-fall-print), transparent 20cqmin),
+      linear-gradient(to bottom, var(--ps-fall-print), transparent 20cqmin),
+      linear-gradient(to top, var(--ps-fall-print), transparent 20cqmin);
+  }
+
   /* The outline, without the script: every side of every screen a page,
      its parts in their final place. */
   .paperstage:not(.is-live) .ps-stage {

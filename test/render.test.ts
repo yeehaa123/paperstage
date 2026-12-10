@@ -248,8 +248,8 @@ describe("layers in depth", () => {
     expect(page).toMatch(/<filter id="ps-haze-far"/);
     expect(page).toMatch(/<filter id="ps-haze-back"/);
     const img = (src: string): string => new RegExp(`<img src="${src}"[^>]*>`).exec(page)?.[0] ?? "";
-    expect(img("a.png")).toContain('style="filter:url(#ps-haze-far)"');
-    expect(img("b.png")).toContain('style="filter:url(#ps-haze-back)"');
+    expect(img("a.png")).toContain('style="filter:url(#ps-haze-far);--ps-air:0.55"');
+    expect(img("b.png")).toContain('style="filter:url(#ps-haze-back);--ps-air:0.3"');
     for (const clear of ["c.png", "d.png", "e.png"]) expect(img(clear)).not.toContain("filter");
   });
 });

@@ -592,6 +592,59 @@
     layer.node.classList.toggle("is-back", rank > 0);
   }
 
+  /** Whether a picture is an SVG with filters of its own, which a PDF turns to pixels. */
+  async function hasOwnFilters(src) {
+    let text;
+    if (src.startsWith("data:")) {
+      const comma = src.indexOf(",");
+      const head = src.slice(5, comma);
+      if (!head.startsWith("image/svg+xml")) return false;
+      const body = src.slice(comma + 1);
+      text = head.includes(";base64") ? atob(body) : decodeURIComponent(body);
+    } else {
+      const response = await fetch(src);
+      if (!(response.headers.get("content-type") || "").includes("svg")) {
+        response.body?.cancel();
+        return false;
+      }
+      text = await response.text();
+    }
+    return /<filter[\s>]/.test(text);
+  }
+
+  /**
+   * A printed copy in what a PDF draws as it is (see the print styles): a
+   * layer behind has less ink instead of a filter, and the pictures readied
+   * for print stand in: an SVG with filters of its own drawn once, and a
+   * cut-out's shadow as a picture of its own, laid under it.
+   */
+  function forPrint(page, ready) {
+    for (const body of page.querySelectorAll(".ps-body")) {
+      const filter = body.style.filter;
+      if (!filter) continue;
+      const ink = [...filter.matchAll(/(?:opacity|brightness)\(([\d.]+)\)/g)].reduce(
+        (all, [, value]) => all * Number(value),
+        1,
+      );
+      body.style.filter = "";
+      body.style.opacity = String(ink);
+    }
+    for (const img of page.querySelectorAll(".ps-actor > .ps-body > img")) {
+      const picture = ready.get(img.getAttribute("src"));
+      if (!picture) continue;
+      if (picture.flat) img.setAttribute("src", picture.flat);
+      if (!picture.shadow) continue;
+      // Nested cut-outs and flats in the air cast no shadow on screen either.
+      if (img.style.getPropertyValue("--ps-air")) continue;
+      if (img.parentElement.parentElement.parentElement.closest(".ps-actor")) continue;
+      const shade = el("img", "ps-shade");
+      shade.alt = "";
+      shade.src = picture.shadow.src;
+      Object.assign(shade.style, picture.shadow.box);
+      img.before(shade);
+    }
+  }
+
   /** A small deterministic random, so a thread looks the same every showing. */
   function seeded(text) {
     let seed = 0;
@@ -687,6 +740,8 @@
       // What the player holds on to outside its own nodes, let go by destroy().
       this.lifetime = new AbortController();
       this.observers = [];
+      // Pictures readied for print, by their address (see readyPrint).
+      this.ready = new Map();
       this.title = root.dataset.title || document.title;
       const switches = readSwitches(root);
       this.dark = switches.dark;
@@ -1577,7 +1632,7 @@
       meta.append(
         button("Presenter view", () => this.openPresenter(), "ps-presenter-open"),
       );
-      const pdf = button("", () => window.print(), "ps-save-pdf");
+      const pdf = button("", () => this.savePdf(), "ps-save-pdf");
       pdf.append(el("span", "ps-wide", "Save as "), "PDF");
       pdf.setAttribute("aria-label", "Save as PDF");
       meta.append(pdf);
@@ -1681,6 +1736,7 @@
         page.removeAttribute("id");
         for (const node of page.querySelectorAll("[id]"))
           node.removeAttribute("id");
+        forPrint(page, this.ready);
         pages.append(page);
       };
       this.root.classList.add("is-printing");
@@ -1706,6 +1762,106 @@
       this.apply({ animate: false });
       this.root.append(pages);
       this.printPages = pages;
+    }
+
+    /** Save as PDF from the bar: the pictures readied first, then the browser's dialog. */
+    async savePdf() {
+      await this.readyPrint();
+      window.print();
+    }
+
+    /**
+     * Readies each picture for print, once: an SVG with filters of its own
+     * drawn at twice the size it can take on a printed page, and a cut-out's
+     * shadow drawn as the stage casts it, small, since it is soft. The PDF
+     * then holds each once instead of turning them to pixels on every page.
+     * A picture that cannot be drawn (from another site) prints as it is.
+     */
+    async readyPrint() {
+      const toPage = 1280 / Math.max(1, this.stage.clientWidth);
+      const probe = el("span");
+      probe.style.color = "var(--ps-shadow)";
+      this.stage.append(probe);
+      const shadow = getComputedStyle(probe).color;
+      probe.remove();
+      // The paper's grain, drawn once: as it is, every page turns to pixels.
+      const grain = [
+        ...getComputedStyle(this.stage, "::before").backgroundImage.matchAll(
+          /url\("((?:[^"\\]|\\.)*)"\)/g,
+        ),
+      ].map(([, url]) => url.replace(/\\(.)/g, "$1"));
+      const tiles = Promise.all(
+        grain.map(async (url) => {
+          const tile = new Image();
+          tile.src = url;
+          await tile.decode();
+          const canvas = document.createElement("canvas");
+          canvas.width = tile.naturalWidth;
+          canvas.height = tile.naturalHeight;
+          canvas.getContext("2d").drawImage(tile, 0, 0);
+          return `url("${canvas.toDataURL("image/png")}")`;
+        }),
+      )
+        .then((urls) => {
+          if (urls.length)
+            this.root.style.setProperty("--ps-grain-print", urls.join(", "));
+        })
+        .catch(() => {});
+      await tiles;
+      // The lamp's fall-off towards the frame, where the stage has one.
+      const fall = getComputedStyle(this.stage, "::after").boxShadow;
+      // Its colour comes first, before the lengths.
+      const fallColor = fall === "none" ? null : /^(.+?)\s+-?[\d.]+px/.exec(fall);
+      if (fallColor) this.root.style.setProperty("--ps-fall-print", fallColor[1]);
+      await Promise.all(
+        [...this.world.querySelectorAll(".ps-actor > .ps-body > img")].map(async (img) => {
+          const src = img.getAttribute("src");
+          if (!src || this.ready.has(src)) return;
+          const picture = {};
+          this.ready.set(src, picture);
+          try {
+            await img.decode();
+            const { naturalWidth: w, naturalHeight: h } = img;
+            if (!w || !h) return;
+            const shown = Math.min(1280, (img.offsetWidth || 1280) * toPage);
+            const draw = (width, margin, blur) => {
+              const canvas = document.createElement("canvas");
+              const height = Math.round((width * h) / w);
+              canvas.width = width + 2 * margin;
+              canvas.height = height + 2 * margin;
+              const context = canvas.getContext("2d");
+              if (blur) context.filter = `blur(${blur}px)`;
+              context.drawImage(img, margin, margin, width, height);
+              return { canvas, context, width, height };
+            };
+            if (await hasOwnFilters(src)) {
+              picture.flat = draw(Math.round(Math.max(64, shown * 2)), 0, 0)
+                .canvas.toDataURL("image/png");
+            }
+            if (!/rgba\(.*,\s*0\)$/.test(shadow)) {
+              // drop-shadow(0.3cqmin 0.9cqmin 0.7cqmin): on a page 720 high a
+              // cqmin is 7.2px, and the soft edge is about 2.5px each way.
+              const scale = Math.min(1, 480 / shown);
+              const margin = Math.ceil(8 * scale) + 1;
+              const cast = draw(Math.max(8, Math.round(shown * scale)), margin, 2.5 * scale);
+              cast.context.filter = "none";
+              cast.context.globalCompositeOperation = "source-in";
+              cast.context.fillStyle = shadow;
+              cast.context.fillRect(0, 0, cast.canvas.width, cast.canvas.height);
+              picture.shadow = {
+                src: cast.canvas.toDataURL("image/png"),
+                box: {
+                  left: `${(-100 * margin) / cast.width}%`,
+                  top: `${(-100 * margin) / cast.height}%`,
+                  width: `${(100 * cast.canvas.width) / cast.width}%`,
+                },
+              };
+            }
+          } catch {
+            // Prints as it is.
+          }
+        }),
+      );
     }
 
     clearPrint() {

@@ -226,6 +226,29 @@ describe("cut-outs", () => {
     expect(hit).toEqual({ actorOn: true, actorTakesClicks: false, top: "/somewhere" });
   });
 
+  test("one that pops in on a later beat where another just left ends whole and shown", async () => {
+    const PIXEL =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+    await load(
+      renderPaperstage({
+        title: "Pop",
+        model: parsePaperstage(
+          `# Pop\n\n## Desk\n\n<!-- .actor: id="robot" src="px" place="bottom-right" size="m" enter="stomp" leave="1" exit="squash" -->\n<!-- .actor: id="claw" src="px" place="bottom-right" size="s" enter="pop" beat="1" -->\n\nWords.`,
+        ),
+        images: { px: PIXEL },
+      }),
+    );
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(1200);
+    const claw = await page.evaluate(() => {
+      const body = document.querySelector('[data-name="claw"] .ps-body')!;
+      const style = getComputedStyle(body);
+      return { visibility: style.visibility, opacity: style.opacity, transform: style.transform };
+    });
+    expect(claw).toEqual({ visibility: "visible", opacity: "1", transform: "matrix(1, 0, 0, 1, 0, 0)" });
+  });
+
   test("a full-width flat kept into the next screen stays put; a picture is pushed back", async () => {
     const PIXEL =
       "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
@@ -367,17 +390,116 @@ describe("printing", () => {
     expect(sizes).toEqual(Array(6).fill("960x540"));
   });
 
+  // A scene as the samples build one: a far flat in the air, a ground, a
+  // cut-out with its shadow, one pushed back, and a drawn piece with a glow,
+  // kept through six screens. Pictures are noise, so nothing compresses.
+  const scene = async (): Promise<string> => {
+    const blank = await browser.newPage();
+    const noise = await blank.evaluate(() => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 480;
+      canvas.height = 240;
+      const context = canvas.getContext("2d")!;
+      const pixels = context.createImageData(480, 240);
+      for (let i = 0; i < pixels.data.length; i += 4) {
+        pixels.data[i] = (i * 7919) % 251;
+        pixels.data[i + 1] = (i * 104729) % 241;
+        pixels.data[i + 2] = (i * 1299709) % 239;
+        pixels.data[i + 3] = 255;
+      }
+      context.putImageData(pixels, 0, 0);
+      return canvas.toDataURL("image/png");
+    });
+    await blank.close();
+    const glow = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" width="200" height="100"><filter id="g"><feGaussianBlur stdDeviation="3"/></filter>${Array.from(
+        { length: 40 },
+        (_, i) =>
+          `<circle cx="${(i * 37) % 200}" cy="${(i * 53) % 100}" r="${3 + (i % 5)}" fill="#f1c375" filter="url(#g)"/>`,
+      ).join("")}</svg>`,
+    )}`;
+    const screens = Array.from({ length: 5 }, (_, i) => `## Screen ${i + 2}\n\nWords ${i + 2}.`);
+    return renderPaperstage({
+      title: "Scene",
+      model: parsePaperstage(
+        [
+          "# Scene\n\n" +
+            [
+              '<!-- .actor: id="sky" src="noise" place="bottom" size="full" depth="far" keep -->',
+              '<!-- .actor: id="ground" src="noise" place="bottom" size="full" depth="near" keep -->',
+              '<!-- .actor: id="house" src="noise" place="bottom-left" size="m" keep -->',
+              '<!-- .actor: id="shed" src="noise" place="bottom-left" size="s" beat="1" keep -->',
+              '<!-- .actor: id="lights" src="glow" place="top-right" size="l" keep -->',
+            ].join("\n") +
+            "\n\nOpening.",
+          ...screens,
+        ].join("\n\n"),
+      ),
+      images: { noise, glow },
+    });
+  };
+
+  const megabytes = (pdf: Buffer): number => pdf.length / 1024 / 1024;
+
+  test("a printed scene stays small: no picture is turned to pixels page after page", async () => {
+    page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    await page.setContent(`<!doctype html><html><body>${await scene()}</body></html>`);
+    await page.addScriptTag({ content: script });
+    // Save as PDF from the bar readies the pictures first.
+    await page.evaluate(() => {
+      (window as any).printed = new Promise<void>((resolve) => {
+        window.print = () => resolve();
+      });
+      (
+        [...document.querySelectorAll(".ps-controls button")].find(
+          (b) => b.getAttribute("aria-label") === "Save as PDF",
+        ) as HTMLButtonElement
+      ).click();
+      return (window as any).printed;
+    });
+    const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+    expect(megabytes(pdf)).toBeLessThan(1.5);
+  }, 60_000);
+
+  test("on a printed page a cut-out keeps a shadow and a far flat its air, without filters", async () => {
+    await load(await scene());
+    await page.evaluate(async () => {
+      await (window as any).paperstage.readyPrint();
+      window.dispatchEvent(new Event("beforeprint"));
+    });
+    await page.emulateMedia({ media: "print" });
+    const looks = await page.evaluate(() => {
+      const first = document.querySelector(".ps-print-page")!;
+      const img = (name: string) =>
+        first.querySelector(`[data-name="${name}"] img`) as HTMLImageElement;
+      const filtered = [...first.querySelectorAll<HTMLElement>("*")].filter(
+        (node) => getComputedStyle(node).filter !== "none",
+      ).length;
+      return {
+        filtered,
+        shade: Boolean(first.querySelector('[data-name="house"] .ps-shade')),
+        sky: getComputedStyle(img("sky")).opacity,
+        ground: getComputedStyle(img("ground")).opacity,
+      };
+    });
+    expect(looks).toEqual({ filtered: 0, shade: true, sky: "0.45", ground: "1" });
+  }, 30_000);
+
   test("the bar has a Save as PDF button that opens the print dialog", async () => {
     await load(deck());
-    const printed = await page.evaluate(() => {
+    const printed = await page.evaluate(async () => {
       let calls = 0;
-      window.print = () => {
-        calls += 1;
-      };
+      const opened = new Promise<void>((resolve) => {
+        window.print = () => {
+          calls += 1;
+          resolve();
+        };
+      });
       const button = [...document.querySelectorAll(".ps-controls button")].find(
         (b) => b.textContent === "Save as PDF",
       ) as HTMLButtonElement | undefined;
       button?.click();
+      await opened;
       return calls;
     });
     expect(printed).toBe(1);
