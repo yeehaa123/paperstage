@@ -299,7 +299,13 @@
   const THREAD_EASE = "cubic-bezier(0.45, 0, 0.25, 1)";
   const SVG_NS = "http://www.w3.org/2000/svg";
   /** Each depth is a plane: a layer stands behind every layer of a nearer one. */
-  const DEPTH_Z = { far: 0, back: 200000, middle: 400000, near: 600000, front: 800000 };
+  const DEPTH_Z = {
+    far: 0,
+    back: 200000,
+    middle: 400000,
+    near: 600000,
+    front: 800000,
+  };
   /** How far the world moves for a view, as a share of the stage's height. */
   const VIEW_SHIFT = { down: -0.25, level: 0, up: 0.15 };
   const OFFSTAGE = {
@@ -622,10 +628,9 @@
     for (const body of page.querySelectorAll(".ps-body")) {
       const filter = body.style.filter;
       if (!filter) continue;
-      const ink = [...filter.matchAll(/(?:opacity|brightness)\(([\d.]+)\)/g)].reduce(
-        (all, [, value]) => all * Number(value),
-        1,
-      );
+      const ink = [
+        ...filter.matchAll(/(?:opacity|brightness)\(([\d.]+)\)/g),
+      ].reduce((all, [, value]) => all * Number(value), 1);
       body.style.filter = "";
       body.style.opacity = String(ink);
     }
@@ -636,7 +641,8 @@
       if (!picture.shadow) continue;
       // Nested cut-outs and flats in the air cast no shadow on screen either.
       if (img.style.getPropertyValue("--ps-air")) continue;
-      if (img.parentElement.parentElement.parentElement.closest(".ps-actor")) continue;
+      if (img.parentElement.parentElement.parentElement.closest(".ps-actor"))
+        continue;
       const shade = el("img", "ps-shade");
       shade.alt = "";
       shade.src = picture.shadow.src;
@@ -956,18 +962,19 @@
         spacer.setAttribute("aria-hidden", "true");
         back.prepend(spacer);
       }
-      // Act numbers for the headings: "01 — " before each screen's name.
+      // Act numbers for the headings: "01 — " before each screen's name. A
+      // screen without a heading (a --- break) carries on the act before it.
       let act = 0;
       for (const screen of this.screens) {
         if (!screen.label) continue;
-        act += 1;
         const heading =
           screen.faces[0] && screen.faces[0].layers.find((l) => l.heading);
-        if (heading)
-          heading.node.style.setProperty(
-            "--ps-act",
-            `"${String(act).padStart(2, "0")} — "`,
-          );
+        if (!heading) continue;
+        act += 1;
+        heading.node.style.setProperty(
+          "--ps-act",
+          `"${String(act).padStart(2, "0")} — "`,
+        );
       }
       const layout = new ResizeObserver(() => {
         this.stackRows();
@@ -1640,8 +1647,16 @@
         act();
       };
       menu.append(
-        button("Presenter view", close(() => this.openPresenter()), "ps-presenter-open"),
-        button("Save as PDF", close(() => this.savePdf()), "ps-save-pdf"),
+        button(
+          "Presenter view",
+          close(() => this.openPresenter()),
+          "ps-presenter-open",
+        ),
+        button(
+          "Save as PDF",
+          close(() => this.savePdf()),
+          "ps-save-pdf",
+        ),
       );
       more.append(summary, menu);
       meta.append(more);
@@ -1690,7 +1705,9 @@
       // The browser's own Save as PDF prints the pages laid out just before.
       const signal = this.lifetime.signal;
       window.addEventListener("beforeprint", () => this.layPrint(), { signal });
-      window.addEventListener("afterprint", () => this.clearPrint(), { signal });
+      window.addEventListener("afterprint", () => this.clearPrint(), {
+        signal,
+      });
 
       let start = null;
       this.stage.addEventListener("pointerdown", (event) => {
@@ -1820,56 +1837,72 @@
       // The lamp's fall-off towards the frame, where the stage has one.
       const fall = getComputedStyle(this.stage, "::after").boxShadow;
       // Its colour comes first, before the lengths.
-      const fallColor = fall === "none" ? null : /^(.+?)\s+-?[\d.]+px/.exec(fall);
-      if (fallColor) this.root.style.setProperty("--ps-fall-print", fallColor[1]);
+      const fallColor =
+        fall === "none" ? null : /^(.+?)\s+-?[\d.]+px/.exec(fall);
+      if (fallColor)
+        this.root.style.setProperty("--ps-fall-print", fallColor[1]);
       await Promise.all(
-        [...this.world.querySelectorAll(".ps-actor > .ps-body > img")].map(async (img) => {
-          const src = img.getAttribute("src");
-          if (!src || this.ready.has(src)) return;
-          const picture = {};
-          this.ready.set(src, picture);
-          try {
-            await img.decode();
-            const { naturalWidth: w, naturalHeight: h } = img;
-            if (!w || !h) return;
-            const shown = Math.min(1280, (img.offsetWidth || 1280) * toPage);
-            const draw = (width, margin, blur) => {
-              const canvas = document.createElement("canvas");
-              const height = Math.round((width * h) / w);
-              canvas.width = width + 2 * margin;
-              canvas.height = height + 2 * margin;
-              const context = canvas.getContext("2d");
-              if (blur) context.filter = `blur(${blur}px)`;
-              context.drawImage(img, margin, margin, width, height);
-              return { canvas, context, width, height };
-            };
-            if (await hasOwnFilters(src)) {
-              picture.flat = draw(Math.round(Math.max(64, shown * 2)), 0, 0)
-                .canvas.toDataURL("image/png");
-            }
-            if (!/rgba\(.*,\s*0\)$/.test(shadow)) {
-              // drop-shadow(0.3cqmin 0.9cqmin 0.7cqmin): on a page 720 high a
-              // cqmin is 7.2px, and the soft edge is about 2.5px each way.
-              const scale = Math.min(1, 480 / shown);
-              const margin = Math.ceil(8 * scale) + 1;
-              const cast = draw(Math.max(8, Math.round(shown * scale)), margin, 2.5 * scale);
-              cast.context.filter = "none";
-              cast.context.globalCompositeOperation = "source-in";
-              cast.context.fillStyle = shadow;
-              cast.context.fillRect(0, 0, cast.canvas.width, cast.canvas.height);
-              picture.shadow = {
-                src: cast.canvas.toDataURL("image/png"),
-                box: {
-                  left: `${(-100 * margin) / cast.width}%`,
-                  top: `${(-100 * margin) / cast.height}%`,
-                  width: `${(100 * cast.canvas.width) / cast.width}%`,
-                },
+        [...this.world.querySelectorAll(".ps-actor > .ps-body > img")].map(
+          async (img) => {
+            const src = img.getAttribute("src");
+            if (!src || this.ready.has(src)) return;
+            const picture = {};
+            this.ready.set(src, picture);
+            try {
+              await img.decode();
+              const { naturalWidth: w, naturalHeight: h } = img;
+              if (!w || !h) return;
+              const shown = Math.min(1280, (img.offsetWidth || 1280) * toPage);
+              const draw = (width, margin, blur) => {
+                const canvas = document.createElement("canvas");
+                const height = Math.round((width * h) / w);
+                canvas.width = width + 2 * margin;
+                canvas.height = height + 2 * margin;
+                const context = canvas.getContext("2d");
+                if (blur) context.filter = `blur(${blur}px)`;
+                context.drawImage(img, margin, margin, width, height);
+                return { canvas, context, width, height };
               };
+              if (await hasOwnFilters(src)) {
+                picture.flat = draw(
+                  Math.round(Math.max(64, shown * 2)),
+                  0,
+                  0,
+                ).canvas.toDataURL("image/png");
+              }
+              if (!/rgba\(.*,\s*0\)$/.test(shadow)) {
+                // drop-shadow(0.3cqmin 0.9cqmin 0.7cqmin): on a page 720 high a
+                // cqmin is 7.2px, and the soft edge is about 2.5px each way.
+                const scale = Math.min(1, 480 / shown);
+                const margin = Math.ceil(8 * scale) + 1;
+                const cast = draw(
+                  Math.max(8, Math.round(shown * scale)),
+                  margin,
+                  2.5 * scale,
+                );
+                cast.context.filter = "none";
+                cast.context.globalCompositeOperation = "source-in";
+                cast.context.fillStyle = shadow;
+                cast.context.fillRect(
+                  0,
+                  0,
+                  cast.canvas.width,
+                  cast.canvas.height,
+                );
+                picture.shadow = {
+                  src: cast.canvas.toDataURL("image/png"),
+                  box: {
+                    left: `${(-100 * margin) / cast.width}%`,
+                    top: `${(-100 * margin) / cast.height}%`,
+                    width: `${(100 * cast.canvas.width) / cast.width}%`,
+                  },
+                };
+              }
+            } catch {
+              // Prints as it is.
             }
-          } catch {
-            // Prints as it is.
-          }
-        }),
+          },
+        ),
       );
     }
 
@@ -1966,15 +1999,22 @@
       if (!presenter) return;
       if (presenter.win.closed) return this.closePresenter(false);
       const until = presenter.pausedAt ?? Date.now();
-      const seconds = Math.max(0, Math.floor((until - presenter.started) / 1000));
+      const seconds = Math.max(
+        0,
+        Math.floor((until - presenter.started) / 1000),
+      );
       const hours = Math.floor(seconds / 3600);
       const minutes = Math.floor(seconds / 60) % 60;
       const pad = (n) => String(n).padStart(2, "0");
       presenter.timer.textContent = hours
         ? `${hours}:${pad(minutes)}:${pad(seconds % 60)}`
         : `${minutes}:${pad(seconds % 60)}`;
-      presenter.pause.textContent = presenter.pausedAt === null ? "Pause" : "Resume";
-      presenter.timer.classList.toggle("is-paused", presenter.pausedAt !== null);
+      presenter.pause.textContent =
+        presenter.pausedAt === null ? "Pause" : "Resume";
+      presenter.timer.classList.toggle(
+        "is-paused",
+        presenter.pausedAt !== null,
+      );
       presenter.clock.textContent = new Date().toLocaleTimeString([], {
         hour: "2-digit",
         minute: "2-digit",
@@ -1999,7 +2039,9 @@
       const numbered = this.screens.filter((s) => s.label);
       const where = [];
       if (screen.label)
-        where.push(`Screen ${numbered.indexOf(screen) + 1} of ${numbered.length}`);
+        where.push(
+          `Screen ${numbered.indexOf(screen) + 1} of ${numbered.length}`,
+        );
       if (detail) where.push(`detail behind ${this.labelOf(step.s)}`);
       else {
         const face = screen.faces[step.face];
@@ -2039,7 +2081,10 @@
           : "";
       presenter.doc
         .querySelector(".pp-prev")
-        .toggleAttribute("disabled", this.position === 0 && this.detail === null);
+        .toggleAttribute(
+          "disabled",
+          this.position === 0 && this.detail === null,
+        );
       presenter.doc
         .querySelector(".pp-next")
         .toggleAttribute(

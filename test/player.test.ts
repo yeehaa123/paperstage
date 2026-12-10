@@ -136,8 +136,8 @@ describe("live rendering", () => {
     );
     expect(first).toEqual({ title: "Live", position: 0 });
     expect(
-      await page.evaluate(
-        () => document.querySelector("[data-paperstage]")?.getAttribute("data-stage"),
+      await page.evaluate(() =>
+        document.querySelector("[data-paperstage]")?.getAttribute("data-stage"),
       ),
     ).toBe("riso");
     await page.keyboard.press("ArrowRight");
@@ -159,16 +159,25 @@ describe("live rendering", () => {
           .map((h) => h.textContent)
           .join("|"),
       })),
-    ).toEqual({ stages: 1, controls: 1, heading: expect.stringContaining("Edited") });
+    ).toEqual({
+      stages: 1,
+      controls: 1,
+      heading: expect.stringContaining("Edited"),
+    });
   });
 
   test("an empty outline clears the stage instead of failing", async () => {
     page = await browser.newPage();
-    await page.setContent(`<!doctype html><html><body><div id="preview"></div></body></html>`);
+    await page.setContent(
+      `<!doctype html><html><body><div id="preview"></div></body></html>`,
+    );
     await page.addScriptTag({ content: script });
     await page.addScriptTag({ content: await live() });
     const result = await page.evaluate(() =>
-      (window as any).PaperstageLive.render(document.getElementById("preview"), ""),
+      (window as any).PaperstageLive.render(
+        document.getElementById("preview"),
+        "",
+      ),
     );
     expect(result).toEqual({ title: "Untitled", position: 0 });
   });
@@ -182,7 +191,9 @@ describe("a stage in a panel", () => {
     );
     await page.addScriptTag({ content: script });
     const sizes = await page.evaluate(() => {
-      const stage = document.querySelector(".ps-stage")!.getBoundingClientRect();
+      const stage = document
+        .querySelector(".ps-stage")!
+        .getBoundingClientRect();
       const title = document.querySelector(".ps-prose h1")!;
       return {
         stageWidth: Math.round(stage.width),
@@ -219,11 +230,21 @@ describe("cut-outs", () => {
       const actor = document.querySelector(".ps-actor.is-on");
       return {
         actorOn: Boolean(actor),
-        actorTakesClicks: actor ? getComputedStyle(actor).pointerEvents !== "none" : null,
-        top: document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest("a")?.getAttribute("href") ?? null,
+        actorTakesClicks: actor
+          ? getComputedStyle(actor).pointerEvents !== "none"
+          : null,
+        top:
+          document
+            .elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+            ?.closest("a")
+            ?.getAttribute("href") ?? null,
       };
     });
-    expect(hit).toEqual({ actorOn: true, actorTakesClicks: false, top: "/somewhere" });
+    expect(hit).toEqual({
+      actorOn: true,
+      actorTakesClicks: false,
+      top: "/somewhere",
+    });
   });
 
   test("one that pops in on a later beat where another just left ends whole and shown", async () => {
@@ -244,9 +265,17 @@ describe("cut-outs", () => {
     const claw = await page.evaluate(() => {
       const body = document.querySelector('[data-name="claw"] .ps-body')!;
       const style = getComputedStyle(body);
-      return { visibility: style.visibility, opacity: style.opacity, transform: style.transform };
+      return {
+        visibility: style.visibility,
+        opacity: style.opacity,
+        transform: style.transform,
+      };
     });
-    expect(claw).toEqual({ visibility: "visible", opacity: "1", transform: "matrix(1, 0, 0, 1, 0, 0)" });
+    expect(claw).toEqual({
+      visibility: "visible",
+      opacity: "1",
+      transform: "matrix(1, 0, 0, 1, 0, 0)",
+    });
   });
 
   test("a full-width flat kept into the next screen stays put; a picture is pushed back", async () => {
@@ -267,7 +296,9 @@ describe("cut-outs", () => {
       Object.fromEntries(
         ["hills", "house"].map((name) => [
           name,
-          document.querySelector(`[data-name="${name}"]`)?.classList.contains("is-back"),
+          document
+            .querySelector(`[data-name="${name}"]`)
+            ?.classList.contains("is-back"),
         ]),
       ),
     );
@@ -281,9 +312,15 @@ describe("cut-outs", () => {
     );
     await page.addScriptTag({ content: script });
     await page.waitForTimeout(300);
-    const lamp = await page.evaluate(() => getComputedStyle(document.querySelector(".ps-stage")!).backgroundImage);
+    const lamp = await page.evaluate(
+      () =>
+        getComputedStyle(document.querySelector(".ps-stage")!).backgroundImage,
+    );
     // The light reaches past both sides, so no dark band runs down them.
-    const width = Number(/ellipse (\d+)%/.exec(lamp)?.[1] ?? /radial-gradient\((\d+)%/.exec(lamp)?.[1]);
+    const width = Number(
+      /ellipse (\d+)%/.exec(lamp)?.[1] ??
+        /radial-gradient\((\d+)%/.exec(lamp)?.[1],
+    );
     expect(width).toBeGreaterThanOrEqual(120);
   });
 
@@ -291,7 +328,8 @@ describe("cut-outs", () => {
     const PIXEL =
       "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
     page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    const words = "Depth stands a layer far, back, middle, near or front. ".repeat(4);
+    const words =
+      "Depth stands a layer far, back, middle, near or front. ".repeat(4);
     await page.setContent(
       `<!doctype html><html><body>${renderPaperstage({
         title: "Phone",
@@ -306,7 +344,9 @@ describe("cut-outs", () => {
     await page.waitForTimeout(1500);
     const [high, mid] = await page.evaluate(() =>
       ["high", "mid"].map((name) => {
-        const r = document.querySelector(`[data-name="${name}"] img`)!.getBoundingClientRect();
+        const r = document
+          .querySelector(`[data-name="${name}"] img`)!
+          .getBoundingClientRect();
         return { top: r.top, bottom: r.bottom };
       }),
     );
@@ -330,8 +370,10 @@ describe("cut-outs", () => {
     await page.keyboard.press("End");
     await page.waitForTimeout(1500);
     const [ground, flat, stage] = await page.evaluate(() => [
-      document.querySelector('[data-name="ground"]')!.getBoundingClientRect().width,
-      document.querySelector('[data-name="flat"]')!.getBoundingClientRect().width,
+      document.querySelector('[data-name="ground"]')!.getBoundingClientRect()
+        .width,
+      document.querySelector('[data-name="flat"]')!.getBoundingClientRect()
+        .width,
       document.querySelector(".ps-stage")!.getBoundingClientRect().height,
     ]);
     // What stands on the ground stays near the middle the stage shows.
@@ -360,9 +402,9 @@ describe("printing", () => {
   const pages = (): Promise<{ on: string[]; ids: number }[]> =>
     page.evaluate(() =>
       [...document.querySelectorAll(".ps-print > .ps-print-page")].map((p) => ({
-        on: [...p.querySelectorAll(".ps-block.is-on:not(.ps-heading) .ps-prose")].map(
-          (b) => b.textContent!.trim().replace(/\s+/g, " "),
-        ),
+        on: [
+          ...p.querySelectorAll(".ps-block.is-on:not(.ps-heading) .ps-prose"),
+        ].map((b) => b.textContent!.trim().replace(/\s+/g, " ")),
         ids: p.querySelectorAll("[id]").length,
       })),
     );
@@ -385,7 +427,8 @@ describe("printing", () => {
     // Threads are drawn on the page; the stage is where it was.
     expect(
       await page.evaluate(() => ({
-        thread: document.querySelectorAll(".ps-print-page .ps-thread.is-on").length,
+        thread: document.querySelectorAll(".ps-print-page .ps-thread.is-on")
+          .length,
         position: (window as any).paperstage.position,
       })),
     ).toEqual({ thread: 1, position: 1 });
@@ -395,11 +438,14 @@ describe("printing", () => {
 
   test("prints one 16:9 page per side, without the controls", async () => {
     await load(deck());
-    const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+    const pdf = await page.pdf({
+      preferCSSPageSize: true,
+      printBackground: true,
+    });
     const text = pdf.toString("latin1");
-    const sizes = [...text.matchAll(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/g)].map(
-      ([, w, h]) => `${Math.round(Number(w))}x${Math.round(Number(h))}`,
-    );
+    const sizes = [
+      ...text.matchAll(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/g),
+    ].map(([, w, h]) => `${Math.round(Number(w))}x${Math.round(Number(h))}`);
     expect(sizes).toEqual(Array(6).fill("960x540"));
   });
 
@@ -431,7 +477,10 @@ describe("printing", () => {
           `<circle cx="${(i * 37) % 200}" cy="${(i * 53) % 100}" r="${3 + (i % 5)}" fill="#f1c375" filter="url(#g)"/>`,
       ).join("")}</svg>`,
     )}`;
-    const screens = Array.from({ length: 5 }, (_, i) => `## Screen ${i + 2}\n\nWords ${i + 2}.`);
+    const screens = Array.from(
+      { length: 5 },
+      (_, i) => `## Screen ${i + 2}\n\nWords ${i + 2}.`,
+    );
     return renderPaperstage({
       title: "Scene",
       model: parsePaperstage(
@@ -456,7 +505,9 @@ describe("printing", () => {
 
   test("a printed scene stays small: no picture is turned to pixels page after page", async () => {
     page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-    await page.setContent(`<!doctype html><html><body>${await scene()}</body></html>`);
+    await page.setContent(
+      `<!doctype html><html><body>${await scene()}</body></html>`,
+    );
     await page.addScriptTag({ content: script });
     // Save as PDF from the bar readies the pictures first.
     await page.evaluate(() => {
@@ -470,7 +521,10 @@ describe("printing", () => {
       ).click();
       return (window as any).printed;
     });
-    const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+    const pdf = await page.pdf({
+      preferCSSPageSize: true,
+      printBackground: true,
+    });
     expect(megabytes(pdf)).toBeLessThan(1.5);
   }, 60_000);
 
@@ -495,15 +549,25 @@ describe("printing", () => {
         ground: getComputedStyle(img("ground")).opacity,
       };
     });
-    expect(looks).toEqual({ filtered: 0, shade: true, sky: "0.45", ground: "1" });
+    expect(looks).toEqual({
+      filtered: 0,
+      shade: true,
+      sky: "0.45",
+      ground: "1",
+    });
   }, 30_000);
 
   test("the bar keeps to playing: Presenter view and Save as PDF wait behind ⋯", async () => {
     await load(deck());
     const visible = (label: string) =>
       page.evaluate((text) => {
-        const found = [...document.querySelectorAll(".ps-controls button, .ps-controls summary")].find(
-          (b) => b.textContent === text || b.getAttribute("aria-label") === text,
+        const found = [
+          ...document.querySelectorAll(
+            ".ps-controls button, .ps-controls summary",
+          ),
+        ].find(
+          (b) =>
+            b.textContent === text || b.getAttribute("aria-label") === text,
         ) as HTMLElement | undefined;
         return !!found && found.checkVisibility();
       }, label);
@@ -572,7 +636,9 @@ describe("the presenter view", () => {
       timer: "0:00",
     });
     expect(
-      await presenter.evaluate(() => document.querySelector(".pp-notes strong")),
+      await presenter.evaluate(() =>
+        document.querySelector(".pp-notes strong"),
+      ),
     ).toBeNull();
   });
 
@@ -617,5 +683,36 @@ describe("the presenter view", () => {
       page.evaluate(() => (window as any).paperstage.destroy()),
     ]);
     expect(presenter.isClosed()).toBe(true);
+  });
+});
+
+describe("a screen without a heading", () => {
+  const markup = (): string =>
+    renderPaperstage({
+      title: "Breaks",
+      model: parsePaperstage(
+        "# Breaks\n\nOpening.\n\n## First\n\nOne.\n\n---\n\nA quiet line.\n\n## Second\n\nTwo.",
+      ),
+      images: {},
+    });
+
+  test("plays as its own screen, with no heading and no act number", async () => {
+    await load(markup());
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    const state = await page.evaluate(() => {
+      const acts = [...document.querySelectorAll<HTMLElement>(".ps-heading")]
+        .filter((h) => !h.classList.contains("ps-spacer"))
+        .map((h) => h.style.getPropertyValue("--ps-act"));
+      return {
+        position: (window as any).paperstage.position,
+        hash: location.hash,
+        headings: document.querySelectorAll(".ps-heading").length,
+        acts,
+      };
+    });
+    expect(state.position).toBe(2);
+    expect(state.headings).toBe(2);
+    expect(state.acts).toEqual(['"01 — "', '"02 — "']);
   });
 });

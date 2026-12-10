@@ -1,5 +1,10 @@
 import { describe, expect, it } from "bun:test";
-import { parseAttributes, parsePaperstage, sideOf, slugify } from "../src/parse";
+import {
+  parseAttributes,
+  parsePaperstage,
+  sideOf,
+  slugify,
+} from "../src/parse";
 
 const EXAMPLE = `# How a brain works
 
@@ -388,7 +393,82 @@ describe("directives in code", () => {
     expect(block?.kind === "block" ? block.place : undefined).toBe("center");
     const markdown = block?.kind === "block" ? block.markdown : "";
     expect(markdown).toContain("`<!-- .place: right -->`");
-    expect(markdown).toContain('```md\n<!-- .place: right keep id="x" -->\nText.\n<!-- .back -->\n```');
+    expect(markdown).toContain(
+      '```md\n<!-- .place: right keep id="x" -->\nText.\n<!-- .back -->\n```',
+    );
     expect(model.warnings).toEqual([]);
+  });
+});
+
+describe("a screen without a heading", () => {
+  const DOC = `# The sky at night
+
+## The easy answer
+
+The sun has set. So the sky is dark.
+
+---
+
+<!-- .actor: src="night.png" alt="A dark sky full of stars" place="center" size="l" -->
+
+---
+
+Why, then, is the night not bright?
+
+## Turn it over
+
+It has an age.`;
+
+  it("starts at a --- line, after the one before it, with no heading of its own", () => {
+    const { screens, path } = parsePaperstage(DOC);
+    expect(screens.map((s) => s.title)).toEqual([
+      "",
+      "The easy answer",
+      "",
+      "",
+      "Turn it over",
+    ]);
+    expect(path).toHaveLength(5);
+    const picture = screens[2]!;
+    expect(
+      picture.faces[0]!.parts.some((p) => p.kind === "block" && p.heading),
+    ).toBe(false);
+    expect(picture.faces[0]!.parts.map((p) => p.kind)).toEqual(["actor"]);
+  });
+
+  it("is named after the screen it follows, so links and recalls reach it", () => {
+    const { screens } = parsePaperstage(DOC);
+    expect(screens.map((s) => s.id)).toEqual([
+      "curtain",
+      "the-easy-answer",
+      "the-easy-answer-2",
+      "the-easy-answer-3",
+      "turn-it-over",
+    ]);
+  });
+
+  it("is labelled by its first words, or by its picture", () => {
+    const { screens } = parsePaperstage(DOC);
+    expect(screens[2]!.label).toBe("A dark sky full of stars");
+    expect(screens[3]!.label).toBe("Why, then, is the night not bright?");
+  });
+
+  it("shortens a long first line for its label", () => {
+    const { screens } = parsePaperstage(
+      "## One\n\nHi.\n\n---\n\nEvery line of sight should end on a star, in every direction.",
+    );
+    expect(screens[1]!.label).toBe("Every line of sight should end on…");
+  });
+
+  it("leaves a line of text over --- as markdown's own heading, not a break", () => {
+    const { screens } = parsePaperstage("## One\n\nSome words\n---\n\nMore.");
+    expect(screens).toHaveLength(1);
+  });
+
+  it("is text inside code", () => {
+    const { screens } = parsePaperstage(
+      "## One\n\n```\n---\n```\n\nAfter the code.",
+    );
+    expect(screens).toHaveLength(1);
   });
 });

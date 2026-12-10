@@ -271,6 +271,8 @@ interface OutlineSection {
 }
 interface OutlineScreen extends OutlineSection {
   details: OutlineSection[];
+  /** Started by a `---` line, not a `##` heading. */
+  headingless?: boolean;
 }
 interface Recall {
   name: string;
@@ -278,7 +280,11 @@ interface Recall {
   after: number;
 }
 
-/** Split body lines into curtain + `##` screens with `###` details, skipping code fences. */
+/**
+ * Split body lines into curtain + screens (each started by `##`, or by `---`
+ * after a blank line) with `###` details, skipping code fences. A `---` right
+ * under a line of text is markdown's own heading underline, not a break.
+ */
 function outline(body: string): {
   curtain: OutlineSection;
   screens: OutlineScreen[];
@@ -294,7 +300,7 @@ function outline(body: string): {
   body
     .replace(/\r\n/g, "\n")
     .split("\n")
-    .forEach((line, index) => {
+    .forEach((line, index, lines) => {
       if (line.startsWith("```")) fenced = !fenced;
       const recall = fenced ? null : RECALL.exec(line);
       if (recall?.[1]) {
@@ -304,10 +310,17 @@ function outline(body: string): {
           after: screens.length - 1,
         });
       }
+      const previous = index === 0 ? "" : (lines[index - 1] ?? "");
+      const brk = !fenced && /^-{3,}\s*$/.test(line) && previous.trim() === "";
       const heading = fenced ? null : /^(#{2,3})\s+(.*)$/.exec(line);
       const title = heading?.[2]?.trim() ?? "";
-      if (heading?.[1] === "##") {
-        parent = { title, lines: [], details: [] };
+      if (heading?.[1] === "##" || brk) {
+        parent = {
+          title,
+          lines: [],
+          details: [],
+          ...(brk && { headingless: true }),
+        };
         screens.push(parent);
         current = parent;
       } else if (heading?.[1] === "###" && parent) {
@@ -576,17 +589,56 @@ function parseScreen(
   };
 }
 
+const LABEL_WORDS = 7;
+
+/** A headingless screen's label: its first line of words, else its first picture's alt. */
+function firstWords(screen: Screen): string {
+  const parts = screen.faces.flatMap((face) => face.parts);
+  const block = parts.find(
+    (part): part is BlockPart => part.kind === "block" && !part.heading,
+  );
+  const line = block?.markdown
+    .split("\n")
+    .map((text) => text.trim())
+    .find(Boolean);
+  if (line) {
+    const words = line
+      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/^(?:[#>\-+*]|\d+\.)\s+/, "")
+      .replace(/[*_`]/g, "")
+      .split(/\s+/)
+      .filter(Boolean);
+    return words.length > LABEL_WORDS
+      ? `${words
+          .slice(0, LABEL_WORDS)
+          .join(" ")
+          .replace(/[,.;:]$/, "")}…`
+      : words.join(" ");
+  }
+  const actor = parts.find((part): part is ActorPart => part.kind === "actor");
+  return actor?.alt ?? "";
+}
+
 /** Parse a paperstage's body (no frontmatter) into its screens and path. */
 export function parsePaperstage(body: string): PaperstageModel {
   const warnings: string[] = [];
   const { curtain, screens, recalls } = outline(body);
 
   const curtainScreen = parseScreen("", curtain.lines, warnings);
+  // A screen without a heading is named after the screen it follows (and so
+  // numbered on from it), and labelled by its first words or its picture.
+  let followed = curtainScreen;
   const main = screens.map((section) => {
     const screen = parseScreen(section.title, section.lines, warnings);
     screen.details = section.details.map((detail) =>
       parseScreen(detail.title, detail.lines, warnings, true),
     );
+    if (section.headingless) {
+      if (screen.id === "curtain") screen.id = followed.id;
+      screen.label = firstWords(screen) || followed.label;
+    } else {
+      followed = screen;
+    }
     return screen;
   });
 
