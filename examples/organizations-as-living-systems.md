@@ -8,7 +8,10 @@ publishedAt: 2026-04-27T06:21:39.680Z
 description: A provocative but hopeful talk on why AI is forcing organizations to stop behaving like machines and start evolving as living systems.
 ---
 
-<!-- .actor: id="machine" src="org-machine" alt="A factory machine of interlocking cogs" place="bottom-right" size="m" enter="rise" keep -->
+<!-- .actor: id="town-far" src="org-town-far" alt="A far skyline of factory chimneys" place="bottom" size="full" depth="far" enter="rise" keep -->
+<!-- .actor: id="town-back" src="org-town-back" alt="Brick factory sheds with lit windows" place="bottom" size="full" depth="back" enter="rise" keep -->
+<!-- .actor: id="town-near" src="org-town-near" alt="A brick wall with iron railings, crates and barrels" place="bottom" size="full" depth="near" enter="rise" keep -->
+<!-- .actor: id="machine" src="org-machine" alt="A factory machine of interlocking cogs" place="bottom-right" size="m" depth="front" enter="rise" beat="1" keep -->
 
 <!-- .place: left -->
 
@@ -16,7 +19,7 @@ description: A provocative but hopeful talk on why AI is forcing organizations t
 
 When intelligence gets cheap, hidden frictions get expensive.
 
-> note: The machine is the organization as we built it. By the end of the talk it is gone, and something else grows in its place.
+> note: The town and its machine are the organization as we built it. By the end of the talk it is gone, and something else grows in its place.
 
 ## AI is a stress test for the organization
 
@@ -65,7 +68,7 @@ Good at efficiency. Bad at adaptation.
 
 ## Heroics are not infrastructure
 
-<!-- .actor: id="hero" src="org-hero" alt="One person holding up a huge cog" place="bottom-left" size="m" enter="rise" keep -->
+<!-- .actor: id="hero" src="org-hero" alt="One person holding up a huge cog" place="bottom-left" size="m" depth="front" enter="rise" keep -->
 
 <!-- .place: right -->
 
@@ -81,7 +84,7 @@ What looks like expertise can hide structural fragility.
 ## When that person becomes the bottleneck
 
 <!-- .remove: hero beat="1" -->
-<!-- .actor: src="org-cog-fallen" alt="The cog, fallen and cracked" place="bottom-left" size="m" enter="fade" beat="1" -->
+<!-- .actor: src="org-cog-fallen" alt="The cog, fallen and cracked" place="bottom-left" size="m" depth="front" enter="fade" beat="1" -->
 
 <!-- .place: right -->
 
@@ -96,6 +99,8 @@ The organization discovers it stored memory **in a person**, not in the system.
 
 ## An organization is a living knowledge system
 
+<!-- .screen: clear -->
+
 <!-- .actor: src="org-roots" alt="Roots spreading under the ground, joining red nodes of knowledge" place="bottom" size="l" enter="rise" -->
 
 <!-- .place: top-left -->
@@ -108,10 +113,12 @@ If trust does not form, it does not adapt.
 
 ## How living systems work
 
-<!-- .actor: id="meadow" src="org-meadow" alt="A strip of meadow" place="bottom" size="full" depth="front" enter="rise" keep -->
-<!-- .actor: id="tree" src="org-tree" alt="A broad tree in full leaf" place="bottom-left" size="m" enter="grow" pivot="bottom" keep -->
+<!-- .actor: id="hills" src="org-wood-far" alt="Wooded hills, far off" place="bottom" size="full" depth="back" enter="rise" keep -->
+<!-- .actor: id="woods" src="org-wood-back" alt="A tree line of many kinds of tree" place="bottom" size="full" depth="middle" enter="rise" keep -->
+<!-- .actor: id="tree" src="org-tree" alt="A broad tree in full leaf" place="bottom-left" size="m" depth="near" enter="grow" pivot="bottom" beat="1" keep -->
+<!-- .actor: id="flowers" src="org-wood-front" alt="Tall grass and wildflowers" place="bottom" size="full" depth="front" enter="rise" keep -->
 
-<!-- .place: right beat="1" -->
+<!-- .place: right beat="2" -->
 
 - they distribute intelligence
 - they learn from variation
@@ -140,7 +147,7 @@ Judgment, context, creativity, synthesis, and collaboration **gain** it.
 
 ## The companies that thrive will be the most alive
 
-<!-- .actor: id="birds" src="org-birds" alt="A flock of birds, rising" place="top-right" size="s" enter="slide-right" beat="1" keep -->
+<!-- .actor: id="birds" src="org-birds" alt="A flock of birds, rising" place="top-right" size="s" depth="far" enter="slide-right" beat="1" keep -->
 
 <!-- .place: right -->
 
