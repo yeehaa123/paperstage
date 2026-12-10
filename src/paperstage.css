@@ -1051,6 +1051,45 @@ body:has(.paperstage.is-live) {
   cursor: pointer;
 }
 
+/* ⋯ holds what prepares a talk: it opens upward, over the stage. */
+.paperstage .ps-controls .ps-more {
+  position: relative;
+}
+.paperstage .ps-controls .ps-more > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.3rem 0.5rem;
+  font-size: 1.1em;
+  line-height: 1;
+}
+.paperstage .ps-controls .ps-more > summary::-webkit-details-marker {
+  display: none;
+}
+.paperstage .ps-controls .ps-more-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.6rem);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 11rem;
+  padding: 0.35rem;
+  background: var(--ps-room);
+  border-radius: 0.4rem;
+  box-shadow: 0 0.4rem 1.2rem rgba(0, 0, 0, 0.28);
+}
+.paperstage .ps-controls .ps-more-menu button {
+  border: 0;
+  text-align: left;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.25rem;
+  white-space: nowrap;
+}
+.paperstage .ps-controls .ps-more-menu button:hover,
+.paperstage .ps-controls .ps-more-menu button:focus-visible {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
 .paperstage .ps-controls button:disabled {
   opacity: 0.35;
   cursor: default;
@@ -1159,13 +1198,30 @@ body:has(.paperstage.is-live) {
   }
 }
 
+/* A tall window: the lamp spreads wider than the stage, so the paper reaches
+   both sides instead of a sheet down the middle. */
+@media (max-aspect-ratio: 1/1) {
+  .paperstage.is-live .ps-stage {
+    background: radial-gradient(
+      ellipse 130% 62% at 50% 42%,
+      var(--ps-lamp) 0%,
+      var(--ps-paper) 55%,
+      var(--ps-paper-edge) 92%,
+      var(--ps-room) 125%
+    );
+  }
+  .paperstage.is-live .ps-stage::after {
+    box-shadow: inset 0 0 9cqmin 1cqmin
+      color-mix(in srgb, var(--ps-room) 55%, transparent);
+  }
+}
+
 /* A narrow window: the bar keeps to one row. */
 @media (max-width: 700px) {
   .paperstage.is-live .ps-controls .ps-dots {
     display: none;
   }
-  .paperstage.is-live .ps-controls .ps-wide,
-  .paperstage.is-live .ps-controls .ps-presenter-open {
+  .paperstage.is-live .ps-controls .ps-wide {
     display: none;
   }
   /* One row: the next button drops where it leads, a long detail is cut. */

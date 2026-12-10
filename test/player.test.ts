@@ -274,6 +274,19 @@ describe("cut-outs", () => {
     expect(back).toEqual({ hills: false, house: true });
   });
 
+  test("on a phone, the lamp lights the stage edge to edge", async () => {
+    page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.setContent(
+      `<!doctype html><html><body>${renderPaperstage({ title: "Lamp", model: parsePaperstage("# Lamp\n\n## One\n\nOne.") })}</body></html>`,
+    );
+    await page.addScriptTag({ content: script });
+    await page.waitForTimeout(300);
+    const lamp = await page.evaluate(() => getComputedStyle(document.querySelector(".ps-stage")!).backgroundImage);
+    // The light reaches past both sides, so no dark band runs down them.
+    const width = Number(/ellipse (\d+)%/.exec(lamp)?.[1] ?? /radial-gradient\((\d+)%/.exec(lamp)?.[1]);
+    expect(width).toBeGreaterThanOrEqual(120);
+  });
+
   test("on a phone, a picture hung from the top and one at the left never meet, however long the words", async () => {
     const PIXEL =
       "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
@@ -452,7 +465,7 @@ describe("printing", () => {
       });
       (
         [...document.querySelectorAll(".ps-controls button")].find(
-          (b) => b.getAttribute("aria-label") === "Save as PDF",
+          (b) => b.textContent === "Save as PDF",
         ) as HTMLButtonElement
       ).click();
       return (window as any).printed;
@@ -484,6 +497,24 @@ describe("printing", () => {
     });
     expect(looks).toEqual({ filtered: 0, shade: true, sky: "0.45", ground: "1" });
   }, 30_000);
+
+  test("the bar keeps to playing: Presenter view and Save as PDF wait behind ⋯", async () => {
+    await load(deck());
+    const visible = (label: string) =>
+      page.evaluate((text) => {
+        const found = [...document.querySelectorAll(".ps-controls button, .ps-controls summary")].find(
+          (b) => b.textContent === text || b.getAttribute("aria-label") === text,
+        ) as HTMLElement | undefined;
+        return !!found && found.checkVisibility();
+      }, label);
+    expect(await visible("More")).toBe(true);
+    expect(await visible("Present ▶")).toBe(true);
+    expect(await visible("Presenter view")).toBe(false);
+    expect(await visible("Save as PDF")).toBe(false);
+    await page.click('.ps-controls summary[aria-label="More"]');
+    expect(await visible("Presenter view")).toBe(true);
+    expect(await visible("Save as PDF")).toBe(true);
+  });
 
   test("the bar has a Save as PDF button that opens the print dialog", async () => {
     await load(deck());

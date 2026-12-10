@@ -1629,13 +1629,22 @@
       meta.append(dots);
       if (this.canAsk)
         meta.append(button("Ask ✦", () => this.ask(), "ps-ask-open"));
-      meta.append(
-        button("Presenter view", () => this.openPresenter(), "ps-presenter-open"),
+      // The bar keeps to playing; what prepares a talk waits behind ⋯.
+      const more = el("details", "ps-more");
+      const summary = el("summary", "", "⋯");
+      summary.setAttribute("aria-label", "More");
+      summary.title = "More";
+      const menu = el("div", "ps-more-menu");
+      const close = (act) => () => {
+        more.open = false;
+        act();
+      };
+      menu.append(
+        button("Presenter view", close(() => this.openPresenter()), "ps-presenter-open"),
+        button("Save as PDF", close(() => this.savePdf()), "ps-save-pdf"),
       );
-      const pdf = button("", () => this.savePdf(), "ps-save-pdf");
-      pdf.append(el("span", "ps-wide", "Save as "), "PDF");
-      pdf.setAttribute("aria-label", "Save as PDF");
-      meta.append(pdf);
+      more.append(summary, menu);
+      meta.append(more);
       meta.append(
         button(this.mode === "present" ? "Reading mode" : "Present ▶", () =>
           this.setMode(this.mode === "present" ? "reading" : "present"),

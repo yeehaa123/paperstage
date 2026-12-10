@@ -267,11 +267,11 @@ On a touch screen, a tap on the left third goes back and elsewhere goes on; a sw
 
 ### Presenter view
 
-Press s, or the bar's "Presenter view" button, to open a second window for the presenter's screen; the stage stays where it is, for the room. It shows what is on stage now (the screen or detail, and which side and beat), its notes, what the next press brings and the screen after it, a timer that starts when the window opens (with pause and reset) and the time of day. The two windows move together: keys pressed in either window, a clicker included, and the presenter's own back and next buttons move the stage. A browser that blocks popups opens nothing and the script writes a console warning.
+Press s, or choose "Presenter view" under the bar's ⋯, to open a second window for the presenter's screen; the stage stays where it is, for the room. It shows what is on stage now (the screen or detail, and which side and beat), its notes, what the next press brings and the screen after it, a timer that starts when the window opens (with pause and reset) and the time of day. The two windows move together: keys pressed in either window, a clicker included, and the presenter's own back and next buttons move the stage. A browser that blocks popups opens nothing and the script writes a console warning.
 
 ### Save as PDF
 
-The bar's "Save as PDF" button opens the browser's print dialog; choose "Save as PDF" there. Printing from the browser's own menu does the same. Each side of each screen becomes one 16:9 page (1280 by 720) as it stands at its last beat, with kept layers, threads and the stage's look, followed by a page for each of its details; recalls get no page. The bar does not print. It all happens in the browser: nothing is rendered on a server. Without the script, the outline prints one page per side, with only that side's parts.
+"Save as PDF" under the bar's ⋯ opens the browser's print dialog; choose "Save as PDF" there. Printing from the browser's own menu does the same. Each side of each screen becomes one 16:9 page (1280 by 720) as it stands at its last beat, with kept layers, threads and the stage's look, followed by a page for each of its details; recalls get no page. The bar does not print. It all happens in the browser: nothing is rendered on a server. Without the script, the outline prints one page per side, with only that side's parts.
 
 ## Stages
 
