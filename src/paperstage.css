@@ -1249,6 +1249,24 @@ body:has(.paperstage.is-live) {
         )
     );
   }
+  /* The middle row keeps its distance below the top row: when the words push
+     what hangs from the top down, it moves down with it. */
+  .paperstage.is-live
+    .ps-face
+    > .ps-actor:is(
+      [data-place="left"],
+      [data-place="center"],
+      [data-place="right"]
+    ) {
+    top: calc(
+      var(--ps-above, 0px) +
+        max(
+          var(--ps-stage-h, 100svh) * 0.5,
+          var(--ps-words-bottom, 0px) + 1.5rem + var(--ps-stage-h, 100svh) *
+            0.32
+        )
+    );
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

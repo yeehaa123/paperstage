@@ -250,6 +250,32 @@ describe("cut-outs", () => {
     );
     expect(back).toEqual({ hills: false, house: true });
   });
+
+  test("on a phone, a picture hung from the top and one at the left never meet, however long the words", async () => {
+    const PIXEL =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+    page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const words = "Depth stands a layer far, back, middle, near or front. ".repeat(4);
+    await page.setContent(
+      `<!doctype html><html><body>${renderPaperstage({
+        title: "Phone",
+        model: parsePaperstage(
+          `# Phone\n\n## Stars\n\n<!-- .actor: id="high" src="px" place="top-left" size="s" -->\n<!-- .actor: id="mid" src="px" place="left" size="s" -->\n\n<!-- .place: top -->\n\n${words}`,
+        ),
+        images: { px: PIXEL },
+      })}</body></html>`,
+    );
+    await page.addScriptTag({ content: script });
+    await page.keyboard.press("End");
+    await page.waitForTimeout(1500);
+    const [high, mid] = await page.evaluate(() =>
+      ["high", "mid"].map((name) => {
+        const r = document.querySelector(`[data-name="${name}"] img`)!.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom };
+      }),
+    );
+    expect(high!.bottom).toBeLessThanOrEqual(mid!.top);
+  });
 });
 
 describe("printing", () => {
