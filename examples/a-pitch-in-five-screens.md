@@ -3,7 +3,6 @@ title: A pitch in five screens
 slug: a-pitch-in-five-screens
 status: published
 stage: riso
-backdrop: none
 description: "A short pitch for a shared pantry, in the five screens most pitches need: the problem, what changes, how it works, who it is for, and the ask."
 ---
 

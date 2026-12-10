@@ -62,10 +62,7 @@ const faceSchema = z.object({
     z.discriminatedUnion("kind", [blockSchema, actorSchema, threadSchema]),
   ),
   beats: count,
-  removes: z._default(
-    z.array(z.object({ name: z.string(), beat: count })),
-    [],
-  ),
+  removes: z._default(z.array(z.object({ name: z.string(), beat: count })), []),
 });
 const screenFields = {
   id: z.string(),
@@ -97,7 +94,7 @@ const modelSchema = z.object({
 export const renderOptionsSchema = z.object({
   title: z.string(),
   model: modelSchema,
-  /** Image ids an actor or backdrop names, mapped to the URL that shows them. */
+  /** Image ids an actor names, mapped to the URL that shows them. */
   images: z._default(z.record(z.string(), z.string()), {}),
   /** The stage it states, if any: a malformed name is dropped. */
   stage: z.catch(
@@ -106,8 +103,11 @@ export const renderOptionsSchema = z.object({
   ),
   /** An id for the page that hosts it, stated for its own scripts. */
   id: z.optional(z.nullable(z.string())),
-  /** Behind the curtain: ridges when the paperstage names none; a stage may hide it. */
-  backdrop: z.optional(z.nullable(z.string())),
+  /** What it is played on, when not its stage's own paper: a malformed name is dropped. */
+  paper: z.catch(
+    z.optional(z.nullable(z.string().check(z.regex(STAGE_NAME)))),
+    undefined,
+  ),
   /** Who made it: a stage may show it above the title. */
   author: z.optional(z.nullable(z.string())),
 });
@@ -170,6 +170,26 @@ function attributes(values: Attributes): string {
     .join("");
 }
 
+/**
+ * How much of the stage's air (`--ps-haze`) stands before a far flat, and how
+ * soft its edge goes: the further back, the paler and softer, as in a paper
+ * theatre lit from the front. Nearer depths stay clear.
+ */
+const HAZES: Readonly<Record<string, { air: number; blur: number }>> = {
+  far: { air: 0.55, blur: 0.7 },
+  back: { air: 0.3, blur: 0.3 },
+};
+
+/** The haze filters the far depths name, once per paperstage. */
+const HAZE = `<svg class="ps-defs" aria-hidden="true" focusable="false" width="0" height="0">${Object.entries(
+  HAZES,
+)
+  .map(
+    ([depth, { air, blur }]) =>
+      `<filter id="ps-haze-${depth}" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="${blur}" result="soft"/><feFlood style="flood-color:var(--ps-haze)" flood-opacity="${air}"/><feComposite in2="soft" operator="in" result="air"/><feMerge><feMergeNode in="soft"/><feMergeNode in="air"/></feMerge></filter>`,
+  )
+  .join("")}</svg>`;
+
 const layer = (order: number): string => `z-index:${order + 10}`;
 
 function timingAttributes(part: BlockView | ActorView): Attributes {
@@ -225,7 +245,15 @@ function actor(
   const image =
     src === undefined
       ? ""
-      : `<img${attributes({ src, alt: part.alt, draggable: "false" })}>`;
+      : `<img${attributes({
+          src,
+          alt: part.alt,
+          draggable: "false",
+          style:
+            part.depth !== undefined && part.depth in HAZES
+              ? `filter:url(#ps-haze-${part.depth})`
+              : undefined,
+        })}>`;
   const own = (children[part.order] ?? [])
     .map((child) => actor(child, children, images, false))
     .join("");
@@ -239,28 +267,11 @@ function actor(
   })}><div class="ps-body">${image}${own}</div></div>`;
 }
 
-/** The curtain's backdrop, layered into the haze behind its title. */
-function backdropLayer(backdrop: string, images: Images): string {
-  if (backdrop === "none") return "";
-  let body: string;
-  if (backdrop === "ridges") {
-    body = [3, 2, 1]
-      .map((depth) => `<div class="ps-ridge ps-ridge-${depth}"></div>`)
-      .join("");
-  } else {
-    const src = imageSource(backdrop, images);
-    if (src === undefined) return "";
-    body = `<img${attributes({ class: "ps-backdrop", src, alt: "" })}>`;
-  }
-  return `<div class="ps-part ps-backdrop-layer" data-beat="0" data-from="bottom" aria-hidden="true"><div class="ps-body">${body}</div></div>`;
-}
-
 /** One face: text blocks grouped at their anchors, actors nested on their parents. */
 function face(
   view: FaceView,
   side: "front" | "back",
   images: Images,
-  backdrop: string | undefined,
   maker: string | undefined,
 ): string {
   const anchors = new Map<string, BlockView[]>();
@@ -296,7 +307,7 @@ function face(
     "data-face": side,
     "data-removes":
       view.removes.length > 0 ? JSON.stringify(view.removes) : undefined,
-  })}>${backdrop !== undefined ? backdropLayer(backdrop, images) : ""}${placed}${roots
+  })}>${placed}${roots
     .map((a) => actor(a, children, images, a.on !== undefined))
     .join("")}${threads.map(thread).join("")}</div>`;
 }
@@ -317,9 +328,9 @@ function screen(
   view: ScreenView | DetailView,
   title: string,
   images: Images,
-  options: { backdrop?: string; detailOf?: number; maker?: string },
+  options: { detailOf?: number; maker?: string },
 ): string {
-  const { backdrop, detailOf, maker } = options;
+  const { detailOf, maker } = options;
   const classes = ["ps-screen"];
   if (!view.title) classes.push("ps-curtain");
   if (detailOf !== undefined) classes.push("ps-detail");
@@ -330,7 +341,6 @@ function screen(
         f,
         i === 0 ? "front" : "back",
         images,
-        i === 0 && curtain ? backdrop : undefined,
         curtain ? (maker ?? "") : undefined,
       ),
     )
@@ -363,11 +373,10 @@ export function renderPaperstage(options: unknown): string {
     return `<div class="paperstage"><style>${paperstageCss}</style><p style="padding:2rem">This paperstage could not be shown.</p></div>`;
   }
   const { title, model, images, stage, id, author } = parsed.data;
-  const backdrop = parsed.data.backdrop ?? "ridges";
+  const { paper } = parsed.data;
   const screens = model.screens
     .flatMap((s, index) => [
       screen(s, title, images, {
-        backdrop,
         ...(author ? { maker: author } : {}),
       }),
       ...s.details.map((detail) =>
@@ -380,6 +389,7 @@ export function renderPaperstage(options: unknown): string {
     "data-paperstage": true,
     "data-title": title,
     "data-stage": stage || undefined,
+    "data-paper": paper || undefined,
     "data-paperstage-id": id || undefined,
-  })}><style>${paperstageCss}</style><div class="ps-stage">${screens}</div><script type="application/json" class="ps-path">${scriptJson(model.path)}</script></div>`;
+  })}><style>${paperstageCss}</style>${HAZE}<div class="ps-stage">${screens}</div><script type="application/json" class="ps-path">${scriptJson(model.path)}</script></div>`;
 }

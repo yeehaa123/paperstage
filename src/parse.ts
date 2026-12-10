@@ -47,8 +47,11 @@ export const SIZES = ["xs", "s", "m", "l", "xl", "full"] as const;
 /** The edges a layer slides in from and out to. */
 export const SIDES = ["left", "right", "top", "bottom"] as const;
 export type Side = (typeof SIDES)[number];
-/** How deep a layer stands: behind, among or in front of the others. */
-export const DEPTHS = ["back", "middle", "front"] as const;
+/**
+ * How deep a layer stands, furthest first: a scene is built of flats one
+ * behind the other, and the two furthest stand in the stage's air.
+ */
+export const DEPTHS = ["far", "back", "middle", "near", "front"] as const;
 export type Depth = (typeof DEPTHS)[number];
 /** Where the stage looks: down into the ground, level, or up into the sky. */
 export const VIEWS = ["down", "level", "up"] as const;

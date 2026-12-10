@@ -1,6 +1,8 @@
 import { describe, expect, it } from "bun:test";
 import { parsePaperstage } from "../src/parse";
 import { renderPaperstage } from "../src/render";
+import { PAPERSTAGE_PAPERS } from "../src/stages";
+import css from "../src/paperstage.css" with { type: "text" };
 
 const BODY = `# Title
 
@@ -124,33 +126,26 @@ describe("the paperstage outline", () => {
     expect(rootOf(malformed)).not.toContain("data-stage=");
   });
 
-  it("puts the backdrop behind the curtain only: ridges, none, or an image", () => {
-    expect(html.match(/class="ps-ridge ps-ridge-/g)).toHaveLength(3);
-    const curtain = html.indexOf('id="curtain"');
-    const owned = html.indexOf('id="owned"');
-    expect(html.indexOf('class="ps-ridge')).toBeGreaterThan(curtain);
-    expect(html.indexOf('class="ps-ridge')).toBeLessThan(owned);
-    const none = render({
-      title: "T",
-      model: parsePaperstage(BODY),
-      backdrop: "none",
-    });
-    expect(none).not.toContain('class="ps-ridge');
-    const image = render({
-      title: "T",
-      model: parsePaperstage(BODY),
-      backdrop: "hills",
-      images: { hills: "data:image/png;base64,AA==" },
-    });
-    expect(image).toContain(
-      'class="ps-backdrop" src="data:image/png;base64,AA=="',
-    );
-    const unsafe = render({
-      title: "T",
-      model: parsePaperstage(BODY),
-      backdrop: "javascript:x",
-    });
-    expect(unsafe).not.toContain('class="ps-backdrop');
+  it("plays on its stage's paper, or on the paper it names", () => {
+    expect(rootOf(html)).not.toContain("data-paper=");
+    const kraft = render({ title: "T", model: parsePaperstage(BODY), paper: "kraft" });
+    expect(rootOf(kraft)).toContain('data-paper="kraft"');
+    const malformed = render({ title: "T", model: parsePaperstage(BODY), paper: "Brown Bag" });
+    expect(rootOf(malformed)).not.toContain("data-paper=");
+  });
+
+  it("ships papers that set the paper, its air and an ink that reads on it", () => {
+    expect([...PAPERSTAGE_PAPERS]).toEqual(["cream", "white", "kraft", "black", "indigo"]);
+    for (const paper of PAPERSTAGE_PAPERS) {
+      const rule = new RegExp(`\\.paperstage\\[data-paper="${paper}"\\][^{]*\\{([^}]*)\\}`).exec(css)?.[1] ?? "";
+      for (const token of ["--ps-paper:", "--ps-paper-edge:", "--ps-haze:", "--ps-ink:", "--ps-ink-soft:"])
+        expect(rule).toContain(token);
+    }
+  });
+
+  it("puts no scenery of its own behind the curtain: every picture is an actor", () => {
+    expect(html).not.toContain("ps-ridge");
+    expect(html).not.toContain("ps-backdrop");
   });
 
   it("states each layer's name, edge, keeping and removals for the script", () => {
@@ -229,16 +224,33 @@ It starts with one light.
     expect(html).toContain("ps-title-card");
     expect(html).toContain('<div class="ps-body" data-maker="Rizom">');
   });
+});
 
-  it("puts the backdrop the paperstage names behind the curtain, whatever its stage", () => {
-    expect(html).toContain('class="ps-ridge ps-ridge-1"');
-    const none = render({
-      title: "T",
-      model: parsePaperstage(GROVE),
-      stage: "rizom",
-      backdrop: "none",
-    });
-    expect(none).not.toContain('class="ps-part ps-backdrop-layer"');
+describe("layers in depth", () => {
+  const LAYERED = `## A
+
+<!-- .actor: src="sky" place="top" size="full" depth="far" -->
+<!-- .actor: src="hills" place="bottom" size="full" depth="back" -->
+<!-- .actor: src="house" place="bottom" size="m" -->
+<!-- .actor: src="hedge" place="bottom" size="full" depth="near" -->
+<!-- .actor: src="grass" place="bottom" size="full" depth="front" -->
+`;
+  const images = { sky: "a.png", hills: "b.png", house: "c.png", hedge: "d.png", grass: "e.png" };
+  const page = render({ title: "T", model: parsePaperstage(LAYERED), images, stage: "theatre" });
+
+  it("stands a layer at any of five depths, far to front", () => {
+    for (const depth of ["far", "back", "near", "front"])
+      expect(page).toContain(`data-depth="${depth}"`);
+    expect(parsePaperstage(LAYERED).warnings).toEqual([]);
+  });
+
+  it("hazes the two furthest depths toward the stage's air, and leaves the nearer ones clear", () => {
+    expect(page).toMatch(/<filter id="ps-haze-far"/);
+    expect(page).toMatch(/<filter id="ps-haze-back"/);
+    const img = (src: string): string => new RegExp(`<img src="${src}"[^>]*>`).exec(page)?.[0] ?? "";
+    expect(img("a.png")).toContain('style="filter:url(#ps-haze-far)"');
+    expect(img("b.png")).toContain('style="filter:url(#ps-haze-back)"');
+    for (const clear of ["c.png", "d.png", "e.png"]) expect(img(clear)).not.toContain("filter");
   });
 });
 

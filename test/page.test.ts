@@ -6,7 +6,7 @@ const TEXT = `---
 title: "Notes, in layers"
 stage: night
 author: Jan
-backdrop: none
+paper: kraft
 ---
 
 # Notes, in layers
@@ -25,7 +25,7 @@ describe("reading a paperstage file", () => {
       title: "Notes, in layers",
       stage: "night",
       author: "Jan",
-      backdrop: "none",
+      paper: "kraft",
     });
     expect(body.startsWith("# Notes, in layers")).toBe(true);
   });
@@ -53,7 +53,7 @@ describe("a paperstage as a page", () => {
     expect(page).toContain('name="viewport"');
     expect(page).toContain('data-stage="night"');
     expect(page).toContain('<section class="ps-screen" id="one"');
-    expect(page).not.toContain('class="ps-ridge');
+    expect(page).toContain('data-paper="kraft"');
   });
 
   it("carries the stage script inline, which no line in it can close early", () => {

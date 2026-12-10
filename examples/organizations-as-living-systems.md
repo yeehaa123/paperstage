@@ -3,7 +3,6 @@ title: Organizations as Living Systems
 slug: organizations-as-living-systems
 status: published
 stage: paper
-backdrop: none
 author: Yeehaa
 publishedAt: 2026-04-27T06:21:39.680Z
 description: A provocative but hopeful talk on why AI is forcing organizations to stop behaving like machines and start evolving as living systems.

@@ -299,7 +299,7 @@
   const THREAD_EASE = "cubic-bezier(0.45, 0, 0.25, 1)";
   const SVG_NS = "http://www.w3.org/2000/svg";
   /** Each depth is a plane: a layer stands behind every layer of a nearer one. */
-  const DEPTH_Z = { back: 0, middle: 200000, front: 400000 };
+  const DEPTH_Z = { far: 0, back: 200000, middle: 400000, near: 600000, front: 800000 };
   /** How far the world moves for a view, as a share of the stage's height. */
   const VIEW_SHIFT = { down: -0.25, level: 0, up: 0.15 };
   const OFFSTAGE = {
@@ -323,17 +323,15 @@
     const parentNode = node.parentElement
       ? node.parentElement.closest(".ps-actor")
       : null;
-    // An actor names its anchor; a block takes its anchor's; the backdrop rises.
+    // An actor names its anchor; a block takes its anchor's.
     const anchorNode = node.closest(".ps-anchor");
     const place =
       node.dataset.place || (anchorNode ? anchorNode.dataset.place : "bottom");
-    const kind = node.classList.contains("ps-backdrop-layer")
-      ? "backdrop"
-      : node.classList.contains("ps-thread")
-        ? "thread"
-        : node.classList.contains("ps-actor")
-          ? "actor"
-          : "block";
+    const kind = node.classList.contains("ps-thread")
+      ? "thread"
+      : node.classList.contains("ps-actor")
+        ? "actor"
+        : "block";
     const body = node.querySelector(":scope > .ps-body");
     let ends;
     if (kind === "thread") {
@@ -1145,7 +1143,6 @@
       // the heading names its screen and is never pushed back.
       const groupKey = (layer) => `${layer.screen}`;
       const unranked = (layer) =>
-        layer.kind === "backdrop" ||
         layer.kind === "thread" ||
         layer.heading ||
         layer.parent;

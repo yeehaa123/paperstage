@@ -6,10 +6,10 @@ export interface PaperstageFileMetadata {
   description?: string;
   author?: string;
   stage?: string;
-  backdrop?: string;
+  paper?: string;
 }
 
-const FIELDS = ["title", "description", "author", "stage", "backdrop"] as const;
+const FIELDS = ["title", "description", "author", "stage", "paper"] as const;
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
 
 /** A frontmatter value: unquoted, single- or double-quoted. */

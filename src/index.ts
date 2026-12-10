@@ -41,6 +41,7 @@ export {
 export {
   STAGE_FONTS,
   STAGE_NAME,
+  PAPERSTAGE_PAPERS,
   PAPERSTAGE_STAGES,
   type PaperstageStage,
 } from "./stages";

@@ -36,8 +36,8 @@ for (const file of process.argv.slice(2)) {
     images[name.replace(/\.(svg|png)$/, "")] = `data:${type};base64,${bytes.toString("base64")}`;
   }
   const title = String(metadata.title ?? basename(file, ".md"));
-  const backdrop = typeof metadata.backdrop === "string" ? metadata.backdrop : undefined;
-  const markup = renderPaperstage({ title, model: parsePaperstage(body), images, stage, backdrop });
+  const paper = typeof metadata.paper === "string" ? metadata.paper : undefined;
+  const markup = renderPaperstage({ title, model: parsePaperstage(body), images, stage, paper });
   const fonts = stage ? STAGE_FONTS[stage] : undefined;
   const out = `preview/${basename(file, ".md")}.html`;
   await Bun.write(

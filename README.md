@@ -74,8 +74,8 @@ A screen.
 A detail behind that screen.
 ```
 
-- **Frontmatter** (optional, `key: value` lines between `---`): `title`, `description`, `author`, `stage` and `backdrop`; other keys are ignored. Without a `title`, the first `#` heading names the paperstage, then the first `##` heading, then "Untitled".
-- **The curtain** is everything before the first `##` heading: the title screen, played first. Its words carry the `author` (as `data-maker`), and behind them stands the `backdrop`: `ridges` (the default), `none`, an image id or a path.
+- **Frontmatter** (optional, `key: value` lines between `---`): `title`, `description`, `author`, `stage` and `paper`; other keys are ignored. Without a `title`, the first `#` heading names the paperstage, then the first `##` heading, then "Untitled".
+- **The curtain** is everything before the first `##` heading: the title screen, played first. Its words carry the `author` (as `data-maker`). Like any screen, it shows only the pictures its actors put on it.
 - **`##` starts a screen.** Its heading is shown on it (see `heading` below), and what follows comes on as its layers. Its id, for links (`#the-uneasy-trade`) and recalls, is its heading in lowercase with dashes; a repeated heading gets `-2`, `-3`.
 - **`###` starts a detail** behind the screen above it, opened on request (↓, a swipe up, or its button) and closed with ↑ or Escape. Its id is `<screen id>--<detail id>`. A detail shows all its layers at once: beats and `keep` play no part in it, and it does not turn.
 - Inside code (fenced blocks and inline spans), headings and directives are text: that is how a paperstage shows its own syntax.
@@ -156,17 +156,17 @@ Sizes are a share of the stage's width: 8, 14, 24, 36, 52 and 100%; on a portrai
 
 `.place` and `.actor` take these; `.thread` takes `beat`, `leave`, `keep` and `id`.
 
-| Attribute | Values                                                                                                                | Default                                    |
-| --------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| `place`   | `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right` (or the bare word) | `center`                                   |
-| `beat`    | a whole number: the press it comes on at (0 comes with the screen)                                                    | `0`                                        |
-| `leave`   | a whole number: the beat it goes at                                                                                   | stays                                      |
-| `enter`   | a move (see below)                                                                                                    | a slide from its edge                      |
-| `exit`    | a move, played in reverse                                                                                             | `enter` reversed, else a slide to its edge |
-| `from`    | `left`, `right`, `top`, `bottom`: the edge the default slide comes from                                               | its place's edge                           |
-| `keep`    | a switch: it stays through the next screens until removed, its `leave`, or a `clear`                                  | off                                        |
-| `depth`   | `back`, `middle`, `front`: a layer stands behind every layer of a nearer depth                                        | `middle`                                   |
-| `id`      | a name, for `.remove`, `.thread` and `on`                                                                             | none                                       |
+| Attribute | Values                                                                                                                                                                            | Default                                    |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `place`   | `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right` (or the bare word)                                                             | `center`                                   |
+| `beat`    | a whole number: the press it comes on at (0 comes with the screen)                                                                                                                | `0`                                        |
+| `leave`   | a whole number: the beat it goes at                                                                                                                                               | stays                                      |
+| `enter`   | a move (see below)                                                                                                                                                                | a slide from its edge                      |
+| `exit`    | a move, played in reverse                                                                                                                                                         | `enter` reversed, else a slide to its edge |
+| `from`    | `left`, `right`, `top`, `bottom`: the edge the default slide comes from                                                                                                           | its place's edge                           |
+| `keep`    | a switch: it stays through the next screens until removed, its `leave`, or a `clear`                                                                                              | off                                        |
+| `depth`   | `far`, `back`, `middle`, `near`, `front`: a layer stands behind every layer of a nearer depth; `far` and `back` pictures stand in the stage's air (`--ps-haze`), paler and softer | `middle`                                   |
+| `id`      | a name, for `.remove`, `.thread` and `on`                                                                                                                                         | none                                       |
 
 A place's edge: the left corners and `left` slide from the left, the right ones from the right, `top` from the top, and `center` and the bottom row rise from the bottom. A screen has as many beats as its highest `beat`, `leave` or remove `beat`; each press of → plays the next one. At one place, the newest screen's layers stand in front and earlier ones step back.
 
@@ -293,7 +293,11 @@ A stage rule sets:
 | `--ps-flats: on`                                                                         | Far flats in depth; `--ps-flat-far-*` and `--ps-flat-middle-*` (`shape`, `fill`, `rim`).                     |
 | `--ps-thread`, `--ps-thread-straight`, `--ps-thread-glow`, `--ps-thread-straight-glow`   | Threads: the color of a root and of a line of light, and their glow as a `filter`.                           |
 
-Unset properties take the paper stage's values. A stage may also style the page's hooks: `.ps-title-card` (the curtain's words, its `.ps-body` carrying `data-maker`, the paperstage's author), `.ps-heading` (a screen's name; `--ps-act` holds its act number, "01 — "), `.ps-block` (words), `.ps-actor`, `.ps-thread`, `.ps-detail` and `.ps-controls`. The page loads the site's stylesheet, so a theme's stage applies wherever the theme does.
+Unset properties take the paper stage's values.
+
+A paperstage's `paper` plays it on another paper than its stage's own, keeping the stage's accent and type. The format ships `cream`, `white`, `kraft`, `black` and `indigo` (`PAPERSTAGE_PAPERS`); each sets `--ps-paper`, `--ps-paper-edge`, `--ps-lamp`, `--ps-room`, `--ps-haze`, `--ps-ink`, `--ps-ink-soft`, `--ps-shadow` and the grain. A site's theme may define more as `.paperstage[data-paper="<name>"]`.
+
+A scene is built of flats in depth: a sky or range at `far`, hills at `back`, what the screen is about at `middle`, a hedge or a wall at `near`, grass or a frame at `front`. Full-width strips with a flat bottom edge, placed at `bottom`, stack into a landscape. A stage may also style the page's hooks: `.ps-title-card` (the curtain's words, its `.ps-body` carrying `data-maker`, the paperstage's author), `.ps-heading` (a screen's name; `--ps-act` holds its act number, "01 — "), `.ps-block` (words), `.ps-actor`, `.ps-thread`, `.ps-detail` and `.ps-controls`. The page loads the site's stylesheet, so a theme's stage applies wherever the theme does.
 
 ## Example
 

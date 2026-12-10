@@ -21,12 +21,6 @@
   --ps-accent: #a8281e;
   --ps-on-accent: #fff7e6;
   --ps-shadow: rgba(60, 32, 10, 0.32);
-  --ps-ridge-1: #312419;
-  --ps-ridge-2: #493628;
-  --ps-ridge-3: #604a35;
-  --ps-ridge-opacity-1: 0.5;
-  --ps-ridge-opacity-2: 0.32;
-  --ps-ridge-opacity-3: 0.22;
   --ps-grain: 0.55;
   --ps-grain-blend: multiply;
   --ps-edge: 5cqmin;
@@ -59,12 +53,6 @@
   --ps-thread-glow: rgba(226, 85, 58, 0.2);
   --ps-thread-straight: #e2553a;
   --ps-thread-straight-glow: rgba(226, 85, 58, 0.25);
-  --ps-ridge-1: #1f6f5c;
-  --ps-ridge-2: #e3a63a;
-  --ps-ridge-3: #7e9bd1;
-  --ps-ridge-opacity-1: 0.95;
-  --ps-ridge-opacity-2: 0.9;
-  --ps-ridge-opacity-3: 0.85;
   --ps-grain: 0.5;
   --ps-grain-blend: multiply;
   --ps-font-heading: "Young Serif", Georgia, serif;
@@ -156,12 +144,6 @@
   --ps-thread-glow: rgba(255, 72, 176, 0);
   --ps-thread-straight: #0078bf;
   --ps-thread-straight-glow: rgba(0, 120, 191, 0);
-  --ps-ridge-1: #0078bf;
-  --ps-ridge-2: #ff48b0;
-  --ps-ridge-3: #ffe800;
-  --ps-ridge-opacity-1: 0.85;
-  --ps-ridge-opacity-2: 0.85;
-  --ps-ridge-opacity-3: 0.9;
   --ps-grain: 0.75;
   --ps-grain-blend: multiply;
   --ps-font-heading: "Bricolage Grotesque", system-ui, sans-serif;
@@ -178,26 +160,13 @@
   mix-blend-mode: multiply;
   filter: none;
 }
-/* A print is flat paper: no lamp, no vignette. Its ridges are solid inks,
-   crisp and low enough to leave the title room. */
+/* A print is flat paper: no lamp, no vignette. */
 .paperstage[data-stage="riso"] .ps-face,
 .paperstage[data-stage="riso"].is-live .ps-stage {
   background: var(--ps-paper);
 }
 .paperstage[data-stage="riso"].is-live .ps-stage::after {
   box-shadow: none;
-}
-.paperstage[data-stage="riso"] .ps-ridge {
-  filter: none;
-}
-.paperstage[data-stage="riso"] .ps-ridge-3 {
-  height: 34%;
-}
-.paperstage[data-stage="riso"] .ps-ridge-2 {
-  height: 26%;
-}
-.paperstage[data-stage="riso"] .ps-ridge-1 {
-  height: 18%;
 }
 .paperstage[data-stage="riso"] .ps-prose code {
   color: #0078bf;
@@ -276,12 +245,6 @@
   --ps-pool: rgba(118, 112, 196, 0.32);
   --ps-pool-edge: rgba(4, 5, 15, 0);
   --ps-darkness: rgba(4, 5, 15, 0.5);
-  --ps-ridge-1: #070a1e;
-  --ps-ridge-2: #10163a;
-  --ps-ridge-3: #1c2453;
-  --ps-ridge-opacity-1: 0.9;
-  --ps-ridge-opacity-2: 0.75;
-  --ps-ridge-opacity-3: 0.6;
   --ps-grain: 0.28;
   --ps-grain-blend: soft-light;
 }
@@ -298,12 +261,6 @@
   --ps-accent: #e2763c;
   --ps-on-accent: #050304;
   --ps-shadow: rgba(0, 0, 0, 0.6);
-  --ps-ridge-1: #050302;
-  --ps-ridge-2: #0d0906;
-  --ps-ridge-3: #1a120b;
-  --ps-ridge-opacity-1: 0.85;
-  --ps-ridge-opacity-2: 0.7;
-  --ps-ridge-opacity-3: 0.55;
   --ps-grain: 0.35;
   --ps-grain-blend: soft-light;
 }
@@ -321,12 +278,6 @@
   --ps-accent: var(--color-brand, #e87722);
   --ps-on-accent: var(--color-on-accent, #fff);
   --ps-shadow: color-mix(in srgb, var(--color-text, #1a1625) 25%, transparent);
-  --ps-ridge-1: var(--color-text, #1a1625);
-  --ps-ridge-2: var(--color-text, #1a1625);
-  --ps-ridge-3: var(--color-text, #1a1625);
-  --ps-ridge-opacity-1: 0.16;
-  --ps-ridge-opacity-2: 0.1;
-  --ps-ridge-opacity-3: 0.06;
   --ps-grain: 0.12;
 }
 
@@ -367,12 +318,12 @@
   --ps-edge: 4cqw;
 }
 
-/* The curtain's backdrop is a layer of its first face. */
-.paperstage .ps-backdrop-layer,
-.paperstage .ps-backdrop-layer > .ps-body {
+/* The haze filters far flats name: definitions only, never in the flow. */
+.paperstage > .ps-defs {
   position: absolute;
-  inset: 0;
-  pointer-events: none;
+  width: 0;
+  height: 0;
+  overflow: hidden;
 }
 
 /* Speaker notes are for the presenter view only. */
@@ -763,67 +714,6 @@ body:has(.paperstage.is-live) {
 
 .paperstage.is-live .ps-part.is-back {
   pointer-events: none;
-}
-
-/* The curtain's backdrop: ridges one behind the other in the haze, or an image. */
-.paperstage .ps-ridge {
-  position: absolute;
-  left: -6%;
-  right: -6%;
-  bottom: -2%;
-  pointer-events: none;
-  transition: translate 700ms ease-out;
-}
-.paperstage .ps-ridge-3 {
-  height: 46%;
-  opacity: var(--ps-ridge-opacity-3);
-  filter: blur(2px);
-  background-color: var(--ps-ridge-3);
-  translate: calc(var(--ps-px, 0) * -6px) 0;
-  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'><path d='M0 300 L0 170 C80 150 120 90 190 80 C250 70 280 130 340 120 C420 105 450 40 520 30 C590 20 620 100 690 110 C760 120 800 60 880 55 C960 50 1000 120 1080 115 C1140 110 1170 90 1200 95 L1200 300 Z' fill='black'/></svg>")
-    no-repeat 0 0 / 100% 100%;
-  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'><path d='M0 300 L0 170 C80 150 120 90 190 80 C250 70 280 130 340 120 C420 105 450 40 520 30 C590 20 620 100 690 110 C760 120 800 60 880 55 C960 50 1000 120 1080 115 C1140 110 1170 90 1200 95 L1200 300 Z' fill='black'/></svg>")
-    no-repeat 0 0 / 100% 100%;
-}
-.paperstage .ps-ridge-2 {
-  height: 36%;
-  opacity: var(--ps-ridge-opacity-2);
-  filter: blur(1px);
-  background-color: var(--ps-ridge-2);
-  translate: calc(var(--ps-px, 0) * -14px) 0;
-  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'><path d='M0 300 L0 200 C60 190 110 130 170 135 C240 140 260 200 330 190 C410 180 430 100 510 95 C580 90 610 170 680 175 C760 180 790 120 860 115 C930 110 960 180 1040 185 C1110 190 1160 150 1200 150 L1200 300 Z' fill='black'/></svg>")
-    no-repeat 0 0 / 100% 100%;
-  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'><path d='M0 300 L0 200 C60 190 110 130 170 135 C240 140 260 200 330 190 C410 180 430 100 510 95 C580 90 610 170 680 175 C760 180 790 120 860 115 C930 110 960 180 1040 185 C1110 190 1160 150 1200 150 L1200 300 Z' fill='black'/></svg>")
-    no-repeat 0 0 / 100% 100%;
-}
-.paperstage .ps-ridge-1 {
-  height: 26%;
-  opacity: var(--ps-ridge-opacity-1);
-  background-color: var(--ps-ridge-1);
-  translate: calc(var(--ps-px, 0) * -26px) 0;
-  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'><path d='M0 300 L0 230 C70 225 100 175 160 170 C230 165 250 230 320 235 C400 240 420 160 500 150 C570 142 600 210 670 215 C750 220 780 170 850 165 C930 160 950 230 1030 228 C1100 226 1150 200 1200 205 L1200 300 Z' fill='black'/></svg>")
-    no-repeat 0 0 / 100% 100%;
-  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'><path d='M0 300 L0 230 C70 225 100 175 160 170 C230 165 250 230 320 235 C400 240 420 160 500 150 C570 142 600 210 670 215 C750 220 780 170 850 165 C930 160 950 230 1030 228 C1100 226 1150 200 1200 205 L1200 300 Z' fill='black'/></svg>")
-    no-repeat 0 0 / 100% 100%;
-}
-.paperstage .ps-backdrop {
-  position: absolute;
-  left: -4%;
-  bottom: -2%;
-  width: 108%;
-  max-height: 70%;
-  object-fit: cover;
-  object-position: bottom;
-  opacity: 0.45;
-  filter: blur(1px) sepia(0.3);
-  mix-blend-mode: multiply;
-  pointer-events: none;
-  translate: calc(var(--ps-px, 0) * -10px) 0;
-  transition: translate 700ms ease-out;
-}
-.paperstage:is([data-stage="night"], [data-stage="dusk"]) .ps-backdrop {
-  mix-blend-mode: screen;
-  opacity: 0.35;
 }
 
 .paperstage.is-live .ps-block .ps-body {
@@ -1362,9 +1252,7 @@ body:has(.paperstage.is-live) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .paperstage.is-live .ps-flipper,
-  .paperstage .ps-ridge,
-  .paperstage .ps-backdrop {
+  .paperstage.is-live .ps-flipper {
     transition: none;
     translate: none;
   }
@@ -1462,4 +1350,80 @@ body:has(.paperstage.is-live) {
   .paperstage:not(.is-live) .ps-screen:last-child .ps-face:last-child {
     break-after: auto;
   }
+}
+
+/* ---------- Papers ---------- */
+
+/* A paperstage may be played on another paper than its stage's own
+   (`data-paper`): the paper, its air and an ink that reads on it. The stage
+   keeps its accent and type. Last, and as specific as a stage at night, so a
+   paper wins over its stage in either colour scheme. */
+/* cream: Warm cream card, as the paper stage has it. */
+:root .paperstage[data-paper="cream"]:not([data-paper=""]) {
+  --ps-paper: #f5ecdb;
+  --ps-paper-edge: #e6d4b2;
+  --ps-lamp: #fff8ea;
+  --ps-room: #5a4632;
+  --ps-haze: #efe3c9;
+  --ps-ink: #1d1611;
+  --ps-ink-soft: #4a3a2c;
+  --ps-shadow: rgba(60, 32, 10, 0.26);
+  --ps-grain: 0.5;
+  --ps-grain-blend: multiply;
+}
+/* white: Bright white card, for diagrams and clean colour. */
+:root .paperstage[data-paper="white"]:not([data-paper=""]) {
+  --ps-paper: #fbfaf6;
+  --ps-paper-edge: #ebe7de;
+  --ps-lamp: #ffffff;
+  --ps-room: #77726a;
+  --ps-haze: #f3f1ea;
+  --ps-ink: #161616;
+  --ps-ink-soft: #4a4a4a;
+  --ps-shadow: rgba(0, 0, 0, 0.18);
+  --ps-grain: 0.35;
+  --ps-grain-blend: multiply;
+}
+/* kraft: Brown kraft paper: warm, matte, made by hand. */
+:root .paperstage[data-paper="kraft"]:not([data-paper=""]) {
+  --ps-paper: #c9a77c;
+  --ps-paper-edge: #a6845a;
+  --ps-lamp: #e3c79e;
+  --ps-room: #3d2a1a;
+  --ps-haze: #d6b98f;
+  --ps-ink: #22170d;
+  --ps-ink-soft: #4f3a26;
+  --ps-shadow: rgba(40, 22, 6, 0.34);
+  --ps-grain: 0.6;
+  --ps-grain-blend: multiply;
+}
+/* black: Black card, for cut-outs that glow. */
+:root .paperstage[data-paper="black"]:not([data-paper=""]) {
+  --ps-paper: #19171c;
+  --ps-paper-edge: #0b0a0d;
+  --ps-lamp: #2a2730;
+  --ps-room: #050406;
+  --ps-haze: #2c2832;
+  --ps-ink: #f3ede2;
+  --ps-ink-soft: #c3baac;
+  --ps-shadow: rgba(0, 0, 0, 0.55);
+  --ps-grain: 0.3;
+  --ps-grain-blend: screen;
+}
+/* indigo: Deep indigo card, a night sky to stand things in. */
+:root .paperstage[data-paper="indigo"]:not([data-paper=""]) {
+  --ps-paper: #221d45;
+  --ps-paper-edge: #141032;
+  --ps-lamp: #2e2860;
+  --ps-room: #0d0a22;
+  --ps-haze: #302a5e;
+  --ps-ink: #f5ecdb;
+  --ps-ink-soft: #c9c2e0;
+  --ps-shadow: rgba(5, 3, 20, 0.5);
+  --ps-grain: 0.35;
+  --ps-grain-blend: screen;
+}
+/* On dark card the bar is written in the paper's soft ink, as at night. */
+:root .paperstage:is([data-paper="black"], [data-paper="indigo"]).is-live .ps-controls {
+  color: var(--ps-ink-soft);
 }

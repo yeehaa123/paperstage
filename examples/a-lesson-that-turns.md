@@ -3,7 +3,6 @@ title: A lesson that turns
 slug: a-lesson-that-turns
 status: published
 stage: theatre
-backdrop: none
 description: "A lesson built on a question: the common answer, the screen that turns it over, and the detail for those who want more."
 ---
 

@@ -16,7 +16,7 @@ Presentations in layers, written as markdown.
 <!-- .actor: src="landscape-pines" alt="" place="bottom-left" size="m" depth="front" pivot="bottom" keep -->
 <!-- .actor: src="landscape-moon" alt="" place="top-right" size="s" depth="back" keep -->
 `;
-const markup = renderPaperstage({ title: "Paperstage", model: parsePaperstage(md), images, stage: "riso", backdrop: "none" });
+const markup = renderPaperstage({ title: "Paperstage", model: parsePaperstage(md), images, stage: "riso" });
 const browser = await chromium.launch({ executablePath: Bun.which("google-chrome-stable")!, headless: true });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, colorScheme: "light" });
 await page.setContent(`<!doctype html><html data-theme="light"><head><link rel="stylesheet" href="${STAGE_FONTS.riso}"><style>${css} .ps-controls{display:none!important}</style></head><body style="margin:0">${markup}</body></html>`);

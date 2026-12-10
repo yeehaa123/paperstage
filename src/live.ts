@@ -20,7 +20,7 @@ interface PlayerApi {
 /** How a live paperstage may be dressed beyond what its file states. */
 export interface LiveOptions {
   stage?: string;
-  backdrop?: string;
+  paper?: string;
   /** Image ids the paperstage's actors name, mapped to the URL that shows them. */
   images?: Record<string, string>;
 }
@@ -53,13 +53,13 @@ export function render(
 
   const { metadata, body } = readPaperstage(text);
   const stage = options.stage ?? metadata.stage;
-  const backdrop = options.backdrop ?? metadata.backdrop;
+  const paper = options.paper ?? metadata.paper;
   container.innerHTML = renderPaperstage({
     title: metadata.title,
     model: parsePaperstage(body),
     images: options.images ?? {},
     ...(stage ? { stage } : {}),
-    ...(backdrop ? { backdrop } : {}),
+    ...(paper ? { paper } : {}),
     ...(metadata.author ? { author: metadata.author } : {}),
   });
   const root = container.querySelector("[data-paperstage]");

@@ -7,7 +7,7 @@ import paperstageScript from "./paperstage.boot.js" with { type: "text" };
 /** How a page may be dressed beyond what its file states. */
 export interface PageOptions {
   stage?: string;
-  backdrop?: string;
+  paper?: string;
   author?: string;
   /** Image ids the paperstage's actors name, mapped to the URL that shows them. */
   images?: Record<string, string>;
@@ -25,14 +25,14 @@ const escapeText = (text: string): string =>
 export function renderPage(text: string, options: PageOptions = {}): string {
   const { metadata, body } = readPaperstage(text);
   const stage = options.stage ?? metadata.stage;
-  const backdrop = options.backdrop ?? metadata.backdrop;
+  const paper = options.paper ?? metadata.paper;
   const author = options.author ?? metadata.author;
   const paperstage = renderPaperstage({
     title: metadata.title,
     model: parsePaperstage(body),
     images: options.images ?? {},
     ...(stage ? { stage } : {}),
-    ...(backdrop ? { backdrop } : {}),
+    ...(paper ? { paper } : {}),
     ...(author ? { author } : {}),
   });
   // The script travels inline; no "</script" in it may end the element.

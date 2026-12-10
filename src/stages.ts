@@ -5,6 +5,14 @@
 export const PAPERSTAGE_STAGES = ["paper", "night", "dusk", "theatre", "riso", "site"] as const;
 
 /**
+ * The papers the format ships, for a paperstage to be played on instead of
+ * its stage's own: each brings its air and an ink that reads on it, and
+ * leaves the stage its accent and type. A site's theme may define more, as
+ * `.paperstage[data-paper="name"]`.
+ */
+export const PAPERSTAGE_PAPERS = ["cream", "white", "kraft", "black", "indigo"] as const;
+
+/**
  * The typefaces a built-in stage is set in, as a stylesheet to load; a stage
  * not listed takes the page's own fonts. A page that does not load them
  * falls back to its system fonts.

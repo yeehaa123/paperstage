@@ -3,7 +3,6 @@ title: Have Your Agent Call My Agent
 slug: have-your-agent-call-my-agent
 status: published
 stage: night
-backdrop: none
 author: Yeehaa
 publishedAt: 2026-03-16T20:00:00.000Z
 event: Hub Hoi An, March 16, 2026
