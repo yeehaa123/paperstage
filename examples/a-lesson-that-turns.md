@@ -18,7 +18,8 @@ A question everyone thinks they can answer.
 
 ## The easy answer
 
-<!-- .actor: src="les-sun" alt="The sun, sinking" place="bottom" size="l" enter="rise" leave="1" exit="fade" -->
+<!-- .actor: src="les-hills" alt="Low hills" place="bottom" size="full" depth="front" enter="rise" -->
+<!-- .actor: src="les-sun" alt="The sun, setting behind the hills" place="bottom" size="m" depth="back" enter="rise" leave="1" exit="rise" -->
 
 <!-- .place: top -->
 
@@ -32,7 +33,7 @@ So the sky is dark.
 
 <!-- .screen: role="counter" -->
 
-<!-- .actor: src="les-forest" alt="A forest where every gap is filled by another trunk" place="bottom" size="xl" enter="rise" -->
+<!-- .actor: src="les-forest" alt="A forest where every gap is filled by another trunk" place="bottom" size="l" enter="rise" -->
 
 <!-- .place: top -->
 
