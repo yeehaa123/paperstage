@@ -2,3 +2,5 @@ node_modules/
 dist/
 lib/
 preview/
+examples/backdrops/*.svg
+examples/backdrops/*.png

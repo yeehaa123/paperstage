@@ -9,10 +9,13 @@ event: Hub Hoi An, March 16, 2026
 description: How AI agents are evolving from tools into genuine participants in human work, and why the future of collaboration depends on agents and humans working as equals in shared ecosystems of knowledge and trust.
 ---
 
+<!-- .actor: id="night" src="ag-sky" alt="A full moon over the city, its glow on the clouds" place="top" size="full" depth="far" enter="fade" keep -->
 <!-- .actor: id="skyline" src="ag-city-far" alt="A far city skyline at night, a few windows lit" place="bottom" size="full" depth="far" enter="rise" keep -->
 <!-- .actor: id="rooftops" src="ag-city-back" alt="Nearer rooftops, chimneys and a water tower, windows glowing" place="bottom" size="full" depth="back" enter="rise" keep -->
 <!-- .actor: id="me" src="ag-person-left" alt="A person in profile, about to speak" place="bottom-left" size="s" depth="front" enter="slide-left" -->
 <!-- .actor: id="you" src="ag-person-right" alt="A second person, facing the first" place="bottom-right" size="s" depth="front" enter="slide-right" beat="1" -->
+
+<!-- .place: top -->
 
 # Have Your Agent Call My Agent
 
@@ -22,7 +25,9 @@ Transforming how humans and machines work together so that the future of work is
 
 ## Who am I
 
-<!-- .place: right -->
+<!-- .screen: heading="top-left" -->
+
+<!-- .place: top-left -->
 
 - Jan Hein 'Yeehaa' Hoogstad
 - Professor turned entrepreneur
@@ -30,28 +35,31 @@ Transforming how humans and machines work together so that the future of work is
 
 ## The persistent dream
 
-<!-- .actor: src="ag-eliza" alt="A 1960s terminal asking how you feel" place="bottom-left" size="m" enter="rise" leave="1" exit="fade" -->
-<!-- .actor: src="ag-phone" alt="A smartphone, listening" place="bottom-left" size="s" enter="rise" beat="1" leave="2" exit="fade" -->
+<!-- .screen: heading="top-left" -->
+<!-- .actor: src="ag-eliza" alt="A 1960s terminal asking how you feel" place="bottom-right" size="m" enter="rise" leave="1" exit="fade" -->
+<!-- .actor: src="ag-phone" alt="A smartphone, listening" place="bottom-right" size="s" enter="rise" beat="1" leave="2" exit="fade" -->
 <!-- .actor: src="ag-robot" alt="A boxy robot, stomping, smoking" place="bottom-right" size="m" enter="slide-left" beat="2" leave="3" exit="fade" -->
 <!-- .actor: src="ag-claw" alt="A lobster waving a claw from a desk" place="bottom-right" size="s" enter="rise" beat="3" -->
 
-<!-- .place: center -->
+<!-- .place: top-left -->
 
 **ELIZA, 1966:** the illusion of understanding.
 
-<!-- .place: center beat="1" -->
+<!-- .place: top-left beat="1" -->
 
 **Siri, 2011:** agents go mainstream, and disappoint.
 
-<!-- .place: center beat="2" -->
+<!-- .place: top-left beat="2" -->
 
 **AutoGPT, 2023:** the autonomous dream reborn. It fizzles.
 
-<!-- .place: center beat="3" -->
+<!-- .place: top-left beat="3" -->
 
 **OpenClaw, 2026:** agents that actually live in your world.
 
 ## The shadow history
+
+<!-- .screen: heading="top-left" -->
 
 <!-- .actor: src="ag-glider-1" alt="A glider in the Game of Life" place="bottom-right" size="m" enter="fade" leave="1" exit="none" -->
 <!-- .actor: src="ag-glider-2" alt="The glider, two generations on" place="bottom-right" size="m" enter="none" beat="1" leave="2" exit="none" -->
@@ -59,15 +67,15 @@ Transforming how humans and machines work together so that the future of work is
 <!-- .actor: src="ag-glider-4" alt="The glider, six generations on" place="bottom-right" size="m" enter="none" beat="3" leave="4" exit="none" -->
 <!-- .actor: src="ag-glider-5" alt="The glider, one cell further down" place="bottom-right" size="m" enter="none" beat="4" -->
 
-<!-- .place: left -->
+<!-- .place: top-left -->
 
 Conway's Game of Life: three simple rules, universal computation.
 
-<!-- .place: left beat="2" -->
+<!-- .place: top-left beat="2" -->
 
 Generative coding: intelligence through emergence, not control.
 
-<!-- .place: left beat="4" -->
+<!-- .place: top-left beat="4" -->
 
 This lineage never disappeared. It is inside every neural net.
 
@@ -126,6 +134,8 @@ What if agents are not tools but genuine participants in how we organize work?
 
 ## The tool trap
 
+<!-- .screen: heading="top" -->
+
 <!-- .actor: src="ag-robot" alt="A robot, waiting for orders" place="bottom" size="s" enter="rise" -->
 
 <!-- .place: top -->
@@ -136,25 +146,29 @@ Either we reduce agents to obedient command executors.
 
 Or we hand them full autonomy and walk away.
 
-<!-- .place: center beat="2" -->
+<!-- .place: top beat="2" -->
 
 Both miss the point: collaboration requires **participation**, not control or delegation.
 
 ## Agency trumps humanness
 
+<!-- .screen: heading="top" -->
+
 <!-- .place: top -->
 
 What matters is not whether an agent is human, but whether it meaningfully contributes.
 
-<!-- .place: center beat="1" -->
+<!-- .place: top beat="1" -->
 
 This was the design principle from the start, not a conclusion we arrived at.
 
-<!-- .place: bottom beat="2" -->
+<!-- .place: top beat="2" -->
 
 It changes everything: governance, trust, collaboration, ownership.
 
 ## Have your agent call my agent
+
+<!-- .screen: heading="top" -->
 
 <!-- .actor: id="mine" src="ag-agent" alt="My agent, at my shoulder" on="me" place="top-right" size="l" enter="fade" keep -->
 <!-- .actor: id="yours" src="ag-agent" alt="Your agent, at your shoulder" on="you" place="top-left" size="l" enter="fade" beat="1" keep -->
@@ -177,6 +191,8 @@ Your agent knows what you know, my agent knows what I know, and **the call** con
 - Agents as carriers of transactive memory: they hold your expertise, establish trust, and coordinate on your behalf
 
 ## The call is the protocol
+
+<!-- .screen: heading="top" -->
 
 <!-- .actor: id="board" src="ag-switchboard" alt="An old telephone switchboard, one cord lit" place="bottom" size="s" enter="rise" -->
 
@@ -202,12 +218,13 @@ Your agent knows what you know, my agent knows what I know, and **the call** con
 <!-- .actor: id="you" src="ag-person-right" alt="A second person" place="bottom-right" size="s" depth="front" enter="fade" keep -->
 <!-- .actor: id="kite" src="ag-kite" alt="A kite flying high" place="top-right" size="xs" enter="rise" -->
 <!-- .thread: from="you" to="kite" id="string" beat="1" -->
+<!-- .screen: heading="top" -->
 
-<!-- .place: center -->
+<!-- .place: top -->
 
 Agents will not replace us, and we will not just use them.
 
-<!-- .place: center beat="1" -->
+<!-- .place: top beat="1" -->
 
 We will work alongside them, as participants in shared systems of knowledge and trust.
 

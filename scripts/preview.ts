@@ -3,7 +3,7 @@
  * with the drawn cut-outs inline in each stage's inks.
  * `bun scripts/preview.ts examples/a.md [examples/b.md …]` → preview/<name>.html
  */
-import { basename } from "node:path";
+import { basename, dirname } from "node:path";
 import { mkdir, readdir } from "node:fs/promises";
 import {
   CUTOUT_SETS,
@@ -26,14 +26,19 @@ for (const file of process.argv.slice(2)) {
       `data:image/svg+xml;charset=utf-8,${encodeURIComponent(cutoutArt(piece.id, stage) ?? "")}`,
     ]),
   );
-  // The example's own pieces, beside it in a folder of its name.
+  // The examples' skies, then the example's own pieces, beside it in a
+  // folder of its name.
+  const TYPES: Record<string, string> = { svg: "image/svg+xml", png: "image/png", webp: "image/webp" };
   const own = file.replace(/\.md$/, "");
-  const files = await readdir(own).catch(() => [] as string[]);
-  for (const name of files) {
-    const type = name.endsWith(".svg") ? "image/svg+xml" : name.endsWith(".png") ? "image/png" : undefined;
-    if (!type) continue;
-    const bytes = Buffer.from(await Bun.file(`${own}/${name}`).arrayBuffer());
-    images[name.replace(/\.(svg|png)$/, "")] = `data:${type};base64,${bytes.toString("base64")}`;
+  for (const folder of [`${dirname(file)}/backdrops`, own]) {
+    const files = await readdir(folder).catch(() => [] as string[]);
+    for (const name of files) {
+      const ext = name.split(".").pop() ?? "";
+      // A sky ships as webp; its drawing (svg) and raster (png) are only steps.
+      if (!TYPES[ext] || (folder !== own && ext !== "webp")) continue;
+      const bytes = Buffer.from(await Bun.file(`${folder}/${name}`).arrayBuffer());
+      images[name.replace(/\.(svg|png|webp)$/, "")] = `data:${TYPES[ext]};base64,${bytes.toString("base64")}`;
+    }
   }
   const title = String(metadata.title ?? basename(file, ".md"));
   const paper = typeof metadata.paper === "string" ? metadata.paper : undefined;

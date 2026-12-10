@@ -7,6 +7,8 @@ stage: riso
 description: A paperstage is a markdown outline that plays like a stage of cut-out layers. This one builds a landscape, takes it apart, and builds it back a move at a time.
 ---
 
+<!-- .actor: id="sky" src="paperstage-sky" alt="A printed sky in pink and blue ink, two clouds" place="top" size="full" depth="far" enter="fade" keep -->
+
 # How to use Paperstage
 
 Write an outline in _markdown_. It plays like a stage.
@@ -48,6 +50,7 @@ Every piece of this scene is a layer, written in markdown. Let's take it apart.
 <!-- .remove: hills beat="2" -->
 <!-- .remove: moon beat="3" -->
 <!-- .remove: mountains beat="4" -->
+<!-- .remove: sky beat="4" -->
 
 <!-- .place: center beat="5" -->
 
@@ -57,6 +60,7 @@ An empty stage. Now build it back, one move at a time.
 
 <!-- .screen: heading="top" -->
 
+<!-- .actor: src="paperstage-sky" alt="A printed sky in pink and blue ink, two clouds" place="top" size="full" depth="far" enter="fade" keep -->
 <!-- .actor: id="mountains" src="paperstage-mountains" alt="A far range of mountains" place="bottom" size="full" depth="far" enter="rise" keep -->
 
 <!-- .place: top beat="1" -->

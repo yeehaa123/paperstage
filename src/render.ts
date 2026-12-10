@@ -242,6 +242,8 @@ function actor(
   elsewhere: boolean,
 ): string {
   const src = imageSource(part.src, images);
+  // A sky (full width, hung from the top) is the air itself: never hazed.
+  const sky = part.size === "full" && part.place.startsWith("top");
   const image =
     src === undefined
       ? ""
@@ -250,7 +252,7 @@ function actor(
           alt: part.alt,
           draggable: "false",
           style:
-            part.depth !== undefined && part.depth in HAZES
+            part.depth !== undefined && part.depth in HAZES && !sky
               ? `filter:url(#ps-haze-${part.depth});--ps-air:${HAZES[part.depth]!.air}`
               : undefined,
         })}>`;

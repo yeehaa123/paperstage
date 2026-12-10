@@ -57,10 +57,28 @@
   --ps-grain-blend: multiply;
   --ps-font-heading: "Young Serif", Georgia, serif;
   --ps-font-body: "Figtree", system-ui, sans-serif;
+  --ps-slip: var(--ps-lamp);
+  --ps-slip-shadow:
+    0 0 0 1.5px var(--ps-ink),
+    0.22em 0.22em 0 color-mix(in srgb, var(--ps-ink) 22%, transparent);
 }
 .paperstage[data-stage="theatre"] .ps-heading .ps-prose :is(h1, h2, h3) {
   font-weight: 400;
   letter-spacing: -0.01em;
+}
+/* A paper theatre hangs its titles on placards, key-lined like its cut-outs,
+   so they read over any painted sky in either light. */
+.paperstage[data-stage="theatre"].is-live .ps-heading .ps-body,
+.paperstage[data-stage="theatre"].is-live .ps-curtain .ps-prose > h1 {
+  width: fit-content;
+  padding: 0.12em 0.45em 0.2em;
+  background: var(--ps-slip);
+  box-shadow: var(--ps-slip-shadow);
+  border-radius: 2px;
+  rotate: -0.6deg;
+}
+.paperstage[data-stage="theatre"].is-live .ps-curtain .ps-prose > h1 {
+  margin-left: -0.45em;
 }
 .paperstage[data-stage="theatre"] .ps-prose code {
   color: #c4432b;
@@ -148,6 +166,9 @@
   --ps-grain-blend: multiply;
   --ps-font-heading: "Bricolage Grotesque", system-ui, sans-serif;
   --ps-font-body: "Space Grotesk", system-ui, sans-serif;
+  --ps-slip: var(--ps-paper);
+  --ps-slip-shadow: 0.3em 0.3em 0
+    color-mix(in srgb, var(--ps-thread-straight) 40%, transparent);
 }
 .paperstage[data-stage="riso"]
   :is(.ps-heading, .ps-title-card)
@@ -155,6 +176,15 @@
   :is(h1, h2, h3) {
   font-weight: 800;
   letter-spacing: -0.03em;
+}
+/* The drum under a heading is knocked out: paper shows round the letters,
+   so they read over a printed sky. */
+.paperstage[data-stage="riso"].is-live
+  :is(.ps-heading, .ps-title-card)
+  .ps-prose
+  :is(h1, h2, h3) {
+  -webkit-text-stroke: 0.16em var(--ps-paper);
+  paint-order: stroke fill;
 }
 .paperstage[data-stage="riso"] .ps-actor img {
   mix-blend-mode: multiply;
@@ -225,6 +255,10 @@
    (words, the moon, lines of light) in warm cream and gold. */
 .paperstage[data-stage="dusk"] {
   --ps-stage: dusk;
+  --ps-slip: color-mix(in srgb, var(--ps-paper-edge) 76%, transparent);
+  --ps-slip-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ps-ink) 12%, transparent),
+    0 1em 2em -1em rgba(0, 0, 0, 0.7);
   --ps-motion: smooth;
   --ps-pushed-back: dark;
   --ps-spotlight: on;
@@ -248,9 +282,22 @@
   --ps-grain: 0.28;
   --ps-grain-blend: soft-light;
 }
+/* Pale words on a night stage keep a little dark around them, so they hold
+   over the moon or a lit sky. */
+.paperstage:is([data-stage="night"], [data-stage="dusk"])
+  :is(.ps-heading, .ps-title-card)
+  .ps-prose
+  :is(h1, h2, h3) {
+  text-shadow: 0 0 0.5em rgba(0, 0, 0, 0.75);
+}
+
 /* night: a dark room, a dim amber lamp, pale ink. */
 .paperstage[data-stage="night"] {
   --ps-stage: night;
+  --ps-slip: color-mix(in srgb, var(--ps-paper-edge) 76%, transparent);
+  --ps-slip-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ps-ink) 12%, transparent),
+    0 1em 2em -1em rgba(0, 0, 0, 0.7);
   --ps-paper: #2b2118;
   --ps-lamp: #5a3f22;
   --ps-paper-edge: #17110b;
@@ -409,8 +456,13 @@
   right: var(--ps-edge);
 }
 
+/* Words on the right keep to the right edge but read from the left: a
+   ragged left edge is hard to read. */
 .paperstage .ps-anchor[data-place$="right"] {
   align-items: flex-end;
+  text-align: left;
+}
+.paperstage .ps-anchor[data-place$="right"] > .ps-heading {
   text-align: right;
 }
 .paperstage .ps-anchor[data-place="top"],
@@ -423,6 +475,18 @@
 /* Actors stand on the floor; the bottom row has no margin. */
 .paperstage .ps-actor[data-place^="bottom"] {
   bottom: 0;
+}
+/* A full-width picture hung from the top is a backdrop, a sky: it hangs from
+   the stage's top edge, behind the words rather than below them. */
+.paperstage .ps-face > .ps-actor[data-place^="top"][data-size="full"],
+.paperstage.is-live .ps-face > .ps-actor[data-place^="top"][data-size="full"] {
+  top: 0;
+}
+.paperstage.is-live
+  .ps-world.is-tall
+  .ps-face
+  > .ps-actor[data-place^="top"][data-size="full"] {
+  top: var(--ps-above);
 }
 .paperstage .ps-body .ps-actor[data-place^="top"] {
   top: 0;
@@ -479,27 +543,63 @@
 
 /* ---------- Blocks ---------- */
 
+/* Words stand on a slip of paper, cut a little larger than they are, so
+   they read over any scenery. A stage dresses it with `--ps-slip` (its
+   fill) and `--ps-slip-shadow`; `--ps-slip: none` leaves words bare. */
 .paperstage .ps-block .ps-body {
   color: var(--ps-ink);
-  padding: clamp(0.5rem, 1.4cqw, 1.4rem) clamp(0.7rem, 1.8cqw, 1.8rem);
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--ps-lamp) 70%, transparent) 55%,
-    transparent
+  padding: clamp(0.45rem, 1cqw, 1rem) clamp(0.7rem, 1.5cqw, 1.5rem);
+  background: var(
+    --ps-slip,
+    color-mix(in srgb, var(--ps-lamp) 88%, transparent)
   );
+  box-shadow: var(
+    --ps-slip-shadow,
+    0 0.08em 0 var(--ps-paper-edge),
+    0 0.9em 1.4em -0.9em var(--ps-shadow)
+  );
+  border-radius: 2px;
   font-size: clamp(0.8rem, 1.6cqw, 1.55rem);
   line-height: 1.45;
 }
 
 .paperstage .ps-heading .ps-body {
   background: none;
+  box-shadow: none;
   padding: 0;
 }
 
 .paperstage .ps-curtain .ps-block .ps-body {
   background: none;
+  box-shadow: none;
+  padding-left: 0;
+  padding-right: 0;
   color: var(--ps-ink-soft);
   font-size: clamp(1rem, 2cqw, 1.9rem);
+}
+
+.paperstage.is-live .ps-curtain .ps-prose > :is(p, ul, ol) {
+  width: fit-content;
+  padding: 0.35em 0.6em;
+  margin-left: -0.6em;
+  background: var(
+    --ps-slip,
+    color-mix(in srgb, var(--ps-lamp) 88%, transparent)
+  );
+  box-shadow: var(
+    --ps-slip-shadow,
+    0 0.08em 0 var(--ps-paper-edge),
+    0 0.9em 1.4em -0.9em var(--ps-shadow)
+  );
+  border-radius: 2px;
+}
+.paperstage.is-live .ps-curtain .ps-anchor[data-place$="right"] .ps-prose > :is(p, ul, ol) {
+  margin-left: auto;
+  margin-right: -0.6em;
+}
+.paperstage.is-live .ps-curtain .ps-anchor:is([data-place="top"], [data-place="center"], [data-place="bottom"]) .ps-prose > :is(p, ul, ol) {
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .paperstage .ps-prose {
@@ -1284,6 +1384,10 @@ body:has(.paperstage.is-live) {
     > .ps-actor[data-place^="bottom"][data-size="full"]:has(.ps-actor) {
     width: max(100%, calc(var(--ps-stage-h, 100svh) * 0.6));
   }
+  /* A sky widens more than a flat, so it reaches down to the scenery. */
+  .paperstage.is-live .ps-face > .ps-actor[data-place^="top"][data-size="full"] {
+    width: max(100%, calc(var(--ps-stage-h, 100svh) * 1.5));
+  }
   /* What stands on the ground grows, so the scene reaches up the screen. */
   .paperstage.is-live
     .ps-face
@@ -1302,8 +1406,13 @@ body:has(.paperstage.is-live) {
   /* The words keep the top: what hangs from the top stands below them (the
      script measures where they end), so no light sits in the narration and
      no thread crosses it. */
-  .paperstage.is-live .ps-face > .ps-actor[data-place^="top"],
-  .paperstage.is-live .ps-world.is-tall .ps-face > .ps-actor[data-place^="top"] {
+  .paperstage.is-live
+    .ps-face
+    > .ps-actor[data-place^="top"]:not([data-size="full"]),
+  .paperstage.is-live
+    .ps-world.is-tall
+    .ps-face
+    > .ps-actor[data-place^="top"]:not([data-size="full"]) {
     top: calc(
       var(--ps-above, 0px) +
         max(

@@ -8,6 +8,7 @@ stage: night
 ---
 <!-- .screen: view="level" -->
 
+<!-- .actor: id="aurora" src="brain-aurora" alt="A slow arc of violet and amber light across a starry sky" place="top" size="full" depth="far" enter="fade" keep -->
 <!-- .actor: id="you" src="brain-star" alt="One light: yours" place="top" size="xs" keep -->
 
 <!-- .place: left -->

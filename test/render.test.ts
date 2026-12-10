@@ -230,12 +230,13 @@ describe("layers in depth", () => {
   const LAYERED = `## A
 
 <!-- .actor: src="sky" place="top" size="full" depth="far" -->
+<!-- .actor: src="range" place="bottom" size="full" depth="far" -->
 <!-- .actor: src="hills" place="bottom" size="full" depth="back" -->
 <!-- .actor: src="house" place="bottom" size="m" -->
 <!-- .actor: src="hedge" place="bottom" size="full" depth="near" -->
 <!-- .actor: src="grass" place="bottom" size="full" depth="front" -->
 `;
-  const images = { sky: "a.png", hills: "b.png", house: "c.png", hedge: "d.png", grass: "e.png" };
+  const images = { sky: "f.png", range: "a.png", hills: "b.png", house: "c.png", hedge: "d.png", grass: "e.png" };
   const page = render({ title: "T", model: parsePaperstage(LAYERED), images, stage: "theatre" });
 
   it("stands a layer at any of five depths, far to front", () => {
@@ -251,6 +252,11 @@ describe("layers in depth", () => {
     expect(img("a.png")).toContain('style="filter:url(#ps-haze-far);--ps-air:0.55"');
     expect(img("b.png")).toContain('style="filter:url(#ps-haze-back);--ps-air:0.3"');
     for (const clear of ["c.png", "d.png", "e.png"]) expect(img(clear)).not.toContain("filter");
+  });
+
+  it("leaves a sky clear: a full-width picture hung from the top is the air itself", () => {
+    const img = /<img src="f.png"[^>]*>/.exec(page)?.[0] ?? "";
+    expect(img).not.toContain("filter");
   });
 });
 
