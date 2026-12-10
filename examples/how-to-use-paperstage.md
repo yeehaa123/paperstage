@@ -17,10 +17,12 @@ Write an outline in _markdown_. It plays like a stage.
 
 <!-- .screen: heading="hidden" -->
 
-<!-- .actor: id="mountains" src="paperstage-mountains" alt="A far range of mountains" place="bottom" size="full" depth="back" enter="rise" keep -->
-<!-- .actor: id="moon" src="paperstage-moon" alt="The moon" place="top-right" size="s" depth="back" enter="drop" beat="1" keep -->
-<!-- .actor: id="hills" src="paperstage-hills" alt="Rolling hills" place="bottom" size="full" enter="rise" beat="1" keep -->
-<!-- .actor: id="pines" src="paperstage-pines" alt="A stand of pines" place="bottom-left" size="l" depth="front" enter="grow" pivot="bottom" beat="2" keep -->
+<!-- .actor: id="mountains" src="paperstage-mountains" alt="A far range of mountains" place="bottom" size="full" depth="far" enter="rise" keep -->
+<!-- .actor: id="moon" src="paperstage-moon" alt="The moon" place="top-right" size="s" depth="far" enter="drop" beat="1" keep -->
+<!-- .actor: id="hills" src="paperstage-hills" alt="Rolling hills" place="bottom" size="full" depth="back" enter="rise" beat="1" keep -->
+<!-- .actor: id="meadow" src="paperstage-meadow" alt="A meadow bank with yellow flowers" place="bottom" size="full" depth="near" enter="rise" beat="2" keep -->
+<!-- .actor: id="pines" src="paperstage-pines" alt="A stand of pines" place="bottom-left" size="l" depth="near" enter="grow" pivot="bottom" beat="2" keep -->
+<!-- .actor: id="grass" src="paperstage-grass" alt="Tall grass" place="bottom" size="full" depth="front" enter="rise" beat="2" keep -->
 <!-- .actor: id="s1" src="paperstage-star" alt="A star" place="top-left" size="xs" enter="pop" beat="3" keep -->
 <!-- .actor: id="s2" src="paperstage-star" alt="A star" place="left" size="xs" enter="pop" beat="3" keep -->
 <!-- .actor: id="s3" src="paperstage-star" alt="A star" place="bottom-left" size="xs" depth="front" enter="pop" beat="3" keep -->
@@ -35,7 +37,9 @@ Every piece of this scene is a layer, written in markdown. Let's take it apart.
 
 <!-- .screen: heading="hidden" -->
 
+<!-- .remove: grass -->
 <!-- .remove: pines -->
+<!-- .remove: meadow -->
 <!-- .remove: t1 beat="1" -->
 <!-- .remove: t2 beat="1" -->
 <!-- .remove: s1 beat="1" -->
@@ -53,7 +57,7 @@ An empty stage. Now build it back, one move at a time.
 
 <!-- .screen: heading="top" -->
 
-<!-- .actor: id="mountains" src="paperstage-mountains" alt="A far range of mountains" place="bottom" size="full" depth="back" enter="rise" keep -->
+<!-- .actor: id="mountains" src="paperstage-mountains" alt="A far range of mountains" place="bottom" size="full" depth="far" enter="rise" keep -->
 
 <!-- .place: top beat="1" -->
 
@@ -67,7 +71,7 @@ A `##` heading starts a screen, and what you write under it comes on as its laye
 
 <!-- .screen: heading="top" -->
 
-<!-- .actor: id="hills" src="paperstage-hills" alt="Rolling hills" place="bottom" size="full" enter="rise" keep -->
+<!-- .actor: id="hills" src="paperstage-hills" alt="Rolling hills" place="bottom" size="full" depth="back" enter="rise" keep -->
 
 <!-- .place: top beat="1" -->
 
@@ -82,7 +86,7 @@ A cut-out, an image with a transparent background, enters with a move: rise, dro
 
 <!-- .screen: heading="top" -->
 
-<!-- .actor: id="moon" src="paperstage-moon" alt="The moon" place="top-right" size="s" depth="back" enter="drop" keep -->
+<!-- .actor: id="moon" src="paperstage-moon" alt="The moon" place="top-right" size="s" depth="far" enter="drop" keep -->
 
 <!-- .place: top beat="1" -->
 
@@ -112,16 +116,30 @@ A beat holds a layer back until the next press, so a scene, or an argument, buil
 
 <!-- .screen: heading="top" -->
 
-<!-- .actor: id="pines" src="paperstage-pines" alt="A stand of pines" place="bottom-left" size="l" depth="front" enter="grow" pivot="bottom" keep -->
+<!-- .actor: id="pines" src="paperstage-pines" alt="A stand of pines" place="bottom-left" size="l" depth="near" enter="grow" pivot="bottom" keep -->
 
 <!-- .place: top beat="1" -->
 
 ```md
-<!-- .actor: src="pines" keep
-     depth="front" -->
+<!-- .actor: src="pines" keep -->
 ```
 
-A kept layer stays through the next screens: that is how this scene comes back. Depth puts it in front of, or behind, the rest.
+A kept layer stays through the next screens: that is how this scene comes back.
+
+## Near and far
+
+<!-- .screen: heading="top" -->
+
+<!-- .actor: id="meadow" src="paperstage-meadow" alt="A meadow bank with yellow flowers" place="bottom" size="full" depth="near" enter="rise" keep -->
+<!-- .actor: id="grass" src="paperstage-grass" alt="Tall grass" place="bottom" size="full" depth="front" enter="rise" beat="1" keep -->
+
+<!-- .place: top beat="1" -->
+
+```md
+<!-- .actor: src="grass" depth="front" -->
+```
+
+Five depths, far to front. Far layers stand in the air, paler and softer.
 
 ## Take one off
 
