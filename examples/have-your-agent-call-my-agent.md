@@ -9,6 +9,8 @@ event: Hub Hoi An, March 16, 2026
 description: How AI agents are evolving from tools into genuine participants in human work, and why the future of collaboration depends on agents and humans working as equals in shared ecosystems of knowledge and trust.
 ---
 
+<!-- .actor: id="skyline" src="ag-city-far" alt="A far city skyline at night, a few windows lit" place="bottom" size="full" depth="far" enter="rise" keep -->
+<!-- .actor: id="rooftops" src="ag-city-back" alt="Nearer rooftops, chimneys and a water tower, windows glowing" place="bottom" size="full" depth="back" enter="rise" keep -->
 <!-- .actor: id="me" src="ag-person-left" alt="A person in profile, about to speak" place="bottom-left" size="s" depth="front" enter="slide-left" -->
 <!-- .actor: id="you" src="ag-person-right" alt="A second person, facing the first" place="bottom-right" size="s" depth="front" enter="slide-right" beat="1" -->
 
@@ -16,7 +18,7 @@ description: How AI agents are evolving from tools into genuine participants in 
 
 Transforming how humans and machines work together so that the future of work is play.
 
-> note: Two people on the stage, facing each other. By the end, their agents will be talking too.
+> note: Two people on a roof over the city at night, facing each other. By the end, their agents will be talking too.
 
 ## Who am I
 
