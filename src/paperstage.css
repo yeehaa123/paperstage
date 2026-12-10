@@ -1219,7 +1219,7 @@ body:has(.paperstage.is-live) {
   .paperstage.is-live
     .ps-face
     > .ps-actor[data-place^="bottom"][data-size="full"] {
-    width: max(100%, calc(var(--ps-stage-h, 100svh) * 0.6));
+    width: max(100%, calc(var(--ps-stage-h, 100svh) * 1.1));
   }
   /* What stands on the ground grows, so the scene reaches up the screen. */
   .paperstage.is-live

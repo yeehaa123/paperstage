@@ -225,6 +225,31 @@ describe("cut-outs", () => {
     });
     expect(hit).toEqual({ actorOn: true, actorTakesClicks: false, top: "/somewhere" });
   });
+
+  test("a full-width flat kept into the next screen stays put; a picture is pushed back", async () => {
+    const PIXEL =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+    await load(
+      renderPaperstage({
+        title: "Valley",
+        model: parsePaperstage(
+          `# Valley\n\n## One\n\n<!-- .actor: id="hills" src="px" place="bottom" size="full" keep -->\n<!-- .actor: id="house" src="px" place="bottom" size="m" keep -->\n\nOne.\n\n## Two\n\n<!-- .actor: src="px" place="bottom" size="s" -->\n\nTwo.`,
+        ),
+        images: { px: PIXEL },
+      }),
+    );
+    await page.keyboard.press("End");
+    await page.waitForTimeout(300);
+    const back = await page.evaluate(() =>
+      Object.fromEntries(
+        ["hills", "house"].map((name) => [
+          name,
+          document.querySelector(`[data-name="${name}"]`)?.classList.contains("is-back"),
+        ]),
+      ),
+    );
+    expect(back).toEqual({ hills: false, house: true });
+  });
 });
 
 describe("printing", () => {

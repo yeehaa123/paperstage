@@ -360,6 +360,7 @@
       straight: node.hasAttribute("data-straight"),
       heading: node.classList.contains("ps-heading"),
       depth: node.dataset.depth,
+      size: node.dataset.size,
       onName: node.dataset.on,
       anchor: node.closest(".ps-anchor"),
       parentNode,
@@ -1140,10 +1141,12 @@
         (state.front ? 1e6 : 0) +
         (state.layer.on === Infinity ? 0 : state.layer.on);
       // A screen's layers stand together, both sides of a counter included;
-      // the heading names its screen and is never pushed back.
+      // the heading names its screen and is never pushed back, nor is a
+      // full-width flat: it is the scene the screens play in.
       const groupKey = (layer) => `${layer.screen}`;
       const unranked = (layer) =>
         layer.kind === "thread" ||
+        (layer.kind === "actor" && layer.size === "full") ||
         layer.heading ||
         layer.parent;
       const spots = new Map();
