@@ -312,6 +312,218 @@
   --ps-grain-blend: soft-light;
 }
 
+/* grocer: a grocer's counter. Brown kraft paper, pictures in a two-colour
+   block print (black and tomato red) that lets the paper through, headings
+   rubber-stamped in red, words on white shelf labels with a punched hole. Its
+   type is Big Shoulders Stencil and Archivo Narrow where the page loads them. */
+.paperstage[data-stage="grocer"] {
+  --ps-stage: grocer;
+  --ps-paper: #c8a173;
+  --ps-lamp: #d8b688;
+  --ps-paper-edge: #a7804f;
+  --ps-room: #2b1f14;
+  --ps-ink: #1e1915;
+  --ps-ink-soft: #4a3b2c;
+  --ps-haze: #c29b6c;
+  --ps-accent: #c8362a;
+  --ps-on-accent: #fbf6ea;
+  --ps-shadow: rgba(43, 31, 20, 0.35);
+  --ps-thread: #c8362a;
+  --ps-thread-glow: rgba(200, 54, 42, 0);
+  --ps-thread-straight: #1e1915;
+  --ps-thread-straight-glow: rgba(30, 25, 21, 0);
+  --ps-grain: 0.85;
+  --ps-grain-blend: multiply;
+  --ps-pushed-back: fade;
+  --ps-font-heading: "Big Shoulders Stencil", "Arial Narrow", sans-serif;
+  --ps-font-body: "Archivo Narrow", "Arial Narrow", sans-serif;
+  /* A shelf label: white card, a punched hole at its left end. */
+  --ps-slip:
+    radial-gradient(circle at 0.75em 50%, var(--ps-paper) 0.2em, #6b5236 0.24em, transparent 0.27em),
+    #fbf6ea;
+  --ps-slip-shadow: 0.1em 0.16em 0 rgba(43, 31, 20, 0.3);
+}
+.paperstage[data-stage="grocer"] .ps-block .ps-body,
+.paperstage[data-stage="grocer"].is-live .ps-curtain .ps-prose > :is(p, ul, ol) {
+  padding-left: 1.7em;
+}
+.paperstage[data-stage="grocer"] :is(.ps-heading, .ps-title-card, .ps-curtain) .ps-prose :is(h1, h2, h3) {
+  color: var(--ps-accent);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 0.92;
+}
+/* Headings are stamped: a red frame round them, ink a little uneven, the
+   stamp put down at a slant. */
+.paperstage[data-stage="grocer"].is-live :is(.ps-heading .ps-body, .ps-curtain .ps-prose > h1) {
+  width: fit-content;
+  padding: 0.14em 0.32em 0.1em;
+  border: 0.07em solid var(--ps-accent);
+  border-radius: 0.08em;
+  mix-blend-mode: multiply;
+  rotate: -1.6deg;
+  -webkit-mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0, 0, 0, 0.78) 100%);
+  mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0, 0, 0, 0.78) 100%);
+}
+.paperstage[data-stage="grocer"].is-live .ps-heading .ps-body {
+  background: none;
+  box-shadow: none;
+}
+.paperstage[data-stage="grocer"].is-live .ps-heading .ps-body .ps-prose :is(h1, h2, h3) {
+  border: 0;
+}
+.paperstage[data-stage="grocer"] .ps-actor img {
+  mix-blend-mode: multiply;
+  filter: none;
+}
+/* Kraft is flat paper: no lamp, no vignette. */
+.paperstage[data-stage="grocer"] .ps-face,
+.paperstage[data-stage="grocer"].is-live .ps-stage {
+  background:
+    repeating-linear-gradient(
+      93deg,
+      rgba(120, 84, 44, 0.05) 0 0.25cqw,
+      transparent 0.25cqw 0.9cqw
+    ),
+    var(--ps-paper);
+}
+.paperstage[data-stage="grocer"].is-live .ps-stage::after {
+  box-shadow: none;
+}
+.paperstage[data-stage="grocer"] .ps-prose code {
+  color: var(--ps-accent);
+}
+
+/* noir: a 1940s picture house. A dark office lit through venetian blinds,
+   pictures in black and white, titles on deco cards, words typed on cream
+   strips like telegrams. Its type is Limelight and Special Elite where the
+   page loads them. */
+.paperstage[data-stage="noir"] {
+  --ps-stage: noir;
+  --ps-motion: smooth;
+  --ps-pushed-back: dark;
+  --ps-paper: #17161a;
+  --ps-lamp: #4a463d;
+  --ps-paper-edge: #0c0b0d;
+  --ps-room: #050506;
+  --ps-ink: #efe8d6;
+  --ps-ink-soft: #b9b2a1;
+  --ps-haze: #1d1c20;
+  --ps-accent: #d23b3b;
+  --ps-on-accent: #050506;
+  --ps-shadow: rgba(0, 0, 0, 0.7);
+  --ps-thread: #efe8d6;
+  --ps-thread-glow: rgba(239, 232, 214, 0.35);
+  --ps-thread-straight: #d23b3b;
+  --ps-thread-straight-glow: rgba(210, 59, 59, 0.35);
+  --ps-grain: 0.45;
+  --ps-grain-blend: overlay;
+  --ps-font-heading: "Limelight", Georgia, serif;
+  --ps-font-body: "Special Elite", "Courier New", monospace;
+  --ps-slip: #ebe3cf;
+  --ps-slip-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.4),
+    0 1em 1.6em -0.8em rgba(0, 0, 0, 0.9);
+}
+/* Typed words on a strip read in black. */
+.paperstage[data-stage="noir"] .ps-block:not(.ps-heading) .ps-body,
+.paperstage[data-stage="noir"].is-live .ps-curtain .ps-prose > :is(p, ul, ol) {
+  color: #1b1a17;
+}
+.paperstage[data-stage="noir"] .ps-block:not(.ps-heading) .ps-body :is(em, strong, a) {
+  color: #9e1f1f;
+}
+.paperstage[data-stage="noir"] :is(.ps-heading, .ps-title-card) .ps-prose :is(h1, h2, h3) {
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 0.6em rgba(0, 0, 0, 0.9);
+}
+/* Black and white film: on the picture's frame, so a layer's haze stays. */
+.paperstage[data-stage="noir"] .ps-actor > .ps-body {
+  filter: grayscale(1) contrast(1.25) brightness(0.92);
+}
+.paperstage[data-stage="noir"] .ps-actor .ps-actor > .ps-body {
+  filter: none;
+}
+/* Light falls through blinds, a pool of it across the room. */
+.paperstage[data-stage="noir"] .ps-face,
+.paperstage[data-stage="noir"].is-live .ps-stage {
+  background:
+    repeating-linear-gradient(
+      -14deg,
+      rgba(255, 248, 228, 0) 0 2.6cqh,
+      rgba(255, 248, 228, 0.07) 2.6cqh 5.2cqh
+    ),
+    radial-gradient(ellipse 70% 80% at 72% 30%, #3b382f 0%, #1c1b1d 55%, #0d0c0e 100%);
+}
+.paperstage[data-stage="noir"].is-live .ps-controls {
+  color: var(--ps-ink-soft);
+}
+
+/* cyanotype: a sun print. Prussian blue paper, everything laid on it shows
+   as white where it kept the sun off, nearer things whiter; words on white
+   specimen labels in blue ink. Its type is Cormorant Garamond and Work Sans
+   where the page loads them. */
+.paperstage[data-stage="cyanotype"] {
+  --ps-stage: cyanotype;
+  --ps-motion: smooth;
+  --ps-pushed-back: fade;
+  --ps-paper: #1c4a86;
+  --ps-lamp: #2a63a8;
+  --ps-paper-edge: #123766;
+  --ps-room: #071a35;
+  --ps-ink: #f4f7fb;
+  --ps-ink-soft: #c9dbef;
+  --ps-haze: #23558f;
+  --ps-accent: #ffe7a3;
+  --ps-on-accent: #071a35;
+  --ps-shadow: rgba(4, 16, 36, 0.5);
+  --ps-thread: #f4f7fb;
+  --ps-thread-glow: rgba(244, 247, 251, 0.35);
+  --ps-thread-straight: #ffe7a3;
+  --ps-thread-straight-glow: rgba(255, 231, 163, 0.4);
+  --ps-grain: 0.5;
+  --ps-grain-blend: soft-light;
+  --ps-font-heading: "Cormorant Garamond", Georgia, serif;
+  --ps-font-body: "Work Sans", system-ui, sans-serif;
+  --ps-slip: #f6f3ea;
+  --ps-slip-shadow:
+    0 0 0 1px rgba(18, 55, 102, 0.35),
+    0 0.6em 1.2em -0.7em rgba(4, 16, 36, 0.6);
+}
+.paperstage[data-stage="cyanotype"] .ps-block:not(.ps-heading) .ps-body,
+.paperstage[data-stage="cyanotype"].is-live .ps-curtain .ps-prose > :is(p, ul, ol) {
+  color: #163f73;
+}
+.paperstage[data-stage="cyanotype"] .ps-block:not(.ps-heading) .ps-body :is(em, strong, a) {
+  color: #0d2f5c;
+}
+.paperstage[data-stage="cyanotype"] :is(.ps-heading, .ps-title-card) .ps-prose :is(h1, h2, h3) {
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+.paperstage[data-stage="cyanotype"] :is(.ps-heading, .ps-title-card) .ps-prose :is(em) {
+  color: var(--ps-accent);
+}
+/* Light prints white on the blue, dark leaves it blue: each picture is
+   exposed through the sun print. On the frame, so a layer's haze stays. */
+.paperstage[data-stage="cyanotype"] .ps-actor > .ps-body {
+  filter: url(#ps-sunprint);
+}
+.paperstage[data-stage="cyanotype"] .ps-actor .ps-actor > .ps-body {
+  filter: none;
+}
+/* Brushed-on paper: darker where the coat was thick, ragged at the edge. */
+.paperstage[data-stage="cyanotype"] .ps-face,
+.paperstage[data-stage="cyanotype"].is-live .ps-stage {
+  background:
+    radial-gradient(ellipse 90% 70% at 40% 35%, #26599a 0%, #1c4a86 45%, #143a6d 100%);
+}
+.paperstage[data-stage="cyanotype"].is-live .ps-controls {
+  color: var(--ps-ink-soft);
+}
+
 /* site: the site's own colours, with the same depth and haze. */
 .paperstage[data-stage="site"] {
   --ps-stage: site;

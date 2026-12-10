@@ -275,7 +275,7 @@ Press s, or choose "Presenter view" under the bar's ⋯, to open a second window
 
 ## Stages
 
-A paperstage's `stage` names how it is dressed. A stage is a stylesheet rule, `.paperstage[data-stage="<name>"]`, and its name is any lowercase name (`STAGE_NAME`: a letter, then letters, digits and dashes). The format ships `paper` (also the look of a paperstage that states none), `night`, `dusk` (the blue hour), `theatre` (a paper theatre, light and dark), `riso` (a risograph print) and `site` (the site's own colors), and a site's theme may define more. `theatre` and `riso` are set in their own typefaces (`STAGE_FONTS`, which `renderPage` loads). A paperstage that names a stage its site does not define plays on paper, and the script writes one console warning.
+A paperstage's `stage` names how it is dressed. A stage is a stylesheet rule, `.paperstage[data-stage="<name>"]`, and its name is any lowercase name (`STAGE_NAME`: a letter, then letters, digits and dashes). The format ships `paper` (also the look of a paperstage that states none), `night`, `dusk` (the blue hour), `theatre` (a paper theatre, light and dark), `riso` (a risograph print), `grocer` (kraft paper, block prints and stamped headings), `noir` (a 1940s picture house in black and white), `cyanotype` (a sun print: pictures exposed white on Prussian blue) and `site` (the site's own colors), and a site's theme may define more. `theatre`, `riso`, `grocer`, `noir` and `cyanotype` are set in their own typefaces (`STAGE_FONTS`, which `renderPage` loads). A paperstage that names a stage its site does not define plays on paper, and the script writes one console warning.
 
 A stage rule sets:
 

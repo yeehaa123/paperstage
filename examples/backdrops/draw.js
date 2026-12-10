@@ -320,7 +320,7 @@ skies["ag-sky"] = (() => {
     `<linearGradient id="city" x1="0" y1="0" x2="0" y2="1"><stop offset="0.45" stop-color="#e2763c" stop-opacity="0"/><stop offset="1" stop-color="#e2763c" stop-opacity="0.45"/></linearGradient>` +
     `<filter id="blur"><feGaussianBlur stdDeviation="6"/></filter>`;
   // Right of the middle: clear of a centred heading, its glow still in a phone's view.
-  const moon = { x: 1150, y: 180, r: 80 };
+  const moon = { x: 1300, y: 180, r: 80 };
   let craters = "";
   for (let i = 0; i < 7; i++) {
     const a = rand() * Math.PI * 2;

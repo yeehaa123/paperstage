@@ -180,7 +180,11 @@ const HAZES: Readonly<Record<string, { air: number; blur: number }>> = {
   back: { air: 0.3, blur: 0.3 },
 };
 
-/** The haze filters the far depths name, once per paperstage. */
+/**
+ * The haze filters the far depths name, and the sun print the cyanotype
+ * stage exposes its pictures through (light prints white, dark leaves the
+ * paper blue), once per paperstage.
+ */
 const HAZE = `<svg class="ps-defs" aria-hidden="true" focusable="false" width="0" height="0">${Object.entries(
   HAZES,
 )
@@ -188,7 +192,9 @@ const HAZE = `<svg class="ps-defs" aria-hidden="true" focusable="false" width="0
     ([depth, { air, blur }]) =>
       `<filter id="ps-haze-${depth}" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="${blur}" result="soft"/><feFlood style="flood-color:var(--ps-haze)" flood-opacity="${air}"/><feComposite in2="soft" operator="in" result="air"/><feMerge><feMergeNode in="soft"/><feMergeNode in="air"/></feMerge></filter>`,
   )
-  .join("")}</svg>`;
+  .join(
+    "",
+  )}<filter id="ps-sunprint" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="2.2 0 0 0 0 0 2.2 0 0 0 0 0 2.2 0 0 0 0 0 1 0" result="lit"/><feColorMatrix in="lit" type="luminanceToAlpha" result="exposed"/><feFlood flood-color="#fff"/><feComposite in2="exposed" operator="in"/><feComposite in2="SourceAlpha" operator="in"/></filter></svg>`;
 
 const layer = (order: number): string => `z-index:${order + 10}`;
 

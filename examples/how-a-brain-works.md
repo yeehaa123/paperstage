@@ -4,7 +4,7 @@ status: published
 slug: how-a-brain-works
 author: Rizom
 description: "What a brain does with what you know: it reads your own files, answers and publishes for you, and grows in a grove of other brains instead of inside one platform."
-stage: night
+stage: cyanotype
 ---
 <!-- .screen: view="level" -->
 

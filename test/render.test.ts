@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { parsePaperstage } from "../src/parse";
 import { renderPaperstage } from "../src/render";
-import { PAPERSTAGE_PAPERS } from "../src/stages";
+import { PAPERSTAGE_PAPERS, PAPERSTAGE_STAGES, STAGE_FONTS } from "../src/stages";
 import css from "../src/paperstage.css" with { type: "text" };
 
 const BODY = `# Title
@@ -143,6 +143,16 @@ describe("the paperstage outline", () => {
     }
   });
 
+  it("ships a grocer's counter, a picture house and a sun print, each in its own colours and type", () => {
+    for (const stage of ["grocer", "noir", "cyanotype"]) {
+      expect<string[]>([...PAPERSTAGE_STAGES]).toContain(stage);
+      const rule = new RegExp(`\\.paperstage\\[data-stage="${stage}"\\] \\{([^}]*)\\}`).exec(css)?.[1] ?? "";
+      for (const token of ["--ps-paper:", "--ps-ink:", "--ps-accent:", "--ps-slip:", "--ps-font-heading:"])
+        expect(rule).toContain(token);
+      expect(STAGE_FONTS[stage]).toStartWith("https://fonts.googleapis.com/");
+    }
+  });
+
   it("puts no scenery of its own behind the curtain: every picture is an actor", () => {
     expect(html).not.toContain("ps-ridge");
     expect(html).not.toContain("ps-backdrop");
@@ -248,6 +258,7 @@ describe("layers in depth", () => {
   it("hazes the two furthest depths toward the stage's air, and leaves the nearer ones clear", () => {
     expect(page).toMatch(/<filter id="ps-haze-far"/);
     expect(page).toMatch(/<filter id="ps-haze-back"/);
+    expect(page).toMatch(/<filter id="ps-sunprint"/);
     const img = (src: string): string => new RegExp(`<img src="${src}"[^>]*>`).exec(page)?.[0] ?? "";
     expect(img("a.png")).toContain('style="filter:url(#ps-haze-far);--ps-air:0.55"');
     expect(img("b.png")).toContain('style="filter:url(#ps-haze-back);--ps-air:0.3"');
