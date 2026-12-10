@@ -97,7 +97,7 @@ The organization discovers it stored memory **in a person**, not in the system.
 
 ## An organization is a living knowledge system
 
-<!-- .actor: src="org-roots" alt="Soil in section, roots joining red nodes of knowledge" place="bottom" size="l" enter="rise" -->
+<!-- .actor: src="org-roots" alt="Roots spreading under the ground, joining red nodes of knowledge" place="bottom" size="l" enter="rise" -->
 
 <!-- .place: top-left -->
 
