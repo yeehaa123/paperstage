@@ -1214,12 +1214,19 @@ body:has(.paperstage.is-live) {
   .paperstage.is-live .ps-face > .ps-actor[data-size="xl"] {
     width: 80%;
   }
-  /* The ground is wider than the screen: the stage shows its middle, and
-     everything standing on it grows with it. */
+  /* The ground is wider than the screen: the stage shows its middle. A bare
+     flat reaches well up, so a landscape of flats fills the screen; a ground
+     with pictures standing on it widens less, so they stay near the middle,
+     and everything standing on it grows with it. */
   .paperstage.is-live
     .ps-face
     > .ps-actor[data-place^="bottom"][data-size="full"] {
     width: max(100%, calc(var(--ps-stage-h, 100svh) * 1.1));
+  }
+  .paperstage.is-live
+    .ps-face
+    > .ps-actor[data-place^="bottom"][data-size="full"]:has(.ps-actor) {
+    width: max(100%, calc(var(--ps-stage-h, 100svh) * 0.6));
   }
   /* What stands on the ground grows, so the scene reaches up the screen. */
   .paperstage.is-live

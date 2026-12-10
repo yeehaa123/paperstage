@@ -276,6 +276,32 @@ describe("cut-outs", () => {
     );
     expect(high!.bottom).toBeLessThanOrEqual(mid!.top);
   });
+
+  test("on a phone, a ground with pictures on it widens less than a bare flat", async () => {
+    const PIXEL =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+    page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.setContent(
+      `<!doctype html><html><body>${renderPaperstage({
+        title: "Grove",
+        model: parsePaperstage(
+          `# Grove\n\n## Trees\n\n<!-- .actor: id="ground" src="px" place="bottom" size="full" -->\n<!-- .actor: id="tree" src="px" on="ground" place="bottom-left" size="s" -->\n<!-- .actor: id="flat" src="px" place="bottom" size="full" depth="back" -->\n\nTrees.`,
+        ),
+        images: { px: PIXEL },
+      })}</body></html>`,
+    );
+    await page.addScriptTag({ content: script });
+    await page.keyboard.press("End");
+    await page.waitForTimeout(1500);
+    const [ground, flat, stage] = await page.evaluate(() => [
+      document.querySelector('[data-name="ground"]')!.getBoundingClientRect().width,
+      document.querySelector('[data-name="flat"]')!.getBoundingClientRect().width,
+      document.querySelector(".ps-stage")!.getBoundingClientRect().height,
+    ]);
+    // What stands on the ground stays near the middle the stage shows.
+    expect(ground).toBeLessThanOrEqual(stage * 0.6 + 1);
+    expect(flat).toBeGreaterThan(stage);
+  });
 });
 
 describe("printing", () => {
