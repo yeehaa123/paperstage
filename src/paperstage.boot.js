@@ -740,9 +740,266 @@
     ];
   }
 
+  /**
+   * A paperstage kept as one file (Download, behind ⋯): the outline as it was
+   * before it played, the page's styles, this script, and every picture and
+   * font it shows as a data URL, so it opens in any browser with nothing to
+   * load. What cannot be fetched (another site that does not share it, no
+   * connection) keeps its address and shows when there is a connection.
+   */
+  const URL_IN_CSS = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^'")\s]+))\s*\)/g;
+
+  function absolute(url, base) {
+    try {
+      return new URL(url, base).href;
+    } catch {
+      return url;
+    }
+  }
+
+  const escapeAttribute = (text) =>
+    text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+  /** A file name from a title: plain letters and digits, joined by dashes. */
+  function fileName(title) {
+    const slug = title
+      .normalize("NFKD")
+      .replace(/\p{M}/gu, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 80);
+    return `${slug || "paperstage"}.html`;
+  }
+
+  function fetched(url, as) {
+    return fetch(url)
+      .then((response) => (response.ok ? response[as]() : null))
+      .catch(() => null);
+  }
+
+  /** Fetches each address once per file; null for what cannot be fetched. */
+  function dataUrls() {
+    const seen = new Map();
+    return (url) => {
+      if (url.startsWith("data:")) return Promise.resolve(url);
+      if (!seen.has(url))
+        seen.set(
+          url,
+          fetched(url, "blob").then(
+            (blob) =>
+              blob &&
+              new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => resolve(null);
+                reader.readAsDataURL(blob);
+              }),
+          ),
+        );
+      return seen.get(url);
+    };
+  }
+
+  /** Each url() in `css` made absolute, or, with `inline`, a data URL where it can be. */
+  async function cssUrls(css, base, inline) {
+    const found = [...css.matchAll(URL_IN_CSS)];
+    const swaps = await Promise.all(
+      found.map(async (match) => {
+        const url = match[1] ?? match[2] ?? match[3];
+        if (url.startsWith("data:") || url.startsWith("#")) return match[0];
+        const full = absolute(url, base);
+        const data = inline ? await inline(full) : null;
+        return `url("${data ?? full}")`;
+      }),
+    );
+    let at = 0;
+    let out = "";
+    found.forEach((match, i) => {
+      out += css.slice(at, match.index) + swaps[i];
+      at = match.index + match[0].length;
+    });
+    return out + css.slice(at);
+  }
+
+  const unquoted = (text) =>
+    text
+      .trim()
+      .replace(/^["']|["']$/g, "")
+      .toLowerCase();
+
+  /** One font face, as a rule states it and as the page's fonts list it. */
+  function faceKey(family, style, weight, range) {
+    const plain = (text, fallback) =>
+      (text || fallback).toLowerCase().replace(/\s+/g, " ").trim();
+    const w = plain(weight, "400")
+      .replace("normal", "400")
+      .replace("bold", "700");
+    return [
+      unquoted(family),
+      plain(style, "normal"),
+      w,
+      plain(range, "u+0-10ffff").replace(/\s/g, ""),
+    ].join("|");
+  }
+
+  /**
+   * The fonts the paperstage shows: the families its elements compute, and
+   * the faces the browser asked for (a family's other weights and scripts are
+   * left to load from where they are).
+   */
+  function fontsIn(root) {
+    const families = new Set();
+    for (const node of [root, ...root.querySelectorAll("*")])
+      for (const family of getComputedStyle(node).fontFamily.split(","))
+        families.add(unquoted(family));
+    const asked = new Set();
+    if (document.fonts)
+      document.fonts.forEach((face) => {
+        if (face.status !== "unloaded")
+          asked.add(
+            faceKey(face.family, face.style, face.weight, face.unicodeRange),
+          );
+      });
+    return { families, asked };
+  }
+
+  /** One sheet's rules as text: its fonts in use inlined, other addresses absolute, fonts not in use left out. */
+  async function sheetText(rules, base, fonts, inline) {
+    const parts = await Promise.all(
+      [...rules].map(async (rule) => {
+        if (rule instanceof CSSImportRule) {
+          const href = absolute(rule.href, base);
+          const media = rule.media.mediaText;
+          const imported = rule.styleSheet && (await rulesOf(rule.styleSheet));
+          if (!imported)
+            return `@import url("${href}")${media ? ` ${media}` : ""};`;
+          const text = await sheetText(imported, href, fonts, inline);
+          return media ? `@media ${media} {\n${text}\n}` : text;
+        }
+        if (rule instanceof CSSFontFaceRule) {
+          const face = (name) => rule.style.getPropertyValue(name);
+          if (!fonts.families.has(unquoted(face("font-family")))) return "";
+          const asked = fonts.asked.has(
+            faceKey(
+              face("font-family"),
+              face("font-style"),
+              face("font-weight"),
+              face("unicode-range"),
+            ),
+          );
+          return cssUrls(rule.cssText, base, asked ? inline : null);
+        }
+        return cssUrls(rule.cssText, base, null);
+      }),
+    );
+    // An @import kept as one must stay before every other rule.
+    const kept = parts.filter(Boolean);
+    const imports = kept.filter((part) => part.startsWith("@import"));
+    return [...imports, ...kept.filter((part) => !imports.includes(part))].join(
+      "\n",
+    );
+  }
+
+  /** A sheet's rules; another site's sheet read again as text where it is shared, else null. */
+  async function rulesOf(sheet) {
+    try {
+      return sheet.cssRules;
+    } catch {
+      const text = sheet.href ? await fetched(sheet.href, "text") : null;
+      if (text === null) return null;
+      const copy = new CSSStyleSheet();
+      copy.replaceSync(text);
+      return copy.cssRules;
+    }
+  }
+
+  /** Every style on the page, as style elements; a sheet that can be neither read nor fetched stays a link. */
+  async function pageStyles(fonts, inline) {
+    const parts = await Promise.all(
+      [...document.styleSheets].map(async (sheet) => {
+        // An outline's own style travels with its markup.
+        const owner = sheet.ownerNode;
+        if (owner && owner.closest && owner.closest("[data-paperstage]"))
+          return "";
+        const base = sheet.href || document.baseURI;
+        const rules = await rulesOf(sheet);
+        if (!rules)
+          return sheet.href
+            ? `<link rel="stylesheet" href="${escapeAttribute(sheet.href)}">`
+            : "";
+        const media = sheet.media && sheet.media.mediaText;
+        const text = await sheetText(rules, base, fonts, inline);
+        return `<style${media ? ` media="${escapeAttribute(media)}"` : ""}>${text.replace(/<\/style/gi, "<\\/style")}</style>`;
+      }),
+    );
+    return parts.filter(Boolean).join("\n");
+  }
+
+  /** This script's own text, read again from where it came from. */
+  const ownScript = document.currentScript;
+  function scriptText() {
+    if (!ownScript) return Promise.resolve(null);
+    if (ownScript.src) return fetched(ownScript.src, "text");
+    return Promise.resolve(ownScript.textContent);
+  }
+
+  function attributesOf(node) {
+    return [...node.attributes]
+      .map((a) => ` ${a.name}="${escapeAttribute(a.value)}"`)
+      .join("");
+  }
+
+  async function keptFile(player) {
+    const inline = dataUrls();
+    const holder = document.createElement("template");
+    holder.innerHTML = player.pristine;
+    const root = holder.content.firstElementChild;
+    // Asking needs the site it came from.
+    root.removeAttribute("data-paperstage-id");
+    for (const link of root.querySelectorAll("a[href]")) {
+      const href = link.getAttribute("href");
+      if (!href.startsWith("#"))
+        link.setAttribute("href", absolute(href, document.baseURI));
+    }
+    const pictures = Promise.all(
+      [...root.querySelectorAll("img[src]")].map(async (img) => {
+        const src = absolute(img.getAttribute("src"), document.baseURI);
+        img.setAttribute("src", (await inline(src)) ?? src);
+        img.removeAttribute("srcset");
+      }),
+    );
+    const [styles, script] = await Promise.all([
+      pageStyles(fontsIn(player.root), inline),
+      scriptText(),
+      pictures,
+    ]);
+    const title = player.title.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const playing = script
+      ? `\x3cscript>${script.replace(/<\/script/gi, "<\\/script")}</script>`
+      : "";
+    return `<!doctype html>
+<html${attributesOf(document.documentElement)}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<style>html,body{margin:0;height:100%}</style>
+${styles}
+</head>
+<body${attributesOf(document.body)}>
+${root.outerHTML}
+${playing}
+</body>
+</html>
+`;
+  }
+
   class Paperstage {
     constructor(root) {
       this.root = root;
+      // The outline as it was before playing, for Download.
+      this.pristine = root.outerHTML;
       // What the player holds on to outside its own nodes, let go by destroy().
       this.lifetime = new AbortController();
       this.observers = [];
@@ -1657,6 +1914,11 @@
           close(() => this.savePdf()),
           "ps-save-pdf",
         ),
+        button(
+          "Download",
+          close(() => this.download()),
+          "ps-download",
+        ),
       );
       more.append(summary, menu);
       meta.append(more);
@@ -1794,6 +2056,18 @@
     async savePdf() {
       await this.readyPrint();
       window.print();
+    }
+
+    /** Download from the bar: the paperstage as one file that plays with nothing to load. */
+    async download() {
+      const html = await keptFile(this);
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+      link.download = fileName(this.title);
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
     }
 
     /**

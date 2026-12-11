@@ -274,6 +274,10 @@ Press s, or choose "Presenter view" under the bar's ⋯, to open a second window
 
 "Save as PDF" under the bar's ⋯ opens the browser's print dialog; choose "Save as PDF" there. Printing from the browser's own menu does the same. Each side of each screen becomes one 16:9 page (1280 by 720) as it stands at its last beat, with kept layers, threads and the stage's look, followed by a page for each of its details; recalls get no page. The bar does not print. It all happens in the browser: nothing is rendered on a server. Without the script, the outline prints one page per side, with only that side's parts.
 
+### Download
+
+"Download" under the bar's ⋯ saves the paperstage as one `.html` file, named after its title, that plays in any browser without a connection. The file holds the outline as it was before it played, the page's styles, the stage script, every picture as a data URL, and the font faces the stage showed (a family's other weights and scripts keep their address and load when there is a connection). Links in the outline point back to where it came from; asking is left out, since it needs the site. What cannot be fetched, such as a sheet another site does not share, keeps its address. The file can be downloaded again from itself.
+
 ## Stages
 
 A paperstage's `stage` names how it is dressed. A stage is a stylesheet rule, `.paperstage[data-stage="<name>"]`, and its name is any lowercase name (`STAGE_NAME`: a letter, then letters, digits and dashes). The format ships `paper` (also the look of a paperstage that states none), `night`, `dusk` (the blue hour), `theatre` (a paper theatre, light and dark), `riso` (a risograph print), `grocer` (kraft paper, block prints and stamped headings), `noir` (a 1940s picture house in black and white), `cyanotype` (a sun print: pictures exposed white on Prussian blue) and `site` (the site's own colors), and a site's theme may define more. `theatre`, `riso`, `grocer`, `noir` and `cyanotype` are set in their own typefaces (`STAGE_FONTS`, which `renderPage` loads). A paperstage that names a stage its site does not define plays on paper, and the script writes one console warning.
