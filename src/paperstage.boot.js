@@ -996,7 +996,22 @@ ${playing}
 `;
   }
 
-  /** The ways out the page gives (`data-links`): a label and an address each. */
+  /** Whether `href` is the page it is on. */
+  function isHere(href) {
+    try {
+      const url = new URL(href, location.href);
+      return (
+        url.origin === location.origin && url.pathname === location.pathname
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * The ways out the page gives (`data-links`): a label and an address each,
+   * but for the page it is on.
+   */
   function readLinks(root) {
     try {
       const links = JSON.parse(root.dataset.links || "[]");
@@ -1005,12 +1020,43 @@ ${playing}
             (link) =>
               link &&
               typeof link.label === "string" &&
-              typeof link.href === "string",
+              typeof link.href === "string" &&
+              !isHere(link.href),
           )
         : [];
     } catch {
       return [];
     }
+  }
+
+  // A browser that can install the site as an app says so once, early: the
+  // offer is kept for ⋯, in place of the browser's own banner.
+  let installOffer = null;
+  addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    installOffer = event;
+  });
+  addEventListener("appinstalled", () => {
+    installOffer = null;
+  });
+
+  /**
+   * How the site can be installed from here: by the browser's own offer,
+   * by the iPhone's Share menu (which no page can open), or not at all —
+   * on a page that is no app, or already open as one.
+   */
+  function installWay() {
+    if (!document.querySelector('link[rel="manifest"]')) return null;
+    if (
+      matchMedia("(display-mode: standalone)").matches ||
+      navigator.standalone === true
+    )
+      return null;
+    if (installOffer) return "offer";
+    const apple =
+      /iP(hone|ad|od)/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    return apple ? "share" : null;
   }
 
   class Paperstage {
@@ -1020,6 +1066,11 @@ ${playing}
       this.pristine = root.outerHTML;
       // What the player holds on to outside its own nodes, let go by destroy().
       this.lifetime = new AbortController();
+      // The offer to install can come after the bar is drawn.
+      for (const change of ["beforeinstallprompt", "appinstalled"])
+        addEventListener(change, () => this.renderControls(), {
+          signal: this.lifetime.signal,
+        });
       this.observers = [];
       // Pictures readied for print, by their address (see readyPrint).
       this.ready = new Map();
@@ -1851,6 +1902,37 @@ ${playing}
       return label ? `Next: ${label}` : "Next";
     }
 
+    /** ⋯'s way to install the site, where there is one. */
+    installItem(close, button) {
+      const way = installWay();
+      if (way === "offer")
+        return [
+          button(
+            "Install app",
+            close(() => {
+              const offer = installOffer;
+              installOffer = null;
+              offer?.prompt();
+            }),
+            "ps-install",
+          ),
+        ];
+      if (way !== "share") return [];
+      const item = button(
+        "Add to Home Screen",
+        () => {
+          const hint = el(
+            "p",
+            "ps-install-hint",
+            "Tap Share, then Add to Home Screen.",
+          );
+          item.replaceWith(hint);
+        },
+        "ps-install",
+      );
+      return [item];
+    }
+
     renderControls() {
       const controls = this.controls;
       controls.replaceChildren();
@@ -1946,6 +2028,7 @@ ${playing}
           close(() => this.download()),
           "ps-download",
         ),
+        ...this.installItem(close, button),
         ...this.links.map(({ label, href }) => {
           const link = el("a", "ps-more-link", label);
           link.href = href;
