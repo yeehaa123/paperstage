@@ -557,7 +557,7 @@ describe("printing", () => {
     });
   }, 30_000);
 
-  test("the bar keeps to playing: Presenter view and Save as PDF wait behind ⋯", async () => {
+  test("the bar keeps to playing: Presenter view, Save as PDF and Download wait behind ⋯", async () => {
     await load(deck());
     const visible = (label: string) =>
       page.evaluate((text) => {
@@ -575,9 +575,11 @@ describe("printing", () => {
     expect(await visible("Present ▶")).toBe(true);
     expect(await visible("Presenter view")).toBe(false);
     expect(await visible("Save as PDF")).toBe(false);
+    expect(await visible("Download")).toBe(false);
     await page.click('.ps-controls summary[aria-label="More"]');
     expect(await visible("Presenter view")).toBe(true);
     expect(await visible("Save as PDF")).toBe(true);
+    expect(await visible("Download")).toBe(true);
   });
 
   test("the bar has a Save as PDF button that opens the print dialog", async () => {
@@ -715,4 +717,130 @@ describe("a screen without a heading", () => {
     expect(state.headings).toBe(2);
     expect(state.acts).toEqual(['"01 — "', '"02 — "']);
   });
+});
+
+describe("download", () => {
+  // A 1×1 PNG, served as the page's one picture.
+  const PNG = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+    "base64",
+  );
+  const ORIGIN = "http://paperstage.test";
+
+  const served = (): string => {
+    const markup = renderPaperstage({
+      title: "Kept",
+      id: "kept-1",
+      model: parsePaperstage(
+        "# Kept\n\nOpening.\n\n## Picture\n\n![A dot](/dot.png)\n\nA [link](/elsewhere).\n\n## Last\n\nEnd.",
+      ),
+      images: {},
+    });
+    return `<!doctype html><html lang="en" data-theme="dark"><head><title>Site</title>
+<link rel="stylesheet" href="/site.css">
+<script src="/paperstage.js" defer></script>
+</head><body><header>Site chrome</header>${markup}</body></html>`;
+  };
+
+  async function serve(): Promise<void> {
+    page = await browser.newPage({ acceptDownloads: true });
+    await page.route(`${ORIGIN}/**`, (route) => {
+      const path = new URL(route.request().url()).pathname;
+      if (path === "/")
+        return route.fulfill({ contentType: "text/html", body: served() });
+      if (path === "/site.css")
+        return route.fulfill({
+          contentType: "text/css",
+          body: [
+            '@font-face{font-family:"Used";src:url(/used.woff2)}',
+            '@font-face{font-family:"Unused";src:url(/unused.woff2)}',
+            ".paperstage{--site-mark:rgb(1, 2, 3)}",
+            '.paperstage .ps-prose p{font-family:"Used",serif !important}',
+          ].join("\n"),
+        });
+      if (path === "/paperstage.js")
+        return route.fulfill({
+          contentType: "text/javascript",
+          body: script,
+        });
+      if (path.endsWith(".woff2"))
+        return route.fulfill({ contentType: "font/woff2", body: "font" });
+      if (path === "/dot.png")
+        return route.fulfill({ contentType: "image/png", body: PNG });
+      return route.fulfill({ status: 404, body: "" });
+    });
+    await page.goto(`${ORIGIN}/`);
+    await page.waitForFunction(() => (window as any).paperstage);
+  }
+
+  async function download(): Promise<string> {
+    await page.click('.ps-controls summary[aria-label="More"]');
+    const [file] = await Promise.all([
+      page.waitForEvent("download"),
+      page.click(".ps-controls .ps-download"),
+    ]);
+    expect(file.suggestedFilename()).toBe("kept.html");
+    return await Bun.file((await file.path())!).text();
+  }
+
+  test("⋯ saves the paperstage as one file that plays without a connection", async () => {
+    await serve();
+    await page.keyboard.press("ArrowRight");
+    const html = await download();
+
+    expect(html).not.toContain("Site chrome");
+    expect(html).not.toContain('src="/dot.png"');
+    expect(html).toContain("data:image/png;base64,");
+    expect(html).toContain('href="http://paperstage.test/elsewhere"');
+    expect(html).toContain("rgb(1, 2, 3)");
+    // Only the fonts the paperstage shows, carried along.
+    expect(html).toContain("data:font/woff2;base64,");
+    expect(html).not.toContain("Unused");
+    const root = html.match(/<div[^>]*data-paperstage[^>]*>/)![0];
+    expect(root).not.toContain("data-paperstage-id");
+    expect(root).not.toContain("is-live");
+    // The page's style, the bare page's own, and the stage's inside the outline: once each.
+    expect(html.split("<script>")[0]!.match(/<style/g)!.length).toBe(3);
+
+    const offline = await browser.newPage();
+    await offline.route("**/*", (route) => route.abort());
+    await offline.setContent(html);
+    await offline.waitForFunction(() => (window as any).paperstage);
+    const state = await offline.evaluate(() => ({
+      position: (window as any).paperstage.position,
+      theme: document.documentElement.dataset.theme,
+      title: document.title,
+      picture: (document.querySelector(".ps-prose img") as HTMLImageElement)
+        ?.naturalWidth,
+      colour: getComputedStyle(document.querySelector("[data-paperstage]")!)
+        .getPropertyValue("--site-mark")
+        .trim(),
+    }));
+    expect(state).toEqual({
+      position: 0,
+      theme: "dark",
+      title: "Kept",
+      picture: 1,
+      colour: "rgb(1, 2, 3)",
+    });
+    await offline.keyboard.press("ArrowRight");
+    expect(
+      await offline.evaluate(() => (window as any).paperstage.position),
+    ).toBe(1);
+    await offline.close();
+  }, 30_000);
+
+  test("a downloaded file downloads again, whole", async () => {
+    await serve();
+    const first = await download();
+    const again = await browser.newPage({ acceptDownloads: true });
+    await again.route("**/*", (route) => route.abort());
+    await again.setContent(first);
+    await again.waitForFunction(() => (window as any).paperstage);
+    page = again;
+    const second = await download();
+    expect(second).toContain("data:image/png;base64,");
+    expect(second).toContain("rgb(1, 2, 3)");
+    expect(second.length).toBeLessThan(first.length * 1.1);
+  }, 30_000);
 });
