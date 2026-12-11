@@ -5,6 +5,8 @@
  * each piece's art in the stage's inks (`cutoutArt`).
  */
 import { CUTOUT_ART } from "./cutouts-art";
+import { inkSvg } from "./ink";
+import { ONE_INK_STAGES } from "./stages";
 
 /** One drawn piece, and the actor line that puts it on a screen. */
 export interface CutoutPiece {
@@ -43,14 +45,24 @@ export const CUTOUT_SETS: readonly CutoutSet[] = [
   },
 ];
 
-/** The inks a stage's pieces are printed in: its own where it has them, else the night's. */
+const ONE_INK: readonly string[] = ONE_INK_STAGES;
+
+/**
+ * The inks a stage's pieces are printed in: its own where it has them, a
+ * one-ink stage's single ink, else the night's.
+ */
 export function cutoutPalette(stage?: string): string {
-  return stage === "riso" || stage === "theatre" ? stage : "night";
+  return stage === "riso" || stage === "theatre" || (stage !== undefined && ONE_INK.includes(stage)) ? stage : "night";
 }
 
 /** A piece's SVG on `stage`, or undefined for an id that is no piece. */
 export function cutoutArt(id: string, stage?: string): string | undefined {
-  return CUTOUT_ART[cutoutPalette(stage)]?.[id];
+  const palette = cutoutPalette(stage);
+  if (ONE_INK.includes(palette)) {
+    const art = CUTOUT_ART.night?.[id];
+    return art === undefined ? undefined : inkSvg(art, palette);
+  }
+  return CUTOUT_ART[palette]?.[id];
 }
 
 /** Every piece's image id mapped to the URL `url` gives it: an images map for rendering. */

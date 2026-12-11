@@ -43,8 +43,14 @@ export {
   STAGE_NAME,
   PAPERSTAGE_PAPERS,
   PAPERSTAGE_STAGES,
+  PAPERSTAGE_FAMILIES,
+  STAGE_FAMILIES,
+  ONE_INK_STAGES,
+  stageFamily,
+  type PaperstageFamily,
   type PaperstageStage,
 } from "./stages";
+export { inkPixel, inkSvg } from "./ink";
 export {
   paperstageMetadataSchema,
   paperstageStatusSchema,

@@ -5,7 +5,7 @@
  * - Live (.is-live, set by paperstage.js): a lamp-lit paper stage with flats in
  *   depth before it. What stands further back is paler, hazier and smaller,
  *   and follows the eye less. Text is ink on the paper.
- * Its stage (data-stage) dresses it: paper (the default), night, or site,
+ * Its stage (data-stage) dresses it: paper (the default), night, flat, or site,
  * which takes the site's theme colours; a site's theme may define more (the
  * rizom.ai theme defines rizom). The site's fonts are used throughout.
  */
@@ -522,6 +522,51 @@
 }
 .paperstage[data-stage="cyanotype"].is-live .ps-controls {
   color: var(--ps-ink-soft);
+}
+
+/* Pictures served already in a one-ink stage's ink: no live recolor. */
+.paperstage[data-inked] .ps-actor > .ps-body {
+  filter: none;
+}
+
+/* flat: clean and modern. White paper, Paperstage's ink and burnt orange,
+   pictures in a few solid tones with no grain, no lamp and no shadow. Its
+   type is Inter Tight and Inter where the page loads them. */
+.paperstage[data-stage="flat"] {
+  --ps-stage: flat;
+  --ps-motion: smooth;
+  --ps-pushed-back: fade;
+  --ps-paper: #fbfaf6;
+  --ps-lamp: #ffffff;
+  --ps-paper-edge: #f1eee6;
+  --ps-room: #18132a;
+  --ps-ink: #18132a;
+  --ps-ink-soft: #5b556b;
+  --ps-haze: #f4f1ea;
+  --ps-accent: #b8410c;
+  --ps-on-accent: #ffffff;
+  --ps-shadow: rgba(24, 19, 42, 0);
+  --ps-thread: #b8410c;
+  --ps-thread-glow: rgba(184, 65, 12, 0);
+  --ps-thread-straight: #18132a;
+  --ps-thread-straight-glow: rgba(24, 19, 42, 0);
+  --ps-grain: 0;
+  --ps-font-heading: "Inter Tight", system-ui, sans-serif;
+  --ps-font-body: "Inter", system-ui, sans-serif;
+  --ps-slip: #ffffff;
+  --ps-slip-shadow: 0 0 0 1px rgba(24, 19, 42, 0.12);
+}
+.paperstage[data-stage="flat"] :is(.ps-heading, .ps-title-card) .ps-prose :is(h1, h2, h3) {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+/* Flat is flat: no lamp, no vignette. */
+.paperstage[data-stage="flat"] .ps-face,
+.paperstage[data-stage="flat"].is-live .ps-stage {
+  background: var(--ps-paper);
+}
+.paperstage[data-stage="flat"].is-live .ps-stage::after {
+  box-shadow: none;
 }
 
 /* site: the site's own colours, with the same depth and haze. */

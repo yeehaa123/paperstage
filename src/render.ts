@@ -110,6 +110,11 @@ export const renderOptionsSchema = z.object({
   ),
   /** Who made it: a stage may show it above the title. */
   author: z.optional(z.nullable(z.string())),
+  /**
+   * Its pictures come already in a one-ink stage's ink (`inkPixel`), so the
+   * stage's live recolor is left off.
+   */
+  inked: z.optional(z.nullable(z.boolean())),
 });
 export type RenderOptions = z.input<typeof renderOptionsSchema>;
 
@@ -381,7 +386,7 @@ export function renderPaperstage(options: unknown): string {
     return `<div class="paperstage"><style>${paperstageCss}</style><p style="padding:2rem">This paperstage could not be shown.</p></div>`;
   }
   const { title, model, images, stage, id, author } = parsed.data;
-  const { paper } = parsed.data;
+  const { paper, inked } = parsed.data;
   const screens = model.screens
     .flatMap((s, index) => [
       screen(s, title, images, {
@@ -398,6 +403,7 @@ export function renderPaperstage(options: unknown): string {
     "data-title": title,
     "data-stage": stage || undefined,
     "data-paper": paper || undefined,
+    "data-inked": inked === true,
     "data-paperstage-id": id || undefined,
   })}><style>${paperstageCss}</style>${HAZE}<div class="ps-stage">${screens}</div><script type="application/json" class="ps-path">${scriptJson(model.path)}</script></div>`;
 }

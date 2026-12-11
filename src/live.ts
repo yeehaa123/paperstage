@@ -23,6 +23,8 @@ export interface LiveOptions {
   paper?: string;
   /** Image ids the paperstage's actors name, mapped to the URL that shows them. */
   images?: Record<string, string>;
+  /** The images come already in a one-ink stage's ink: no live recolor. */
+  inked?: boolean;
 }
 
 /** What one live rendering shows. */
@@ -61,6 +63,7 @@ export function render(
     ...(stage ? { stage } : {}),
     ...(paper ? { paper } : {}),
     ...(metadata.author ? { author: metadata.author } : {}),
+    ...(options.inked ? { inked: true } : {}),
   });
   const root = container.querySelector("[data-paperstage]");
   const player = root ? playerApi().mount(root, { position }) : null;
