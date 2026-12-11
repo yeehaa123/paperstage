@@ -1481,8 +1481,10 @@ body:has(.paperstage.is-live) {
     border: 0;
     border-radius: 50%;
     font: 1rem/1 var(--ps-font-body);
-    color: var(--ps-paper);
-    background: color-mix(in srgb, var(--ps-room) 70%, transparent);
+    /* Fixed, not the stage's inks: it must show on any stage, dark or light. */
+    color: #fff;
+    background: rgb(0 0 0 / 0.5);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35);
     cursor: pointer;
   }
 }
