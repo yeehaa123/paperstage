@@ -135,7 +135,9 @@
 :root[data-theme="dark"] .paperstage[data-stage="theatre"] .ps-prose code {
   color: #ffb399;
 }
-:root[data-theme="dark"] .paperstage[data-stage="theatre"].is-live .ps-controls {
+:root[data-theme="dark"]
+  .paperstage[data-stage="theatre"].is-live
+  .ps-controls {
   color: var(--ps-ink-soft);
 }
 
@@ -218,7 +220,10 @@
   :root:not([data-theme="light"]) .paperstage[data-stage="riso"] .ps-actor img {
     mix-blend-mode: screen;
   }
-  :root:not([data-theme="light"]) .paperstage[data-stage="riso"] .ps-prose code {
+  :root:not([data-theme="light"])
+    .paperstage[data-stage="riso"]
+    .ps-prose
+    code {
     color: #5cc8ff;
   }
   :root:not([data-theme="light"])
@@ -339,15 +344,26 @@
   --ps-font-body: "Archivo Narrow", "Arial Narrow", sans-serif;
   /* A shelf label: white card, a punched hole at its left end. */
   --ps-slip:
-    radial-gradient(circle at 0.75em 50%, var(--ps-paper) 0.2em, #6b5236 0.24em, transparent 0.27em),
+    radial-gradient(
+      circle at 0.75em 50%,
+      var(--ps-paper) 0.2em,
+      #6b5236 0.24em,
+      transparent 0.27em
+    ),
     #fbf6ea;
   --ps-slip-shadow: 0.1em 0.16em 0 rgba(43, 31, 20, 0.3);
 }
 .paperstage[data-stage="grocer"] .ps-block .ps-body,
-.paperstage[data-stage="grocer"].is-live .ps-curtain .ps-prose > :is(p, ul, ol) {
+.paperstage[data-stage="grocer"].is-live
+  .ps-curtain
+  .ps-prose
+  > :is(p, ul, ol) {
   padding-left: 1.7em;
 }
-.paperstage[data-stage="grocer"] :is(.ps-heading, .ps-title-card, .ps-curtain) .ps-prose :is(h1, h2, h3) {
+.paperstage[data-stage="grocer"]
+  :is(.ps-heading, .ps-title-card, .ps-curtain)
+  .ps-prose
+  :is(h1, h2, h3) {
   color: var(--ps-accent);
   font-weight: 800;
   text-transform: uppercase;
@@ -356,21 +372,34 @@
 }
 /* Headings are stamped: a red frame round them, ink a little uneven, the
    stamp put down at a slant. */
-.paperstage[data-stage="grocer"].is-live :is(.ps-heading .ps-body, .ps-curtain .ps-prose > h1) {
+.paperstage[data-stage="grocer"].is-live
+  :is(.ps-heading .ps-body, .ps-curtain .ps-prose > h1) {
   width: fit-content;
   padding: 0.14em 0.32em 0.1em;
   border: 0.07em solid var(--ps-accent);
   border-radius: 0.08em;
   mix-blend-mode: multiply;
   rotate: -1.6deg;
-  -webkit-mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0, 0, 0, 0.78) 100%);
-  mask-image: radial-gradient(circle at 30% 40%, #000 55%, rgba(0, 0, 0, 0.78) 100%);
+  -webkit-mask-image: radial-gradient(
+    circle at 30% 40%,
+    #000 55%,
+    rgba(0, 0, 0, 0.78) 100%
+  );
+  mask-image: radial-gradient(
+    circle at 30% 40%,
+    #000 55%,
+    rgba(0, 0, 0, 0.78) 100%
+  );
 }
 .paperstage[data-stage="grocer"].is-live .ps-heading .ps-body {
   background: none;
   box-shadow: none;
 }
-.paperstage[data-stage="grocer"].is-live .ps-heading .ps-body .ps-prose :is(h1, h2, h3) {
+.paperstage[data-stage="grocer"].is-live
+  .ps-heading
+  .ps-body
+  .ps-prose
+  :is(h1, h2, h3) {
   border: 0;
 }
 .paperstage[data-stage="grocer"] .ps-actor img {
@@ -423,18 +452,23 @@
   --ps-font-body: "Special Elite", "Courier New", monospace;
   --ps-slip: #ebe3cf;
   --ps-slip-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.4),
-    0 1em 1.6em -0.8em rgba(0, 0, 0, 0.9);
+    0 0 0 1px rgba(0, 0, 0, 0.4), 0 1em 1.6em -0.8em rgba(0, 0, 0, 0.9);
 }
 /* Typed words on a strip read in black. */
 .paperstage[data-stage="noir"] .ps-block:not(.ps-heading) .ps-body,
 .paperstage[data-stage="noir"].is-live .ps-curtain .ps-prose > :is(p, ul, ol) {
   color: #1b1a17;
 }
-.paperstage[data-stage="noir"] .ps-block:not(.ps-heading) .ps-body :is(em, strong, a) {
+.paperstage[data-stage="noir"]
+  .ps-block:not(.ps-heading)
+  .ps-body
+  :is(em, strong, a) {
   color: #9e1f1f;
 }
-.paperstage[data-stage="noir"] :is(.ps-heading, .ps-title-card) .ps-prose :is(h1, h2, h3) {
+.paperstage[data-stage="noir"]
+  :is(.ps-heading, .ps-title-card)
+  .ps-prose
+  :is(h1, h2, h3) {
   font-weight: 400;
   letter-spacing: 0.04em;
   text-shadow: 0 0 0.6em rgba(0, 0, 0, 0.9);
@@ -455,7 +489,12 @@
       rgba(255, 248, 228, 0) 0 2.6cqh,
       rgba(255, 248, 228, 0.07) 2.6cqh 5.2cqh
     ),
-    radial-gradient(ellipse 70% 80% at 72% 30%, #3b382f 0%, #1c1b1d 55%, #0d0c0e 100%);
+    radial-gradient(
+      ellipse 70% 80% at 72% 30%,
+      #3b382f 0%,
+      #1c1b1d 55%,
+      #0d0c0e 100%
+    );
 }
 .paperstage[data-stage="noir"].is-live .ps-controls {
   color: var(--ps-ink-soft);
@@ -489,21 +528,32 @@
   --ps-font-body: "Work Sans", system-ui, sans-serif;
   --ps-slip: #f6f3ea;
   --ps-slip-shadow:
-    0 0 0 1px rgba(18, 55, 102, 0.35),
-    0 0.6em 1.2em -0.7em rgba(4, 16, 36, 0.6);
+    0 0 0 1px rgba(18, 55, 102, 0.35), 0 0.6em 1.2em -0.7em rgba(4, 16, 36, 0.6);
 }
 .paperstage[data-stage="cyanotype"] .ps-block:not(.ps-heading) .ps-body,
-.paperstage[data-stage="cyanotype"].is-live .ps-curtain .ps-prose > :is(p, ul, ol) {
+.paperstage[data-stage="cyanotype"].is-live
+  .ps-curtain
+  .ps-prose
+  > :is(p, ul, ol) {
   color: #163f73;
 }
-.paperstage[data-stage="cyanotype"] .ps-block:not(.ps-heading) .ps-body :is(em, strong, a) {
+.paperstage[data-stage="cyanotype"]
+  .ps-block:not(.ps-heading)
+  .ps-body
+  :is(em, strong, a) {
   color: #0d2f5c;
 }
-.paperstage[data-stage="cyanotype"] :is(.ps-heading, .ps-title-card) .ps-prose :is(h1, h2, h3) {
+.paperstage[data-stage="cyanotype"]
+  :is(.ps-heading, .ps-title-card)
+  .ps-prose
+  :is(h1, h2, h3) {
   font-weight: 600;
   letter-spacing: -0.005em;
 }
-.paperstage[data-stage="cyanotype"] :is(.ps-heading, .ps-title-card) .ps-prose :is(em) {
+.paperstage[data-stage="cyanotype"]
+  :is(.ps-heading, .ps-title-card)
+  .ps-prose
+  :is(em) {
   color: var(--ps-accent);
 }
 /* Light prints white on the blue, dark leaves it blue: each picture is
@@ -517,8 +567,12 @@
 /* Brushed-on paper: darker where the coat was thick, ragged at the edge. */
 .paperstage[data-stage="cyanotype"] .ps-face,
 .paperstage[data-stage="cyanotype"].is-live .ps-stage {
-  background:
-    radial-gradient(ellipse 90% 70% at 40% 35%, #26599a 0%, #1c4a86 45%, #143a6d 100%);
+  background: radial-gradient(
+    ellipse 90% 70% at 40% 35%,
+    #26599a 0%,
+    #1c4a86 45%,
+    #143a6d 100%
+  );
 }
 .paperstage[data-stage="cyanotype"].is-live .ps-controls {
   color: var(--ps-ink-soft);
@@ -556,7 +610,10 @@
   --ps-slip: #ffffff;
   --ps-slip-shadow: 0 0 0 1px rgba(24, 19, 42, 0.12);
 }
-.paperstage[data-stage="flat"] :is(.ps-heading, .ps-title-card) .ps-prose :is(h1, h2, h3) {
+.paperstage[data-stage="flat"]
+  :is(.ps-heading, .ps-title-card)
+  .ps-prose
+  :is(h1, h2, h3) {
   font-weight: 800;
   letter-spacing: -0.035em;
 }
@@ -850,11 +907,23 @@
   );
   border-radius: 2px;
 }
-.paperstage.is-live .ps-curtain .ps-anchor[data-place$="right"] .ps-prose > :is(p, ul, ol) {
+.paperstage.is-live
+  .ps-curtain
+  .ps-anchor[data-place$="right"]
+  .ps-prose
+  > :is(p, ul, ol) {
   margin-left: auto;
   margin-right: -0.6em;
 }
-.paperstage.is-live .ps-curtain .ps-anchor:is([data-place="top"], [data-place="center"], [data-place="bottom"]) .ps-prose > :is(p, ul, ol) {
+.paperstage.is-live
+  .ps-curtain
+  .ps-anchor:is(
+    [data-place="top"],
+    [data-place="center"],
+    [data-place="bottom"]
+  )
+  .ps-prose
+  > :is(p, ul, ol) {
   margin-left: auto;
   margin-right: auto;
 }
@@ -1390,6 +1459,34 @@ body:has(.paperstage.is-live) {
   opacity: 1;
 }
 
+/* The way back to reading while presenting on a touch screen, which has no
+   hover to bring the bar back; the hidden bar takes no taps meanwhile. */
+.paperstage .ps-exit {
+  display: none;
+}
+@media (pointer: coarse) {
+  .paperstage.is-live[data-mode="present"] .ps-controls {
+    visibility: hidden;
+  }
+  .paperstage.is-live[data-mode="present"] .ps-exit {
+    position: fixed;
+    top: max(0.75rem, env(safe-area-inset-top));
+    right: max(0.75rem, env(safe-area-inset-right));
+    z-index: 101;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    font: 1rem/1 var(--ps-font-body);
+    color: var(--ps-paper);
+    background: color-mix(in srgb, var(--ps-room) 70%, transparent);
+    cursor: pointer;
+  }
+}
+
 .paperstage .ps-controls > div {
   display: flex;
   align-items: center;
@@ -1442,6 +1539,28 @@ body:has(.paperstage.is-live) {
   border-radius: 0.25rem;
   white-space: nowrap;
 }
+.paperstage .ps-controls .ps-install-hint {
+  margin: 0;
+  padding: 0.55rem 0.7rem;
+  max-width: 14rem;
+  white-space: normal;
+  opacity: 0.85;
+}
+.paperstage .ps-controls .ps-more-menu a {
+  color: inherit;
+  text-decoration: none;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.25rem;
+  white-space: nowrap;
+}
+.paperstage .ps-controls .ps-more-menu a:first-of-type {
+  margin-top: 0.3rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.paperstage .ps-controls .ps-more-menu a:hover,
+.paperstage .ps-controls .ps-more-menu a:focus-visible,
 .paperstage .ps-controls .ps-more-menu button:hover,
 .paperstage .ps-controls .ps-more-menu button:focus-visible {
   background: color-mix(in srgb, currentColor 14%, transparent);
@@ -1642,7 +1761,9 @@ body:has(.paperstage.is-live) {
     width: max(100%, calc(var(--ps-stage-h, 100svh) * 0.6));
   }
   /* A sky widens more than a flat, so it reaches down to the scenery. */
-  .paperstage.is-live .ps-face > .ps-actor[data-place^="top"][data-size="full"] {
+  .paperstage.is-live
+    .ps-face
+    > .ps-actor[data-place^="top"][data-size="full"] {
     width: max(100%, calc(var(--ps-stage-h, 100svh) * 1.5));
   }
   /* What stands on the ground grows, so the scene reaches up the screen. */
@@ -1907,6 +2028,8 @@ body:has(.paperstage.is-live) {
   --ps-grain-blend: screen;
 }
 /* On dark card the bar is written in the paper's soft ink, as at night. */
-:root .paperstage:is([data-paper="black"], [data-paper="indigo"]).is-live .ps-controls {
+:root
+  .paperstage:is([data-paper="black"], [data-paper="indigo"]).is-live
+  .ps-controls {
   color: var(--ps-ink-soft);
 }

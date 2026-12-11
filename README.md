@@ -157,17 +157,17 @@ Sizes are a share of the stage's width: 8, 14, 24, 36, 52 and 100%; on a portrai
 
 `.place` and `.actor` take these; `.thread` takes `beat`, `leave`, `keep` and `id`.
 
-| Attribute | Values                                                                                                                                                                            | Default                                    |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| `place`   | `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right` (or the bare word)                                                             | `center`                                   |
-| `beat`    | a whole number: the press it comes on at (0 comes with the screen)                                                                                                                | `0`                                        |
-| `leave`   | a whole number: the beat it goes at                                                                                                                                               | stays                                      |
-| `enter`   | a move (see below)                                                                                                                                                                | a slide from its edge                      |
-| `exit`    | a move, played in reverse                                                                                                                                                         | `enter` reversed, else a slide to its edge |
-| `from`    | `left`, `right`, `top`, `bottom`: the edge the default slide comes from                                                                                                           | its place's edge                           |
-| `keep`    | a switch: it stays through the next screens until removed, its `leave`, or a `clear`                                                                                              | off                                        |
-| `depth`   | `far`, `back`, `middle`, `near`, `front`: a layer stands behind every layer of a nearer depth; `far` and `back` pictures stand in the stage's air (`--ps-haze`), paler and softer, except a sky (a `full` picture at the top)  | `middle`                                   |
-| `id`      | a name, for `.remove`, `.thread` and `on`                                                                                                                                         | none                                       |
+| Attribute | Values                                                                                                                                                                                                                        | Default                                    |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `place`   | `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right` (or the bare word)                                                                                                         | `center`                                   |
+| `beat`    | a whole number: the press it comes on at (0 comes with the screen)                                                                                                                                                            | `0`                                        |
+| `leave`   | a whole number: the beat it goes at                                                                                                                                                                                           | stays                                      |
+| `enter`   | a move (see below)                                                                                                                                                                                                            | a slide from its edge                      |
+| `exit`    | a move, played in reverse                                                                                                                                                                                                     | `enter` reversed, else a slide to its edge |
+| `from`    | `left`, `right`, `top`, `bottom`: the edge the default slide comes from                                                                                                                                                       | its place's edge                           |
+| `keep`    | a switch: it stays through the next screens until removed, its `leave`, or a `clear`                                                                                                                                          | off                                        |
+| `depth`   | `far`, `back`, `middle`, `near`, `front`: a layer stands behind every layer of a nearer depth; `far` and `back` pictures stand in the stage's air (`--ps-haze`), paler and softer, except a sky (a `full` picture at the top) | `middle`                                   |
+| `id`      | a name, for `.remove`, `.thread` and `on`                                                                                                                                                                                     | none                                       |
 
 A place's edge: the left corners and `left` slide from the left, the right ones from the right, `top` from the top, and `center` and the bottom row rise from the bottom. A screen has as many beats as its highest `beat`, `leave` or remove `beat`; each press of → plays the next one. At one place, the newest screen's layers stand in front and earlier ones step back.
 
@@ -277,6 +277,12 @@ Press s, or choose "Presenter view" under the bar's ⋯, to open a second window
 ### Download
 
 "Download" under the bar's ⋯ saves the paperstage as one `.html` file, named after its title, that plays in any browser without a connection. The file holds the outline as it was before it played, the page's styles, the stage script, every picture as a data URL, and the font faces the stage showed (a family's other weights and scripts keep their address and load when there is a connection). Links in the outline point back to where it came from; asking is left out, since it needs the site. What cannot be fetched, such as a sheet another site does not share, keeps its address. The file can be downloaded again from itself.
+
+### Ways out
+
+A page can give the player ways out, such as its site's gallery, with `links` (a label and an address each) when it renders: they sit under ⋯, so a reader in an installed app, with no back button or address bar, is never stuck. A downloaded file leaves them out. Presenting on a touch screen hides the bar and has no key to leave by, so a ✕ stays in a top corner there and leads back to reading; the hidden bar takes no taps meanwhile.
+
+On a page that is an installable site (it links a web app manifest) and is not already open as an app, ⋯ also offers to install it: "Install app" where the browser makes the offer (Chrome, Edge and others; the player keeps it in place of the browser's banner), and "Add to Home Screen" on an iPhone or iPad, which lets no page install and is told how instead. A link to the page it is on is left out.
 
 ## Stages
 

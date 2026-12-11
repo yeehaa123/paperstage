@@ -955,8 +955,9 @@
     const holder = document.createElement("template");
     holder.innerHTML = player.pristine;
     const root = holder.content.firstElementChild;
-    // Asking needs the site it came from.
+    // Asking and the page's own links need the site it came from.
     root.removeAttribute("data-paperstage-id");
+    root.removeAttribute("data-links");
     for (const link of root.querySelectorAll("a[href]")) {
       const href = link.getAttribute("href");
       if (!href.startsWith("#"))
@@ -995,6 +996,69 @@ ${playing}
 `;
   }
 
+  /** Whether `href` is the page it is on. */
+  function isHere(href) {
+    try {
+      const url = new URL(href, location.href);
+      return (
+        url.origin === location.origin && url.pathname === location.pathname
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * The ways out the page gives (`data-links`): a label and an address each,
+   * but for the page it is on.
+   */
+  function readLinks(root) {
+    try {
+      const links = JSON.parse(root.dataset.links || "[]");
+      return Array.isArray(links)
+        ? links.filter(
+            (link) =>
+              link &&
+              typeof link.label === "string" &&
+              typeof link.href === "string" &&
+              !isHere(link.href),
+          )
+        : [];
+    } catch {
+      return [];
+    }
+  }
+
+  // A browser that can install the site as an app says so once, early: the
+  // offer is kept for ⋯, in place of the browser's own banner.
+  let installOffer = null;
+  addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    installOffer = event;
+  });
+  addEventListener("appinstalled", () => {
+    installOffer = null;
+  });
+
+  /**
+   * How the site can be installed from here: by the browser's own offer,
+   * by the iPhone's Share menu (which no page can open), or not at all —
+   * on a page that is no app, or already open as one.
+   */
+  function installWay() {
+    if (!document.querySelector('link[rel="manifest"]')) return null;
+    if (
+      matchMedia("(display-mode: standalone)").matches ||
+      navigator.standalone === true
+    )
+      return null;
+    if (installOffer) return "offer";
+    const apple =
+      /iP(hone|ad|od)/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    return apple ? "share" : null;
+  }
+
   class Paperstage {
     constructor(root) {
       this.root = root;
@@ -1002,10 +1066,16 @@ ${playing}
       this.pristine = root.outerHTML;
       // What the player holds on to outside its own nodes, let go by destroy().
       this.lifetime = new AbortController();
+      // The offer to install can come after the bar is drawn.
+      for (const change of ["beforeinstallprompt", "appinstalled"])
+        addEventListener(change, () => this.renderControls(), {
+          signal: this.lifetime.signal,
+        });
       this.observers = [];
       // Pictures readied for print, by their address (see readyPrint).
       this.ready = new Map();
       this.title = root.dataset.title || document.title;
+      this.links = readLinks(root);
       const switches = readSwitches(root);
       this.dark = switches.dark;
       this.fade = switches.fade;
@@ -1244,6 +1314,14 @@ ${playing}
       this.controls = el("nav", "ps-controls");
       this.controls.setAttribute("aria-label", "Paperstage controls");
       this.root.append(this.controls);
+      // Presenting on a touch screen hides the bar and has no key to leave
+      // by: this stays in view, and leads back to reading.
+      this.exit = el("button", "ps-exit", "✕");
+      this.exit.type = "button";
+      this.exit.setAttribute("aria-label", "Back to reading");
+      this.exit.title = "Back to reading";
+      this.exit.addEventListener("click", () => this.setMode("reading"));
+      this.root.append(this.exit);
       const controlsSize = new ResizeObserver(() => {
         this.root.style.setProperty(
           "--ps-controls-height",
@@ -1824,6 +1902,37 @@ ${playing}
       return label ? `Next: ${label}` : "Next";
     }
 
+    /** ⋯'s way to install the site, where there is one. */
+    installItem(close, button) {
+      const way = installWay();
+      if (way === "offer")
+        return [
+          button(
+            "Install app",
+            close(() => {
+              const offer = installOffer;
+              installOffer = null;
+              offer?.prompt();
+            }),
+            "ps-install",
+          ),
+        ];
+      if (way !== "share") return [];
+      const item = button(
+        "Add to Home Screen",
+        () => {
+          const hint = el(
+            "p",
+            "ps-install-hint",
+            "Tap Share, then Add to Home Screen.",
+          );
+          item.replaceWith(hint);
+        },
+        "ps-install",
+      );
+      return [item];
+    }
+
     renderControls() {
       const controls = this.controls;
       controls.replaceChildren();
@@ -1919,6 +2028,12 @@ ${playing}
           close(() => this.download()),
           "ps-download",
         ),
+        ...this.installItem(close, button),
+        ...this.links.map(({ label, href }) => {
+          const link = el("a", "ps-more-link", label);
+          link.href = href;
+          return link;
+        }),
       );
       more.append(summary, menu);
       meta.append(more);
@@ -2395,6 +2510,7 @@ ${playing}
       for (const observer of this.observers) observer.disconnect();
       this.observers = [];
       this.controls.remove();
+      this.exit.remove();
       this.clearPrint();
       this.closePresenter();
       this.root.classList.remove("is-live");

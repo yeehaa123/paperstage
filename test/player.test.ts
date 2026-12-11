@@ -844,3 +844,181 @@ describe("download", () => {
     expect(second.length).toBeLessThan(first.length * 1.1);
   }, 30_000);
 });
+
+describe("ways out", () => {
+  const deck = (links?: { label: string; href: string }[]): string =>
+    renderPaperstage({
+      title: "Out",
+      model: parsePaperstage("# Out\n\nOpening.\n\n## Second\n\nTwo."),
+      images: {},
+      ...(links && { links }),
+    });
+
+  async function onPhone(markup: string): Promise<void> {
+    const context = await browser.newContext({
+      hasTouch: true,
+      isMobile: true,
+      viewport: { width: 390, height: 844 },
+    });
+    page = await context.newPage();
+    await page.setContent(`<!doctype html><html><body>${markup}</body></html>`);
+    await page.addScriptTag({ content: script });
+  }
+
+  test("on a touch screen, presenting shows a way back to reading, and the hidden bar takes no taps", async () => {
+    await onPhone(deck());
+    const exit = page.locator(".ps-exit");
+    expect(await exit.isVisible()).toBe(false);
+    await page.evaluate(() => (window as any).paperstage.setMode("present"));
+    expect(await exit.isVisible()).toBe(true);
+    expect(
+      await page.evaluate(
+        () =>
+          getComputedStyle(document.querySelector(".ps-controls")!).visibility,
+      ),
+    ).toBe("hidden");
+    await exit.tap();
+    expect(await page.evaluate(() => (window as any).paperstage.mode)).toBe(
+      "reading",
+    );
+    expect(await page.evaluate(() => (window as any).paperstage.position)).toBe(
+      0,
+    );
+  });
+
+  test("with a mouse, presenting keeps the room's screen clean", async () => {
+    await load(deck());
+    await page.evaluate(() => (window as any).paperstage.setMode("present"));
+    expect(await page.locator(".ps-exit").isVisible()).toBe(false);
+  });
+
+  test("the links its page gives sit under ⋯", async () => {
+    await load(
+      deck([
+        { label: "Gallery", href: "/paperstages" },
+        { label: "Home", href: "/" },
+      ]),
+    );
+    await page.click('.ps-controls summary[aria-label="More"]');
+    const links = await page.evaluate(() =>
+      [...document.querySelectorAll(".ps-more-menu a")].map((a) => [
+        a.textContent,
+        a.getAttribute("href"),
+        (a as HTMLElement).checkVisibility(),
+      ]),
+    );
+    expect(links).toEqual([
+      ["Gallery", "/paperstages", true],
+      ["Home", "/", true],
+    ]);
+  });
+
+  test("a page with no links has none under ⋯", async () => {
+    await load(deck());
+    expect(await page.locator(".ps-more-menu a").count()).toBe(0);
+  });
+});
+
+describe("installing from ⋯", () => {
+  const deck = (): string =>
+    renderPaperstage({
+      title: "Kept",
+      model: parsePaperstage("# Kept\n\nOpening.\n\n## Second\n\nTwo."),
+      images: {},
+    });
+
+  async function on(options: {
+    manifest: boolean;
+    userAgent?: string;
+    touch?: boolean;
+  }): Promise<void> {
+    const context = await browser.newContext({
+      ...(options.userAgent && { userAgent: options.userAgent }),
+      ...(options.touch && { hasTouch: true, isMobile: true }),
+    });
+    page = await context.newPage();
+    await page.setContent(
+      `<!doctype html><html><head>${options.manifest ? '<link rel="manifest" href="/site.webmanifest">' : ""}</head><body>${deck()}</body></html>`,
+    );
+    await page.addScriptTag({ content: script });
+    await page.click('.ps-controls summary[aria-label="More"]');
+  }
+
+  const items = (): Promise<string[]> =>
+    page.evaluate(() =>
+      [...document.querySelectorAll(".ps-more-menu > *")].map(
+        (item) => item.textContent ?? "",
+      ),
+    );
+
+  test("offers the browser's own install where it has one", async () => {
+    await on({ manifest: true });
+    expect(await items()).not.toContain("Install app");
+    await page.evaluate(() => {
+      const offer = new Event("beforeinstallprompt", { cancelable: true });
+      Object.assign(offer, {
+        prompt: () => {
+          (window as any).prompted = true;
+          return Promise.resolve();
+        },
+      });
+      dispatchEvent(offer);
+    });
+    await page.click('.ps-controls summary[aria-label="More"]');
+    expect(await items()).toContain("Install app");
+    await page.click(".ps-install");
+    expect(await page.evaluate(() => (window as any).prompted)).toBe(true);
+  });
+
+  test("on an iPhone, which lets no page install, says how", async () => {
+    await on({
+      manifest: true,
+      touch: true,
+      userAgent:
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    });
+    expect(await items()).toContain("Add to Home Screen");
+    await page.click(".ps-install");
+    expect(await page.locator(".ps-install-hint").textContent()).toContain(
+      "Add to Home Screen",
+    );
+  });
+
+  test("on a page that is no app, offers no install", async () => {
+    await on({
+      manifest: false,
+      userAgent:
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    });
+    expect(await page.locator(".ps-install").count()).toBe(0);
+  });
+});
+
+describe("the page's links", () => {
+  test("leave out the page they are on", async () => {
+    page = await browser.newPage();
+    await page.route("http://paperstage.test/**", (route) =>
+      route.fulfill({
+        contentType: "text/html",
+        body: `<!doctype html><html><body>${renderPaperstage({
+          title: "Home",
+          model: parsePaperstage("# Home\n\nOpening.\n\n## Second\n\nTwo."),
+          images: {},
+          links: [
+            { label: "Gallery", href: "/paperstages" },
+            { label: "Home", href: "/" },
+          ],
+        })}</body></html>`,
+      }),
+    );
+    await page.goto("http://paperstage.test/");
+    await page.addScriptTag({ content: script });
+    expect(
+      await page.evaluate(() =>
+        [...document.querySelectorAll(".ps-more-menu a")].map(
+          (a) => a.textContent,
+        ),
+      ),
+    ).toEqual(["Gallery"]);
+  });
+});

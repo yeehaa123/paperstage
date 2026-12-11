@@ -1,7 +1,11 @@
 import { describe, expect, it } from "bun:test";
 import { parsePaperstage } from "../src/parse";
 import { renderPaperstage } from "../src/render";
-import { PAPERSTAGE_PAPERS, PAPERSTAGE_STAGES, STAGE_FONTS } from "../src/stages";
+import {
+  PAPERSTAGE_PAPERS,
+  PAPERSTAGE_STAGES,
+  STAGE_FONTS,
+} from "../src/stages";
 import css from "../src/paperstage.css" with { type: "text" };
 
 const BODY = `# Title
@@ -81,7 +85,9 @@ describe("the paperstage outline", () => {
     expect(html).not.toContain("javascript:");
     const unread = render({
       title: "Title",
-      model: parsePaperstage('## One\n\n<!-- .actor: src="missing-image" -->\n'),
+      model: parsePaperstage(
+        '## One\n\n<!-- .actor: src="missing-image" -->\n',
+      ),
     });
     expect(unread).not.toContain("<img");
   });
@@ -128,17 +134,40 @@ describe("the paperstage outline", () => {
 
   it("plays on its stage's paper, or on the paper it names", () => {
     expect(rootOf(html)).not.toContain("data-paper=");
-    const kraft = render({ title: "T", model: parsePaperstage(BODY), paper: "kraft" });
+    const kraft = render({
+      title: "T",
+      model: parsePaperstage(BODY),
+      paper: "kraft",
+    });
     expect(rootOf(kraft)).toContain('data-paper="kraft"');
-    const malformed = render({ title: "T", model: parsePaperstage(BODY), paper: "Brown Bag" });
+    const malformed = render({
+      title: "T",
+      model: parsePaperstage(BODY),
+      paper: "Brown Bag",
+    });
     expect(rootOf(malformed)).not.toContain("data-paper=");
   });
 
   it("ships papers that set the paper, its air and an ink that reads on it", () => {
-    expect([...PAPERSTAGE_PAPERS]).toEqual(["cream", "white", "kraft", "black", "indigo"]);
+    expect([...PAPERSTAGE_PAPERS]).toEqual([
+      "cream",
+      "white",
+      "kraft",
+      "black",
+      "indigo",
+    ]);
     for (const paper of PAPERSTAGE_PAPERS) {
-      const rule = new RegExp(`\\.paperstage\\[data-paper="${paper}"\\][^{]*\\{([^}]*)\\}`).exec(css)?.[1] ?? "";
-      for (const token of ["--ps-paper:", "--ps-paper-edge:", "--ps-haze:", "--ps-ink:", "--ps-ink-soft:"])
+      const rule =
+        new RegExp(
+          `\\.paperstage\\[data-paper="${paper}"\\][^{]*\\{([^}]*)\\}`,
+        ).exec(css)?.[1] ?? "";
+      for (const token of [
+        "--ps-paper:",
+        "--ps-paper-edge:",
+        "--ps-haze:",
+        "--ps-ink:",
+        "--ps-ink-soft:",
+      ])
         expect(rule).toContain(token);
     }
   });
@@ -146,8 +175,17 @@ describe("the paperstage outline", () => {
   it("ships a grocer's counter, a picture house and a sun print, each in its own colours and type", () => {
     for (const stage of ["grocer", "noir", "cyanotype"]) {
       expect<string[]>([...PAPERSTAGE_STAGES]).toContain(stage);
-      const rule = new RegExp(`\\.paperstage\\[data-stage="${stage}"\\] \\{([^}]*)\\}`).exec(css)?.[1] ?? "";
-      for (const token of ["--ps-paper:", "--ps-ink:", "--ps-accent:", "--ps-slip:", "--ps-font-heading:"])
+      const rule =
+        new RegExp(
+          `\\.paperstage\\[data-stage="${stage}"\\] \\{([^}]*)\\}`,
+        ).exec(css)?.[1] ?? "";
+      for (const token of [
+        "--ps-paper:",
+        "--ps-ink:",
+        "--ps-accent:",
+        "--ps-slip:",
+        "--ps-font-heading:",
+      ])
         expect(rule).toContain(token);
       expect(STAGE_FONTS[stage]).toStartWith("https://fonts.googleapis.com/");
     }
@@ -246,8 +284,20 @@ describe("layers in depth", () => {
 <!-- .actor: src="hedge" place="bottom" size="full" depth="near" -->
 <!-- .actor: src="grass" place="bottom" size="full" depth="front" -->
 `;
-  const images = { sky: "f.png", range: "a.png", hills: "b.png", house: "c.png", hedge: "d.png", grass: "e.png" };
-  const page = render({ title: "T", model: parsePaperstage(LAYERED), images, stage: "theatre" });
+  const images = {
+    sky: "f.png",
+    range: "a.png",
+    hills: "b.png",
+    house: "c.png",
+    hedge: "d.png",
+    grass: "e.png",
+  };
+  const page = render({
+    title: "T",
+    model: parsePaperstage(LAYERED),
+    images,
+    stage: "theatre",
+  });
 
   it("stands a layer at any of five depths, far to front", () => {
     for (const depth of ["far", "back", "near", "front"])
@@ -259,10 +309,16 @@ describe("layers in depth", () => {
     expect(page).toMatch(/<filter id="ps-haze-far"/);
     expect(page).toMatch(/<filter id="ps-haze-back"/);
     expect(page).toMatch(/<filter id="ps-sunprint"/);
-    const img = (src: string): string => new RegExp(`<img src="${src}"[^>]*>`).exec(page)?.[0] ?? "";
-    expect(img("a.png")).toContain('style="filter:url(#ps-haze-far);--ps-air:0.55"');
-    expect(img("b.png")).toContain('style="filter:url(#ps-haze-back);--ps-air:0.3"');
-    for (const clear of ["c.png", "d.png", "e.png"]) expect(img(clear)).not.toContain("filter");
+    const img = (src: string): string =>
+      new RegExp(`<img src="${src}"[^>]*>`).exec(page)?.[0] ?? "";
+    expect(img("a.png")).toContain(
+      'style="filter:url(#ps-haze-far);--ps-air:0.55"',
+    );
+    expect(img("b.png")).toContain(
+      'style="filter:url(#ps-haze-back);--ps-air:0.3"',
+    );
+    for (const clear of ["c.png", "d.png", "e.png"])
+      expect(img(clear)).not.toContain("filter");
   });
 
   it("leaves a sky clear: a full-width picture hung from the top is the air itself", () => {
@@ -295,12 +351,34 @@ describe("speaker notes", () => {
   });
 
   it("travel with their screen, hidden, for the presenter view", () => {
-    const owned = /<section[^>]*id="owned"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+    const owned =
+      /<section[^>]*id="owned"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
     expect(owned).toContain('<aside class="ps-notes" hidden>');
     expect(owned).toContain("<strong>here</strong>");
     // Notes are markdown like the rest: raw HTML stays text.
     expect(owned).toContain("&lt;b&gt;Then&lt;/b&gt;");
-    const plain = /<section[^>]*id="plain"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+    const plain =
+      /<section[^>]*id="plain"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
     expect(plain).not.toContain("ps-notes");
+  });
+});
+
+describe("links", () => {
+  it("states the links its page gives, for the player's menu", () => {
+    const html = renderPaperstage({
+      title: "Linked",
+      model: parsePaperstage("# Linked\n\nOne."),
+      images: {},
+      links: [{ label: "Gallery & more", href: "/paperstages?a=1&b=2" }],
+    });
+    const attribute = html.match(/data-links="([^"]*)"/)?.[1] ?? "";
+    const decoded = attribute
+      .replace(/&quot;/g, '"')
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&amp;/g, "&");
+    expect(JSON.parse(decoded)).toEqual([
+      { label: "Gallery & more", href: "/paperstages?a=1&b=2" },
+    ]);
   });
 });
