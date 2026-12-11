@@ -60,6 +60,14 @@ Paperstage is presentations in layers, written as markdown: this library (`paper
 2. Npm ownership: add Jan Hein's personal npm account as an owner (today only `rizom-admin`).
 3. Releases: bump `version`, push a `v<version>` tag; the release workflow publishes through trusted publishing.
 
+### 6. Readers
+
+A paperstage already plays anywhere a browser runs. A native reader would wrap the same engine in a web view, so readers get the same thing with less work by installing the site and keeping a paperstage as a file. After the launch.
+
+1. **Install and read offline.** paperstage.tech becomes an installable web app: a manifest and a service worker that caches `live.js`, the stage CSS and each opened paperstage's pieces. It goes on the home screen, opens full screen and plays without a connection. The brain serves the manifest and the worker.
+2. **Download as a file.** A "Download" next to Save as PDF: one self-contained `.html` with the script, the CSS and the pieces inlined, built on the live-script export. It opens in any browser, can be mailed or archived, and needs no server.
+3. **Someday: a native presenter.** Only if people ask for it after the launch. What a browser does badly is presenting: the stage on a second screen or over AirPlay, the phone as a clicker, notes on the laptop. A Tauri (desktop) or Capacitor (mobile) shell around the same `live.js`, one codebase and no fork of the engine, that also opens a paperstage file.
+
 ## Open
 
 - The price itself, monthly and yearly.
