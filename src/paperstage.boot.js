@@ -955,8 +955,9 @@
     const holder = document.createElement("template");
     holder.innerHTML = player.pristine;
     const root = holder.content.firstElementChild;
-    // Asking needs the site it came from.
+    // Asking and the page's own links need the site it came from.
     root.removeAttribute("data-paperstage-id");
+    root.removeAttribute("data-links");
     for (const link of root.querySelectorAll("a[href]")) {
       const href = link.getAttribute("href");
       if (!href.startsWith("#"))
@@ -995,6 +996,23 @@ ${playing}
 `;
   }
 
+  /** The ways out the page gives (`data-links`): a label and an address each. */
+  function readLinks(root) {
+    try {
+      const links = JSON.parse(root.dataset.links || "[]");
+      return Array.isArray(links)
+        ? links.filter(
+            (link) =>
+              link &&
+              typeof link.label === "string" &&
+              typeof link.href === "string",
+          )
+        : [];
+    } catch {
+      return [];
+    }
+  }
+
   class Paperstage {
     constructor(root) {
       this.root = root;
@@ -1006,6 +1024,7 @@ ${playing}
       // Pictures readied for print, by their address (see readyPrint).
       this.ready = new Map();
       this.title = root.dataset.title || document.title;
+      this.links = readLinks(root);
       const switches = readSwitches(root);
       this.dark = switches.dark;
       this.fade = switches.fade;
@@ -1244,6 +1263,14 @@ ${playing}
       this.controls = el("nav", "ps-controls");
       this.controls.setAttribute("aria-label", "Paperstage controls");
       this.root.append(this.controls);
+      // Presenting on a touch screen hides the bar and has no key to leave
+      // by: this stays in view, and leads back to reading.
+      this.exit = el("button", "ps-exit", "✕");
+      this.exit.type = "button";
+      this.exit.setAttribute("aria-label", "Back to reading");
+      this.exit.title = "Back to reading";
+      this.exit.addEventListener("click", () => this.setMode("reading"));
+      this.root.append(this.exit);
       const controlsSize = new ResizeObserver(() => {
         this.root.style.setProperty(
           "--ps-controls-height",
@@ -1919,6 +1946,11 @@ ${playing}
           close(() => this.download()),
           "ps-download",
         ),
+        ...this.links.map(({ label, href }) => {
+          const link = el("a", "ps-more-link", label);
+          link.href = href;
+          return link;
+        }),
       );
       more.append(summary, menu);
       meta.append(more);
@@ -2395,6 +2427,7 @@ ${playing}
       for (const observer of this.observers) observer.disconnect();
       this.observers = [];
       this.controls.remove();
+      this.exit.remove();
       this.clearPrint();
       this.closePresenter();
       this.root.classList.remove("is-live");

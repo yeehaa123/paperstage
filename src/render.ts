@@ -115,6 +115,19 @@ export const renderOptionsSchema = z.object({
    * stage's live recolor is left off.
    */
   inked: z.optional(z.nullable(z.boolean())),
+  /**
+   * The ways out its page gives, such as the site's gallery: the player lists
+   * them under ⋯, so a reader in an app without a browser's back button is
+   * never stuck.
+   */
+  links: z.optional(
+    z.array(
+      z.object({
+        label: z.string().check(z.minLength(1)),
+        href: z.string().check(z.minLength(1)),
+      }),
+    ),
+  ),
 });
 export type RenderOptions = z.input<typeof renderOptionsSchema>;
 
@@ -386,7 +399,7 @@ export function renderPaperstage(options: unknown): string {
     return `<div class="paperstage"><style>${paperstageCss}</style><p style="padding:2rem">This paperstage could not be shown.</p></div>`;
   }
   const { title, model, images, stage, id, author } = parsed.data;
-  const { paper, inked } = parsed.data;
+  const { paper, inked, links } = parsed.data;
   const screens = model.screens
     .flatMap((s, index) => [
       screen(s, title, images, {
@@ -405,5 +418,6 @@ export function renderPaperstage(options: unknown): string {
     "data-paper": paper || undefined,
     "data-inked": inked === true,
     "data-paperstage-id": id || undefined,
+    "data-links": links && links.length > 0 ? JSON.stringify(links) : undefined,
   })}><style>${paperstageCss}</style>${HAZE}<div class="ps-stage">${screens}</div><script type="application/json" class="ps-path">${scriptJson(model.path)}</script></div>`;
 }
