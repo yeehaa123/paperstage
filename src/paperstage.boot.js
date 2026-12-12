@@ -2279,16 +2279,13 @@ ${playing}
 
     /** A key pressed in the stage's window or the presenter's. */
     onKey(event) {
-      const target = event.target;
-      // Tested by name: the presenter's elements belong to another window.
-      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName || ""))
-        return;
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
       const key = event.key;
-      // A recording plays by itself: Escape stops it, no other key moves it.
+      const plain = !(event.metaKey || event.ctrlKey || event.altKey);
+      // A recording plays by itself: Escape stops it, no other key moves
+      // it. Escape closes the video's panel, from its pace picker too.
       if (this.recording) {
         if (key === "Escape") this.recording.abort();
-        event.preventDefault();
+        if (plain) event.preventDefault();
         return;
       }
       if (this.video && key === "Escape") {
@@ -2296,6 +2293,11 @@ ${playing}
         event.preventDefault();
         return;
       }
+      const target = event.target;
+      // Tested by name: the presenter's elements belong to another window.
+      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName || ""))
+        return;
+      if (!plain) return;
       if (key === "ArrowRight" || key === " " || key === "PageDown")
         this.next();
       else if (key === "ArrowLeft" || key === "PageUp" || key === "Backspace")

@@ -1273,6 +1273,14 @@ describe("Save as video", () => {
     expect(await page.locator(".ps-video").count()).toBe(0);
   });
 
+  test("Escape closes the panel, from the pace picker too", async () => {
+    await fake();
+    await open();
+    await page.focus('.ps-video-pace input[value="5"]');
+    await page.keyboard.press("Escape");
+    expect(await page.locator(".ps-video").count()).toBe(0);
+  });
+
   test("without a recorder for any format, says where video works", async () => {
     await fake({ types: [] });
     await open();
