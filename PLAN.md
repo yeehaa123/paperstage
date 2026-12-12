@@ -9,9 +9,16 @@ Paperstage is presentations in layers, written as markdown: this library (`paper
 - **Platform.** paperstage.tech is a brain on Rizom's open-source platform (AGPL core, Apache-2.0 sites and themes), with the `paperstage`, `paperstage-intake` and `paperstage-answer` capabilities and the `@rizom/site-paperstage` site.
 - **Hosting.** Rizom hosts paperstage.tech in its fleet. Yeehaa Holding B.V. pays Rizom B.V. a monthly hosting fee, as any customer would. Moving to self-hosting stays possible later; nothing in the code ties paperstage.tech to the fleet.
 - **Look.** The showcase plays on the `riso` stage: a risograph print, with fluorescent inks on black at night. Each visitor gets the light or the dark print from their own setting (`themeMode: system`). `theatre`, `dusk` and `night` ship as presets.
-- **Free.** The try page, the built-in cut-out sets and public paperstages. An unlisted paperstage made on the try page expires after 30 days unless it is claimed by email.
-- **Paid.** No accounts. A private paperstage is encrypted in the browser before it is saved: the server holds only ciphertext, and the key travels in the link's fragment (`paperstage.tech/s/<id>#<key>`), which never reaches the server. A second, secret link lets its holder edit. Agent access (MCP) works with a personal token: the agent sends markdown and gets the private link back; on that path the server sees the content while it encrypts it and keeps no key ("encrypted at rest", said plainly).
-- **Price.** A monthly subscription, cancellable at any time, with a yearly option at a discount. It covers private paperstages and agent access.
+- **Free, and generous on purpose.** Everything needed to make and give a talk: the editor, every stage and shelf, five drawings a day with a verified email, Write it, Play, presenter view, Save as PDF, public and unlisted links, the gallery, and My paperstages. An unlisted paperstage expires after 30 days unless it is claimed by email. It is not a trial and does not run out.
+- **Paid: four things.**
+  - **Private paperstages.** Encrypted in the browser before they are saved: the server holds only ciphertext, and the key travels in the link's fragment (`paperstage.tech/s/<id>#<key>`), which never reaches the server. A second, secret link lets its holder edit.
+  - **Agent access.** An MCP endpoint with a personal token: the agent sends markdown and gets the link back. On that path the server sees the content while it encrypts it and keeps no key ("encrypted at rest", said plainly).
+  - **Your brand.** Your logo, colors and heading type as a stage of your own.
+  - **More drawings.** 25 a day instead of 5.
+- **No accounts.** The subscription belongs to the signed-in email (the sign-in link or six-digit code that already runs My paperstages). Only agents get a token, shown once after subscribing and replaceable from My paperstages.
+- **Price.** $10 a month or $96 a year (20% off), cancellable at any time, charged in dollars; the payment provider adds VAT where it applies.
+- **Why it is paid: open source that stays maintained.** The player is the `paperstage` library, Apache-2.0, usable on any site, and paperstage.tech runs on Rizom's open-source platform. A talk is plain markdown that goes anywhere. The subscription pays for the hosting, the drawing and writing, and the time to keep the library developed. The messaging says so plainly, without hard sell: "Paperstage is open source. If it's useful to you, the paid plan is how it stays maintained."
+- **When a subscription ends.** Talks already made keep working, private and branded ones too, because their links are out in the world. The paid features stop for new work until the visitor subscribes again.
 
 ## Phases
 
@@ -43,16 +50,22 @@ Paperstage is presentations in layers, written as markdown: this library (`paper
 
 ### 3. Paid
 
-1. Payment (a monthly or yearly subscription) that issues a personal token by email; the claim-by-email flow covers receipts and lost tokens.
-2. The token unlocks private paperstages and agent access.
-3. Agent access: an MCP endpoint with `create`, `update` and `list` for a token's paperstages, returning private links.
-4. The hosting agreement between Yeehaa Holding B.V. and Rizom B.V.
+Before the application: only the Pricing page. The application cites the plan and the number of people waiting for it; checkout is not needed to show the business model.
+
+1. **Pricing page** at `/pricing`, linked in the footer and from About. Free and Paid side by side, the price, the open-source paragraph, and "Tell me when it opens", which adds the address to the newsletter with a `paid-waitlist` mark. The count of that list is the evidence of demand the application cites.
+2. **Payments in test mode.** The provider's hosted checkout and customer portal, so no card data reaches paperstage.tech; a signed webhook sets the email's subscription (active until a date, or lapsed). Subscribe sits on the pricing page and wherever a paid feature is offered; "Manage your subscription" on My paperstages. Built as a general billing capability on the platform, not inside the paperstage plugins.
+3. **More drawings**: the first paid feature, since it is one number.
+4. **Your brand**: logo (PNG or WebP with transparency; never SVG), paper, ink and accent colors checked for contrast, a heading font from a short list; previewed free with a "Preview" ribbon, made only with a subscription.
+5. **Private paperstages** (phase 2).
+6. **Agent access**: an MCP endpoint with `create`, `update` and `list` for the token's paperstages.
+7. **Live.** Live keys as fleet secrets, terms and privacy updated, the waitlist mailed, Jan Hein makes the first purchase.
+8. The hosting agreement between Yeehaa Holding B.V. and Rizom B.V.
 
 ### 4. Presenting
 
-1. A presenter view: notes and what is next, in a second window.
-2. A stage in your own brand: colours, type and cut-outs from a short definition.
-3. PDF export of the outline.
+1. ~~A presenter view: notes and what is next, in a second window.~~ Live.
+2. A stage in your own brand: moved to Paid.
+3. ~~PDF export of the outline.~~ Live, as Save as PDF.
 
 ### 5. The library
 
@@ -70,6 +83,6 @@ A paperstage already plays anywhere a browser runs. A native reader would wrap t
 
 ## Open
 
-- The price itself, monthly and yearly.
+- The payment provider (Stripe recommended: hosted checkout, customer portal, Stripe Tax) and that Yeehaa Holding B.V. is the merchant.
 - Which pieces go in each cut-out set.
 - A clearance search by a trademark attorney before a paid launch.
