@@ -66,6 +66,8 @@ Before the application: only the Pricing page. The application cites the plan an
 1. ~~A presenter view: notes and what is next, in a second window.~~ Live.
 2. A stage in your own brand: moved to Paid.
 3. ~~PDF export of the outline.~~ Live, as Save as PDF.
+4. **Movie export, free, in your own browser.** "Save as video" in ⋯ plays the talk at a pace the visitor picks (seconds per press, or the timing of a rehearsal) and the browser records its own tab (`getDisplayMedia` with `preferCurrentTab`, then `MediaRecorder` to WebM, converted to MP4 in the browser where supported). It closes on a short Paperstage end card, so every video shared carries the name. Desktop Chrome, Edge and Firefox only; elsewhere the item says so. It costs the server nothing, which is why it can be free.
+   - Later, only if people ask for it (from phones, in vertical or square formats, or from their agents): rendering on the server, frame by frame at 1080p, as a paid feature with a monthly cap, since each export costs minutes of server time. Not before that demand shows.
 
 ### 5. The library
 
