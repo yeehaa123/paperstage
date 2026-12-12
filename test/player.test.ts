@@ -1204,6 +1204,7 @@ describe("Save as video", () => {
     await page.evaluate((o: Fake) => {
       const w = window as any;
       w.waits = [];
+      w.looks = [];
       w.saved = null;
       w.asked = null;
       let clock = 0;
@@ -1275,6 +1276,15 @@ describe("Save as video", () => {
         wait: (ms: number, signal?: AbortSignal) =>
           new Promise<void>((resolve) => {
             w.waits.push({ ms, position: w.paperstage.position });
+            // How the tab looks at each wait, while the player waits on it.
+            const box = document
+              .querySelector(".ps-stage")!
+              .getBoundingClientRect();
+            w.looks.push({
+              ratio: Math.round((box.width / box.height) * 1000) / 1000,
+              controls: getComputedStyle(document.querySelector(".ps-controls")!)
+                .display,
+            });
             if (!o.hold) {
               clock += ms;
               return setTimeout(resolve);
@@ -1294,9 +1304,17 @@ describe("Save as video", () => {
   };
   const message = (): Promise<string> =>
     page.locator(".ps-video-message").innerText();
+  /** Done: the panel closed on a saved video, or it says how it ended. */
   const finished = (): Promise<void> =>
     page
-      .waitForFunction(() => !(window as any).paperstage.recording)
+      .waitForFunction(() => {
+        const p = (window as any).paperstage;
+        if (p.recording) return false;
+        if (!p.video) return true;
+        return Boolean(
+          document.querySelector(".ps-video-message")?.textContent,
+        );
+      })
       .then(() => undefined);
 
   test("sits behind ⋯ beside Save as PDF and Download", async () => {
@@ -1345,18 +1363,12 @@ describe("Save as video", () => {
     await open();
     await page.click('.ps-video-pace input[value="5"]');
     await page.click(".ps-video-record");
-    // While it records, only the stage shows, 16:9.
-    await page.waitForSelector(".paperstage.is-recording", { state: "attached" });
-    const look = await page.evaluate(() => {
-      const box = document.querySelector(".ps-stage")!.getBoundingClientRect();
-      return {
-        ratio: Math.round((box.width / box.height) * 1000) / 1000,
-        controls: getComputedStyle(document.querySelector(".ps-controls")!)
-          .display,
-      };
-    });
-    expect(look).toEqual({ ratio: 1.778, controls: "none" });
     await finished();
+    // While it recorded, only the stage showed, 16:9.
+    expect(await page.evaluate(() => (window as any).looks[0])).toEqual({
+      ratio: 1.778,
+      controls: "none",
+    });
     const w = await page.evaluate(() => {
       const w = window as any;
       return {
