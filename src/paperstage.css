@@ -1828,6 +1828,168 @@ body:has(.paperstage.is-live) {
   }
 }
 
+/* ---------- Save as video ---------- */
+
+/* The panel that picks the pace, and says how a recording ended. */
+.paperstage .ps-video {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--ps-controls-height, 3.4rem) + 1rem);
+  transform: translateX(-50%);
+  z-index: 130;
+  display: grid;
+  gap: 0.7rem;
+  width: min(28rem, 92vw);
+  padding: 1rem 1.1rem;
+  background: var(--ps-room);
+  color: var(--ps-paper);
+  font: 1rem/1.35 var(--ps-font-body);
+  box-shadow: 0 0.6rem 2rem rgba(0, 0, 0, 0.35);
+}
+.paperstage .ps-video p {
+  margin: 0;
+}
+.paperstage .ps-video-title {
+  font: 1.2rem/1.2 var(--ps-font-heading);
+}
+.paperstage .ps-video-about {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+.paperstage .ps-video-message:empty {
+  display: none;
+}
+.paperstage .ps-video-pace {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.paperstage .ps-video-pace legend {
+  width: 100%;
+  margin-bottom: 0.3rem;
+  padding: 0;
+  font-size: 0.9rem;
+}
+.paperstage .ps-video-pace label {
+  cursor: pointer;
+}
+.paperstage .ps-video-pace input {
+  accent-color: var(--ps-accent);
+}
+.paperstage .ps-video-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.2rem;
+}
+.paperstage .ps-video button,
+.paperstage .ps-recording-stop {
+  padding: 0.3rem 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  cursor: pointer;
+}
+.paperstage .ps-video .ps-video-record {
+  border-bottom: 2px solid var(--ps-accent);
+}
+
+/* A line at the foot of the stage: a PDF in the making, a video saved. */
+.paperstage .ps-status {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--ps-controls-height, 3.4rem) + 1rem);
+  transform: translateX(-50%);
+  z-index: 125;
+  margin: 0;
+  padding: 0.5rem 0.9rem;
+  background: var(--ps-room);
+  color: var(--ps-paper);
+  font: 0.95rem/1.3 var(--ps-font-body);
+  box-shadow: 0 0.4rem 1.2rem rgba(0, 0, 0, 0.28);
+}
+.paperstage .ps-status[hidden] {
+  display: none;
+}
+
+/* While it records, the stage is 16:9 in the middle of the tab, over
+   everything, and only it is cut out of the shared picture: the bar that
+   stops it sits below, out of the video. */
+.paperstage.is-recording {
+  --ps-record-bar: 2.75rem;
+}
+.paperstage.is-recording :is(.ps-controls, .ps-exit, .ps-ask, .ps-kept-bar, .ps-video, .ps-status) {
+  display: none !important;
+}
+.paperstage.is-live.is-recording .ps-stage {
+  position: fixed;
+  z-index: 2147483601;
+  inset: 0 0 var(--ps-record-bar) 0;
+  width: min(100vw, calc((100vh - var(--ps-record-bar)) * 16 / 9));
+  height: min(calc(100vh - var(--ps-record-bar)), calc(100vw * 9 / 16));
+  margin: auto;
+}
+.paperstage .ps-recording {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483600;
+  display: flex;
+  align-items: flex-end;
+  background: #000;
+}
+.paperstage .ps-recording-bar {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  height: var(--ps-record-bar);
+  color: #fff;
+  font: 0.95rem/1 var(--ps-font-body);
+}
+.paperstage .ps-recording-bar span {
+  opacity: 0.8;
+}
+.paperstage .ps-recording-source {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 2px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The end card every video closes on, on the stage's own paper, over
+   everything on it. */
+.paperstage .ps-end-card {
+  position: absolute;
+  inset: 0;
+  z-index: 73;
+  display: grid;
+  place-items: center;
+  background: inherit;
+  color: var(--ps-ink);
+  animation: ps-end-card 600ms ease-out both;
+}
+.paperstage .ps-end-card p {
+  margin: 0;
+  font: 400 6cqmin/1.2 var(--ps-font-heading);
+  text-align: center;
+}
+.paperstage .ps-end-card .ps-end-site {
+  color: var(--ps-accent);
+}
+@keyframes ps-end-card {
+  from {
+    opacity: 0;
+  }
+}
+
 /* ---------- Print: a page per side, as a deck ---------- */
 
 /* The script lays the pages out just before printing (on a stage of 1280 by
@@ -1839,6 +2001,25 @@ body:has(.paperstage.is-live) {
   inset: 0 auto auto 0;
   width: 1280px;
   height: 720px;
+}
+/* A copy has the classes of its layers but not their moves: what is on is
+   shown in its final pose, a thread drawn in full. On paper, and in the PDF
+   a phone makes, which draws the copies as the screen shows them. */
+.paperstage .ps-print-page .ps-part.is-on > .ps-body {
+  visibility: visible;
+}
+.paperstage .ps-print-page .ps-part.is-on[data-enter="hinge"] > .ps-body {
+  transform: rotate(-100deg);
+}
+.paperstage .ps-print-page .ps-thread.is-on .ps-strand {
+  stroke-dashoffset: 0;
+}
+.paperstage .ps-print-page .ps-set {
+  opacity: 1;
+  transition: none;
+}
+.paperstage .ps-print-page.is-opening .ps-set {
+  opacity: 0;
 }
 
 @media print {
@@ -1853,7 +2034,9 @@ body:has(.paperstage.is-live) {
   }
   .paperstage .ps-controls,
   .paperstage .ps-kept-bar,
-  .paperstage .ps-ask {
+  .paperstage .ps-ask,
+  .paperstage .ps-video,
+  .paperstage .ps-status {
     display: none !important;
   }
 
@@ -1880,24 +2063,6 @@ body:has(.paperstage.is-live) {
   }
   .paperstage.is-live .ps-stage.ps-print-page:last-child {
     break-after: auto;
-  }
-  /* A copy has the classes of its layers but not their moves: what is on is
-     shown in its final pose, a thread drawn in full. */
-  .paperstage .ps-print-page .ps-part.is-on > .ps-body {
-    visibility: visible;
-  }
-  .paperstage .ps-print-page .ps-part.is-on[data-enter="hinge"] > .ps-body {
-    transform: rotate(-100deg);
-  }
-  .paperstage .ps-print-page .ps-thread.is-on .ps-strand {
-    stroke-dashoffset: 0;
-  }
-  .paperstage .ps-print-page .ps-set {
-    opacity: 1;
-    transition: none;
-  }
-  .paperstage .ps-print-page.is-opening .ps-set {
-    opacity: 0;
   }
 
   /* A PDF turns every filter and every soft shadow into pixels, again on

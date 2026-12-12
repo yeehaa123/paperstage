@@ -47,7 +47,7 @@ for (const file of process.argv.slice(2)) {
   const out = `preview/${basename(file, ".md")}.html`;
   await Bun.write(
     out,
-    `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>${fonts ? `<link rel="stylesheet" href="${fonts}">` : ""}<style>${css}</style></head><body style="margin:0">${markup}<script>${script}</script></body></html>`,
+    `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>${fonts ? `<link rel="stylesheet" href="${fonts}">` : ""}<style>${css}</style></head><body style="margin:0">${markup}<script>${script.replace(/<\/script/gi, "<\\/script")}</script></body></html>`,
   );
   console.log(out);
 }
