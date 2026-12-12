@@ -557,7 +557,7 @@ describe("printing", () => {
     });
   }, 30_000);
 
-  test("the bar keeps to playing: Presenter view, Save as PDF and Download wait behind ⋯", async () => {
+  test("the bar keeps to playing: Presenter view, Save as PDF, Save as video and Download wait behind ⋯", async () => {
     await load(deck());
     const visible = (label: string) =>
       page.evaluate((text) => {
@@ -1021,4 +1021,461 @@ describe("the page's links", () => {
       ),
     ).toEqual(["Gallery"]);
   });
+});
+
+describe("Save as PDF on a phone", () => {
+  // A phone's print lays every page on A4 or Letter, whatever the page
+  // asks: there the PDF is made in the browser, 16:9.
+  const phone = async (userAgent: string, markup: string): Promise<void> => {
+    page = await browser.newPage({
+      acceptDownloads: true,
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+      userAgent,
+    });
+    await page.setContent(
+      `<!doctype html><html><body>${markup}</body></html>`,
+    );
+    await page.addScriptTag({ content: script });
+  };
+  const IPHONE =
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+  const ANDROID =
+    "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36";
+  const deck = (): string =>
+    renderPaperstage({
+      title: "On the go",
+      model: parsePaperstage(
+        "# On the go\n\nOpening.\n\n## Second\n\nTwo.\n\n### Behind\n\nThe detail.\n\n## Third\n\nThree.",
+      ),
+      images: {},
+    });
+
+  for (const [phoneName, agent] of [
+    ["an iPhone", IPHONE],
+    ["an Android phone", ANDROID],
+  ] as const)
+    test(`on ${phoneName}, ⋯ saves a 16:9 PDF, a page a side and a detail, without the print dialog`, async () => {
+      await phone(agent, deck());
+      await page.evaluate(() => {
+        (window as any).printed = 0;
+        window.print = () => (window as any).printed++;
+      });
+      await page.tap('.ps-controls summary[aria-label="More"]');
+      const [file] = await Promise.all([
+        page.waitForEvent("download"),
+        page.tap(".ps-controls .ps-save-pdf"),
+      ]);
+      expect(file.suggestedFilename()).toBe("on-the-go.pdf");
+      const pdf = Buffer.from(
+        await Bun.file((await file.path())!).arrayBuffer(),
+      ).toString("latin1");
+      expect(pdf.startsWith("%PDF-")).toBe(true);
+      expect(pdf.trimEnd().endsWith("%%EOF")).toBe(true);
+      const sizes = [
+        ...pdf.matchAll(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/g),
+      ].map(([, w, h]) => `${w}x${h}`);
+      expect(sizes).toEqual(Array(4).fill("960x540"));
+      expect(
+        [...pdf.matchAll(/\/Width (\d+) \/Height (\d+)/g)].map(
+          ([, w, h]) => `${w}x${h}`,
+        ),
+      ).toEqual(Array(4).fill("1920x1080"));
+      // Every object is where the table says it starts.
+      const table = Number(pdf.match(/startxref\n(\d+)/)![1]);
+      const starts = pdf
+        .slice(table)
+        .split("\n")
+        .filter((line) => / 00000 n $/.test(line))
+        .map((line) => Number(line.slice(0, 10)));
+      starts.forEach((start, i) =>
+        expect(pdf.slice(start, start + 10)).toStartWith(`${i + 1} 0 obj`),
+      );
+      expect(await page.evaluate(() => (window as any).printed)).toBe(0);
+      // The stage is where it was, and nothing is left laid out.
+      expect(
+        await page.evaluate(() => ({
+          position: (window as any).paperstage.position,
+          print: document.querySelectorAll(".ps-print").length,
+        })),
+      ).toEqual({ position: 0, print: 0 });
+    }, 60_000);
+
+  test("a page in the phone's PDF is drawn as the stage shows it", async () => {
+    await phone(ANDROID, deck());
+    // The first page, drawn: the stage's paper, and its words in ink.
+    const drawn = await page.evaluate(async () => {
+      const p = (window as any).paperstage;
+      const blob: Blob = await p.pdfFile();
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      const text = new TextDecoder("latin1").decode(bytes);
+      const start = text.indexOf("stream\n", text.indexOf("/DCTDecode")) + 7;
+      const end = text.indexOf("\nendstream", start);
+      const picture = await createImageBitmap(
+        new Blob([bytes.slice(start, end)], { type: "image/jpeg" }),
+      );
+      const canvas = new OffscreenCanvas(picture.width, picture.height);
+      const context = canvas.getContext("2d")!;
+      context.drawImage(picture, 0, 0);
+      const pixels = context.getImageData(0, 0, 1920, 1080).data;
+      const light = Array.from({ length: pixels.length / 4 }, (_, i) =>
+        Math.round((pixels[4 * i]! + pixels[4 * i + 1]! + pixels[4 * i + 2]!) / 3),
+      );
+      return {
+        width: picture.width,
+        darkest: light.reduce((a, b) => Math.min(a, b), 255),
+        lightest: light.reduce((a, b) => Math.max(a, b), 0),
+        corner: light[0]!,
+      };
+    });
+    expect(drawn.width).toBe(1920);
+    // Not a blank page: the words stand dark on the light paper.
+    expect(drawn.lightest - drawn.darkest).toBeGreaterThan(120);
+    // The stage's own styles came along: its paper darkens to the edge.
+    expect(drawn.corner).toBeLessThan(235);
+  }, 60_000);
+});
+
+describe("Save as video", () => {
+  const deck = (): string =>
+    renderPaperstage({
+      title: "On film",
+      model: parsePaperstage(
+        "# On film\n\nOpening.\n\n## Second\n\nTwo.\n\n<!-- .place: right beat=\"1\" -->\n\nLater.\n\n## Third\n\nThree.",
+      ),
+      images: {},
+    });
+
+  interface Fake {
+    /** What the browser can record as; all by default. */
+    types?: string[];
+    /** How the share prompt ends: shared, refused, or failed. */
+    share?: "browser" | "window" | "refused" | "failed";
+    /** The tab Chrome says was shared: this one unless "other". */
+    tab?: "this" | "other";
+    canShareTab?: boolean;
+    fullScreen?: boolean;
+    /** The recorder fails as soon as it starts. */
+    breaks?: boolean;
+    /** Waits end only when stopped. */
+    hold?: boolean;
+  }
+
+  /** The browser's means to record, replaced by `fake`; waits are logged and pass at once. */
+  async function fake(options: Fake = {}): Promise<void> {
+    await load(deck());
+    await page.evaluate((o: Fake) => {
+      const w = window as any;
+      w.waits = [];
+      w.saved = null;
+      w.asked = null;
+      let clock = 0;
+      const types = o.types ?? ["video/mp4;codecs=avc1.640028", "video/webm"];
+      class Recorder extends MediaRecorder {
+        static override isTypeSupported(type: string): boolean {
+          return types.includes(type);
+        }
+        constructor(stream: MediaStream, options: MediaRecorderOptions) {
+          // The real one records as WebM, whatever the test says it can.
+          super(stream, { mimeType: "video/webm" });
+          w.recordedAs = options.mimeType;
+          if (o.breaks)
+            this.addEventListener("start", () =>
+              setTimeout(() => this.dispatchEvent(new Event("error"))),
+            );
+        }
+      }
+      w.paperstage.media = {
+        canShareTab: o.canShareTab ?? true,
+        MediaRecorder: Recorder,
+        setCaptureHandle: (config: { handle: string }) => {
+          w.handle = config.handle;
+        },
+        getDisplayMedia: async (asked: unknown) => {
+          w.asked = asked;
+          if (o.share === "refused")
+            throw new DOMException("Permission denied", "NotAllowedError");
+          if (o.share === "failed")
+            throw new DOMException("No source", "NotReadableError");
+          const canvas = document.createElement("canvas");
+          canvas.width = 1280;
+          canvas.height = 720;
+          const context = canvas.getContext("2d")!;
+          setInterval(() => {
+            context.fillStyle = `hsl(${Date.now() % 360} 50% 50%)`;
+            context.fillRect(0, 0, 1280, 720);
+          }, 30);
+          const stream = canvas.captureStream(30);
+          const track = stream.getVideoTracks()[0]! as any;
+          const settings = track.getSettings.bind(track);
+          track.getSettings = () => ({
+            ...settings(),
+            displaySurface: o.share ?? "browser",
+          });
+          track.getCaptureHandle = () => ({
+            handle: o.tab === "other" ? "elsewhere" : w.handle,
+          });
+          return stream;
+        },
+        fullScreen: async () => {
+          if (o.fullScreen === false) throw new Error("denied");
+        },
+        now: () => clock,
+        wait: (ms: number, signal?: AbortSignal) =>
+          new Promise<void>((resolve) => {
+            w.waits.push({ ms, position: w.paperstage.position });
+            if (!o.hold) {
+              clock += ms;
+              // A frame or two, so the recorder has something to keep.
+              return setTimeout(resolve, 40);
+            }
+            signal?.addEventListener("abort", () => resolve(), { once: true });
+          }),
+        save: (blob: Blob, name: string) => {
+          w.saved = { name, type: blob.type, size: blob.size };
+        },
+      };
+    }, options);
+  }
+
+  const open = async (): Promise<void> => {
+    await page.click('.ps-controls summary[aria-label="More"]');
+    await page.click(".ps-controls .ps-save-video");
+  };
+  const message = (): Promise<string> =>
+    page.locator(".ps-video-message").innerText();
+  const finished = (): Promise<void> =>
+    page
+      .waitForFunction(() => !(window as any).paperstage.recording)
+      .then(() => undefined);
+
+  test("sits behind ⋯ beside Save as PDF and Download", async () => {
+    await load(deck());
+    await page.click('.ps-controls summary[aria-label="More"]');
+    expect(
+      await page.evaluate(() =>
+        [...document.querySelectorAll(".ps-more-menu button")].map(
+          (b) => b.textContent,
+        ),
+      ),
+    ).toEqual(["Presenter view", "Save as PDF", "Save as video", "Download"]);
+  });
+
+  test("where no tab can be shared, says where video works", async () => {
+    await fake({ canShareTab: false });
+    await open();
+    expect(await message()).toBe(
+      "Video works in Chrome, Edge or Firefox on a computer.",
+    );
+    expect(await page.locator(".ps-video-record").count()).toBe(0);
+    await page.keyboard.press("Escape");
+    expect(await page.locator(".ps-video").count()).toBe(0);
+  });
+
+  test("without a recorder for any format, says where video works", async () => {
+    await fake({ types: [] });
+    await open();
+    await page.click(".ps-video-record");
+    expect(await message()).toBe(
+      "Video works in Chrome, Edge or Firefox on a computer.",
+    );
+  });
+
+  test("plays the talk from the start at the pace picked, closes on the end card and saves an MP4", async () => {
+    await fake();
+    await page.keyboard.press("ArrowRight");
+    await open();
+    await page.click('.ps-video-pace input[value="5"]');
+    await page.click(".ps-video-record");
+    // While it records, only the stage shows, 16:9.
+    await page.waitForSelector(".paperstage.is-recording", { state: "attached" });
+    const look = await page.evaluate(() => {
+      const box = document.querySelector(".ps-stage")!.getBoundingClientRect();
+      return {
+        ratio: Math.round((box.width / box.height) * 1000) / 1000,
+        controls: getComputedStyle(document.querySelector(".ps-controls")!)
+          .display,
+      };
+    });
+    expect(look).toEqual({ ratio: 1.778, controls: "none" });
+    await finished();
+    const w = await page.evaluate(() => {
+      const w = window as any;
+      return {
+        asked: w.asked,
+        waits: w.waits,
+        saved: w.saved,
+        recordedAs: w.recordedAs,
+        steps: w.paperstage.steps.length,
+        position: w.paperstage.position,
+        recording: document.querySelectorAll(
+          ".is-recording, .ps-recording, .ps-end-card, .ps-video",
+        ).length,
+      };
+    });
+    expect(w.asked).toMatchObject({
+      preferCurrentTab: true,
+      selfBrowserSurface: "include",
+      audio: false,
+    });
+    // A settle, then each press 5 s on from the first step, the last held
+    // as long, then the end card for 2.5 s.
+    expect(w.steps).toBe(4);
+    expect(w.waits).toEqual([
+      { ms: 800, position: 0 },
+      { ms: 5000, position: 0 },
+      { ms: 5000, position: 1 },
+      { ms: 5000, position: 2 },
+      { ms: 5000, position: 3 },
+      { ms: 2500, position: 3 },
+    ]);
+    expect(w.recordedAs).toBe("video/mp4;codecs=avc1.640028");
+    expect(w.saved).toMatchObject({ name: "on-film.mp4", type: "video/mp4" });
+    expect(w.saved.size).toBeGreaterThan(0);
+    // Back where it was, the panel closed.
+    expect(w.position).toBe(1);
+    expect(w.recording).toBe(0);
+  }, 30_000);
+
+  test("records WebM where the browser has no MP4", async () => {
+    await fake({ types: ["video/webm;codecs=vp9", "video/webm"] });
+    await open();
+    await page.click(".ps-video-record");
+    await finished();
+    expect(
+      await page.evaluate(() => [
+        (window as any).recordedAs,
+        (window as any).saved.name,
+        (window as any).saved.type,
+      ]),
+    ).toEqual(["video/webm;codecs=vp9", "on-film.webm", "video/webm"]);
+  }, 30_000);
+
+  test("the end card names Paperstage, in the stage's look", async () => {
+    await fake({ hold: true });
+    await page.evaluate(() => (window as any).paperstage.showEndCard());
+    const card = await page.evaluate(() => {
+      const card = document.querySelector(".ps-stage > .ps-end-card")!;
+      return {
+        text: card.textContent,
+        background: getComputedStyle(card).backgroundImage,
+        stage: getComputedStyle(document.querySelector(".ps-stage")!)
+          .backgroundImage,
+      };
+    });
+    expect(card.text).toBe("Made with Paperstage · paperstage.tech");
+    expect(card.background).toBe(card.stage);
+  });
+
+  test("a refused share says so and records nothing", async () => {
+    await fake({ share: "refused" });
+    await open();
+    await page.click(".ps-video-record");
+    await page.waitForFunction(() =>
+      document.querySelector(".ps-video-message")?.textContent,
+    );
+    expect(await message()).toBe(
+      "This tab was not shared, so nothing was recorded.",
+    );
+    expect(
+      await page.evaluate(() => [
+        (window as any).saved,
+        document.querySelectorAll(".is-recording").length,
+      ]),
+    ).toEqual([null, 0]);
+  });
+
+  test("a share that fails says the recording failed", async () => {
+    await fake({ share: "failed" });
+    await open();
+    await page.click(".ps-video-record");
+    await page.waitForFunction(() =>
+      document.querySelector(".ps-video-message")?.textContent,
+    );
+    expect(await message()).toBe("The recording failed, so nothing was saved.");
+  });
+
+  test("another tab shared says so and records nothing", async () => {
+    await fake({ tab: "other" });
+    await open();
+    await page.click(".ps-video-record");
+    await page.waitForFunction(() =>
+      document.querySelector(".ps-video-message")?.textContent,
+    );
+    expect(await message()).toBe(
+      "Another tab was shared, so nothing was recorded. Share this tab to record the talk.",
+    );
+    expect(await page.evaluate(() => (window as any).saved)).toBeNull();
+  });
+
+  test("a window or a screen shared records full screen, once asked", async () => {
+    await fake({ share: "window" });
+    await open();
+    await page.click(".ps-video-record");
+    await page.waitForSelector("text=Full screen and record");
+    expect(await message()).toBe(
+      "Your browser shares a window or the whole screen, not this tab: the talk plays full screen while it records.",
+    );
+    await page.click("text=Full screen and record");
+    await finished();
+    const w = await page.evaluate(() => (window as any).waits[0]);
+    // Full screen's own notice passes before it records.
+    expect(w.ms).toBe(3500);
+    expect(await page.evaluate(() => (window as any).saved.name)).toBe(
+      "on-film.mp4",
+    );
+  }, 30_000);
+
+  test("a window shared where full screen is refused says so", async () => {
+    await fake({ share: "window", fullScreen: false });
+    await open();
+    await page.click(".ps-video-record");
+    await page.click("text=Full screen and record");
+    await page.waitForFunction(() =>
+      document.querySelector(".ps-video-message")?.textContent?.startsWith(
+        "The talk could not",
+      ),
+    );
+    expect(await message()).toBe(
+      "The talk could not go full screen, so nothing was recorded.",
+    );
+  });
+
+  test("a recorder that fails says so, saves nothing and puts the stage back", async () => {
+    await fake({ breaks: true });
+    await open();
+    await page.click(".ps-video-record");
+    await page.waitForFunction(() =>
+      document.querySelector(".ps-video-message")?.textContent,
+    );
+    expect(await message()).toBe("The recording failed, so nothing was saved.");
+    expect(
+      await page.evaluate(() => [
+        (window as any).saved,
+        document.querySelectorAll(".is-recording, .ps-recording").length,
+      ]),
+    ).toEqual([null, 0]);
+  }, 30_000);
+
+  for (const [how, stop] of [
+    ["Escape", () => page.keyboard.press("Escape")],
+    ["Stop", () => page.click(".ps-recording-stop")],
+  ] as const)
+    test(`${how} stops a recording cleanly: nothing saved, the stage back`, async () => {
+      await fake({ hold: true });
+      await open();
+      await page.click(".ps-video-record");
+      await page.waitForSelector(".paperstage.is-recording", { state: "attached" });
+      await stop();
+      await finished();
+      expect(await message()).toBe("Recording stopped. Nothing was saved.");
+      expect(
+        await page.evaluate(() => [
+          (window as any).saved,
+          document.querySelectorAll(".is-recording, .ps-recording").length,
+          (window as any).paperstage.position,
+        ]),
+      ).toEqual([null, 0, 0]);
+    }, 30_000);
 });

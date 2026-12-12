@@ -761,7 +761,7 @@
     text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
   /** A file name from a title: plain letters and digits, joined by dashes. */
-  function fileName(title) {
+  function fileName(title, extension = "html") {
     const slug = title
       .normalize("NFKD")
       .replace(/\p{M}/gu, "")
@@ -769,7 +769,7 @@
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "")
       .slice(0, 80);
-    return `${slug || "paperstage"}.html`;
+    return `${slug || "paperstage"}.${extension}`;
   }
 
   function fetched(url, as) {
@@ -864,8 +864,11 @@
     return { families, asked };
   }
 
-  /** One sheet's rules as text: its fonts in use inlined, other addresses absolute, fonts not in use left out. */
-  async function sheetText(rules, base, fonts, inline) {
+  /**
+   * One sheet's rules as text: its fonts in use inlined, other addresses
+   * absolute (or, with `everything`, inlined too), fonts not in use left out.
+   */
+  async function sheetText(rules, base, fonts, inline, everything = false) {
     const parts = await Promise.all(
       [...rules].map(async (rule) => {
         if (rule instanceof CSSImportRule) {
@@ -874,7 +877,13 @@
           const imported = rule.styleSheet && (await rulesOf(rule.styleSheet));
           if (!imported)
             return `@import url("${href}")${media ? ` ${media}` : ""};`;
-          const text = await sheetText(imported, href, fonts, inline);
+          const text = await sheetText(
+            imported,
+            href,
+            fonts,
+            inline,
+            everything,
+          );
           return media ? `@media ${media} {\n${text}\n}` : text;
         }
         if (rule instanceof CSSFontFaceRule) {
@@ -890,7 +899,7 @@
           );
           return cssUrls(rule.cssText, base, asked ? inline : null);
         }
-        return cssUrls(rule.cssText, base, null);
+        return cssUrls(rule.cssText, base, everything ? inline : null);
       }),
     );
     // An @import kept as one must stay before every other rule.
@@ -914,26 +923,37 @@
     }
   }
 
-  /** Every style on the page, as style elements; a sheet that can be neither read nor fetched stays a link. */
-  async function pageStyles(fonts, inline) {
-    const parts = await Promise.all(
+  /**
+   * Every sheet on the page but an outline's own (it travels with its
+   * markup): its media and its text, or only its address where it can be
+   * neither read nor fetched.
+   */
+  async function pageSheets(fonts, inline, everything = false) {
+    const sheets = await Promise.all(
       [...document.styleSheets].map(async (sheet) => {
-        // An outline's own style travels with its markup.
         const owner = sheet.ownerNode;
         if (owner && owner.closest && owner.closest("[data-paperstage]"))
-          return "";
+          return null;
         const base = sheet.href || document.baseURI;
+        const media = (sheet.media && sheet.media.mediaText) || "";
         const rules = await rulesOf(sheet);
-        if (!rules)
-          return sheet.href
-            ? `<link rel="stylesheet" href="${escapeAttribute(sheet.href)}">`
-            : "";
-        const media = sheet.media && sheet.media.mediaText;
-        const text = await sheetText(rules, base, fonts, inline);
-        return `<style${media ? ` media="${escapeAttribute(media)}"` : ""}>${text.replace(/<\/style/gi, "<\\/style")}</style>`;
+        if (!rules) return sheet.href ? { href: sheet.href, media } : null;
+        const text = await sheetText(rules, base, fonts, inline, everything);
+        return { media, text };
       }),
     );
-    return parts.filter(Boolean).join("\n");
+    return sheets.filter(Boolean);
+  }
+
+  /** Every style on the page, as style elements; a sheet that can be neither read nor fetched stays a link. */
+  async function pageStyles(fonts, inline) {
+    return (await pageSheets(fonts, inline))
+      .map(({ href, media, text }) =>
+        href
+          ? `<link rel="stylesheet" href="${escapeAttribute(href)}">`
+          : `<style${media ? ` media="${escapeAttribute(media)}"` : ""}>${text.replace(/<\/style/gi, "<\\/style")}</style>`,
+      )
+      .join("\n");
   }
 
   /** This script's own text, read again from where it came from. */
@@ -994,6 +1014,213 @@ ${playing}
 </body>
 </html>
 `;
+  }
+
+  /** Hands a file to the visitor as a download. */
+  function saveFile(blob, name) {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+  }
+
+  /**
+   * Whether the browser's print keeps the page size the print styles ask
+   * for (1280 by 720). A computer's does. A phone's and a tablet's print to
+   * the paper of its print dialog, A4 or Letter, whatever the page asks: on
+   * an iPhone and an iPad as on Android, in every browser there.
+   */
+  function printKeepsPageSize() {
+    const agent = navigator.userAgent;
+    if (navigator.userAgentData && navigator.userAgentData.mobile) return false;
+    if (/Android|iPhone|iPad|iPod/.test(agent)) return false;
+    // An iPad asks for the computer's site, as a Mac with a touch screen.
+    return !(navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+
+  /** A PDF's page in points: 1280 by 720 pixels, as the browser's print makes it. */
+  const PDF_PAGE = { width: 960, height: 540 };
+
+  /**
+   * A PDF of whole-page pictures, one JPEG each (`{ bytes, width, height }`),
+   * each drawn over a page of `size` points. A PDF is plain numbered
+   * objects, a table of where each starts, and a trailer.
+   */
+  function pdfOf(pictures, size = PDF_PAGE) {
+    const encoder = new TextEncoder();
+    const parts = [];
+    const starts = [];
+    let length = 0;
+    const write = (chunk) => {
+      const bytes = typeof chunk === "string" ? encoder.encode(chunk) : chunk;
+      parts.push(bytes);
+      length += bytes.length;
+    };
+    const object = (number, ...chunks) => {
+      starts[number] = length;
+      write(`${number} 0 obj\n`);
+      chunks.forEach(write);
+      write("\nendobj\n");
+    };
+    // Each page is three objects from 3 on: the page, what it draws, its picture.
+    const pageAt = (i) => 3 + 3 * i;
+    write("%PDF-1.4\n%âãÏÓ\n");
+    object(1, "<< /Type /Catalog /Pages 2 0 R >>");
+    object(
+      2,
+      `<< /Type /Pages /Kids [${pictures.map((_, i) => `${pageAt(i)} 0 R`).join(" ")}] /Count ${pictures.length} >>`,
+    );
+    pictures.forEach(({ bytes, width, height }, i) => {
+      const at = pageAt(i);
+      const draw = `q ${size.width} 0 0 ${size.height} 0 0 cm /Picture Do Q`;
+      object(
+        at,
+        `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${size.width} ${size.height}] /Resources << /XObject << /Picture ${at + 2} 0 R >> >> /Contents ${at + 1} 0 R >>`,
+      );
+      object(
+        at + 1,
+        `<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`,
+      );
+      object(
+        at + 2,
+        `<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`,
+        bytes,
+        "\nendstream",
+      );
+    });
+    const table = length;
+    const count = 3 + 3 * pictures.length;
+    write(`xref\n0 ${count}\n0000000000 65535 f \n`);
+    for (const start of starts.slice(1))
+      write(`${String(start).padStart(10, "0")} 00000 n \n`);
+    write(
+      `trailer\n<< /Size ${count} /Root 1 0 R >>\nstartxref\n${table}\n%%EOF\n`,
+    );
+    return new Blob(parts, { type: "application/pdf" });
+  }
+
+  /** How long the end card shows at the close of a video. */
+  const END_CARD_MS = 2500;
+
+  /**
+   * A video's timetable, in milliseconds from the start: the talk opens on
+   * its first step, each later step comes `seconds` after the one before,
+   * the last holds as long, then the end card, then the end.
+   */
+  function paceSchedule(steps, seconds, endMs = END_CARD_MS) {
+    const pace = seconds * 1000;
+    const presses = Array.from({ length: Math.max(0, steps - 1) }, (_, i) => ({
+      at: (i + 1) * pace,
+      kind: "step",
+      position: i + 1,
+    }));
+    const card = Math.max(1, steps) * pace;
+    return [
+      ...presses,
+      { at: card, kind: "card" },
+      { at: card + endMs, kind: "stop" },
+    ];
+  }
+
+  /** Seconds per press the visitor picks from; the first is where it starts. */
+  const PACES = [3, 2, 5, 8];
+
+  /** What a video is recorded as: MP4 where the browser can, else WebM. */
+  const VIDEO_TYPES = [
+    "video/mp4;codecs=avc1.640028",
+    "video/mp4;codecs=avc1",
+    "video/mp4",
+    "video/webm;codecs=vp9",
+    "video/webm;codecs=vp8",
+    "video/webm",
+  ];
+  function videoType(isTypeSupported) {
+    const mimeType = VIDEO_TYPES.find((type) => {
+      try {
+        return isTypeSupported(type);
+      } catch {
+        return false;
+      }
+    });
+    if (!mimeType) return null;
+    return {
+      mimeType,
+      extension: mimeType.startsWith("video/mp4") ? "mp4" : "webm",
+    };
+  }
+
+  /** What a video says to the visitor, in each way it can end. */
+  const VIDEO_SAYS = {
+    where: "Video works in Chrome, Edge or Firefox on a computer.",
+    refused: "This tab was not shared, so nothing was recorded.",
+    otherTab:
+      "Another tab was shared, so nothing was recorded. Share this tab to record the talk.",
+    fullScreen:
+      "Your browser shares a window or the whole screen, not this tab: the talk plays full screen while it records.",
+    noFullScreen: "The talk could not go full screen, so nothing was recorded.",
+    failed: "The recording failed, so nothing was saved.",
+    stopped: "Recording stopped. Nothing was saved.",
+  };
+
+  /** Whether a browser is Safari, whose sharing offers no tab. */
+  function isSafari(agent) {
+    return (
+      /Safari\//.test(agent) &&
+      !/Chrome|Chromium|CriOS|FxiOS|Edg|OPR|Firefox/.test(agent)
+    );
+  }
+
+  /** The browser's own means to record a tab, which tests replace. */
+  function mediaEnv() {
+    const devices = navigator.mediaDevices;
+    return {
+      getDisplayMedia:
+        devices && devices.getDisplayMedia
+          ? (options) => devices.getDisplayMedia(options)
+          : null,
+      setCaptureHandle:
+        devices && devices.setCaptureHandleConfig
+          ? (config) => devices.setCaptureHandleConfig(config)
+          : null,
+      MediaRecorder: window.MediaRecorder || null,
+      // A phone shares no tab, nor does Safari.
+      canShareTab: printKeepsPageSize() && !isSafari(navigator.userAgent),
+      fullScreen: () => document.documentElement.requestFullscreen(),
+      wait: (ms, signal) =>
+        new Promise((resolve) => {
+          const timer = setTimeout(resolve, ms);
+          if (signal)
+            signal.addEventListener(
+              "abort",
+              () => {
+                clearTimeout(timer);
+                resolve();
+              },
+              { once: true },
+            );
+        }),
+      now: () => performance.now(),
+      save: saveFile,
+    };
+  }
+
+  /** Whether `env` can record this tab at all. */
+  function canRecord(env) {
+    return Boolean(
+      env.canShareTab && env.getDisplayMedia && env.MediaRecorder,
+    );
+  }
+
+  /** A promise and the means to settle it from outside. */
+  function settled() {
+    let resolve;
+    const promise = new Promise((done) => {
+      resolve = done;
+    });
+    return { promise, resolve };
   }
 
   /** Whether `href` is the page it is on. */
@@ -2024,6 +2251,11 @@ ${playing}
           "ps-save-pdf",
         ),
         button(
+          "Save as video",
+          close(() => this.saveVideo()),
+          "ps-save-video",
+        ),
+        button(
           "Download",
           close(() => this.download()),
           "ps-download",
@@ -2053,6 +2285,17 @@ ${playing}
         return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const key = event.key;
+      // A recording plays by itself: Escape stops it, no other key moves it.
+      if (this.recording) {
+        if (key === "Escape") this.recording.abort();
+        event.preventDefault();
+        return;
+      }
+      if (this.video && key === "Escape") {
+        this.video.close();
+        event.preventDefault();
+        return;
+      }
       if (key === "ArrowRight" || key === " " || key === "PageDown")
         this.next();
       else if (key === "ArrowLeft" || key === "PageUp" || key === "Backspace")
@@ -2091,7 +2334,7 @@ ${playing}
         start = { x: event.clientX, y: event.clientY };
       });
       this.stage.addEventListener("pointerup", (event) => {
-        if (!start) return;
+        if (!start || this.recording) return;
         const dx = event.clientX - start.x;
         const dy = event.clientY - start.y;
         start = null;
@@ -2127,9 +2370,20 @@ ${playing}
      */
     layPrint() {
       this.clearPrint();
-      const { position, detail } = this;
       const pages = el("div", "ps-print");
       pages.setAttribute("aria-hidden", "true");
+      pages.append(...this.copyPages(true));
+      this.root.append(pages);
+      this.printPages = pages;
+    }
+
+    /**
+     * A copy of the stage for each page, as layPrint lays them out; `forPrint`
+     * readies each for what a PDF draws as it is.
+     */
+    copyPages(print) {
+      const { position, detail } = this;
+      const pages = [];
       const copy = () => {
         const page = this.stage.cloneNode(false);
         page.classList.add("ps-print-page");
@@ -2139,8 +2393,8 @@ ${playing}
         page.removeAttribute("id");
         for (const node of page.querySelectorAll("[id]"))
           node.removeAttribute("id");
-        forPrint(page, this.ready);
-        pages.append(page);
+        if (print) forPrint(page, this.ready);
+        pages.push(page);
       };
       this.root.classList.add("is-printing");
       this.screens.forEach((screen, j) => {
@@ -2163,26 +2417,494 @@ ${playing}
       this.position = position;
       this.detail = detail;
       this.apply({ animate: false });
-      this.root.append(pages);
-      this.printPages = pages;
+      return pages;
     }
 
-    /** Save as PDF from the bar: the pictures readied first, then the browser's dialog. */
+    /**
+     * Save as PDF from the bar. Where print keeps the page size, the
+     * pictures are readied and the browser's dialog makes the PDF, its words
+     * still words. On a phone or a tablet, whose print lays each page on A4,
+     * the PDF is made here: each page drawn as a picture, 16:9.
+     */
     async savePdf() {
-      await this.readyPrint();
-      window.print();
+      if (printKeepsPageSize()) {
+        await this.readyPrint();
+        window.print();
+        return;
+      }
+      this.say("Making the PDF…", true);
+      try {
+        saveFile(await this.pdfFile(), fileName(this.title, "pdf"));
+        this.say("");
+      } catch (error) {
+        console.warn("Paperstage: the PDF could not be made.", error);
+        this.say("The PDF could not be made.");
+      }
+    }
+
+    /**
+     * The PDF made in the browser: each page as layPrint lays it out, drawn
+     * as the stage shows it (filters, cut-outs, fonts and all) through an
+     * SVG that holds the page and every style, picture and font it uses,
+     * then put in a PDF as a JPEG at 1920 by 1080.
+     */
+    async pdfFile() {
+      const inline = dataUrls();
+      const pages = this.copyPages(false);
+      const sheets = await pageSheets(fontsIn(this.root), inline, true);
+      const css = sheets
+        .filter(({ text, media }) => text && !/^print$/i.test(media))
+        .map(({ text, media }) =>
+          media && media !== "all" ? `@media ${media} {\n${text}\n}` : text,
+        )
+        .join("\n");
+      const html = getComputedStyle(document.documentElement);
+      const body = getComputedStyle(document.body);
+      // What the page's root and body give the stage, which an SVG has not.
+      const inherited = [...html]
+        .filter((name) => name.startsWith("--"))
+        .map((name) => `${name}:${html.getPropertyValue(name)}`)
+        .concat(
+          ["font-family", "color", "line-height"].map(
+            (name) => `${name}:${body.getPropertyValue(name)}`,
+          ),
+        )
+        .join(";");
+      const shell = this.root.cloneNode(false);
+      shell.classList.remove("is-recording");
+      shell.classList.add("is-printing");
+      // The outline's own styles and filters travel with it.
+      for (const own of this.root.querySelectorAll(
+        ":scope > style, :scope > .ps-defs",
+      ))
+        shell.append(own.cloneNode(true));
+      const width = 1920;
+      const height = 1080;
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext("2d");
+      const pictures = [];
+      for (const page of pages) {
+        await Promise.all(
+          [...page.querySelectorAll("img")].map(async (img) => {
+            const src = img.getAttribute("src");
+            img.removeAttribute("srcset");
+            img.removeAttribute("loading");
+            if (!src) return;
+            const full = absolute(src, document.baseURI);
+            img.setAttribute("src", (await inline(full)) ?? full);
+          }),
+        );
+        const holder = document.createElement("div");
+        holder.setAttribute(
+          "style",
+          `${inherited};width:1280px;height:720px;overflow:hidden`,
+        );
+        const style = document.createElement("style");
+        style.textContent = css;
+        const frame = shell.cloneNode(true);
+        frame.append(page);
+        holder.append(style, frame);
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" style="font-size:${html.fontSize}"><foreignObject x="0" y="0" width="1280" height="720">${new XMLSerializer().serializeToString(holder)}</foreignObject></svg>`;
+        const picture = new Image();
+        picture.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+        await picture.decode();
+        const draw = () => {
+          context.fillStyle = "#fff";
+          context.fillRect(0, 0, width, height);
+          context.drawImage(picture, 0, 0, width, height);
+        };
+        // Safari may draw an SVG's own pictures and fonts only the second time.
+        draw();
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        draw();
+        const jpeg = await new Promise((resolve, reject) =>
+          canvas.toBlob(
+            (blob) => (blob ? resolve(blob) : reject(new Error("no JPEG"))),
+            "image/jpeg",
+            0.9,
+          ),
+        );
+        pictures.push({
+          bytes: new Uint8Array(await jpeg.arrayBuffer()),
+          width,
+          height,
+        });
+      }
+      return pdfOf(pictures);
+    }
+
+    /** A line at the foot of the stage; empty takes it away. A busy one stays. */
+    say(text, busy = false) {
+      clearTimeout(this.sayTimer);
+      if (!this.status) {
+        this.status = el("p", "ps-status");
+        this.status.setAttribute("role", "status");
+        this.root.append(this.status);
+      }
+      this.status.textContent = text;
+      this.status.hidden = !text;
+      if (text && !busy)
+        this.sayTimer = setTimeout(() => {
+          if (this.status) this.status.hidden = true;
+        }, 6000);
+    }
+
+    /** The means to record with: the browser's own, or what a test put in `media`. */
+    mediaEnv() {
+      return { ...mediaEnv(), ...(this.media || {}) };
+    }
+
+    /**
+     * Save as video, from ⋯: a panel to pick the pace, then the talk plays
+     * from the start while the browser records this tab, closes on the end
+     * card and downloads. Resolves once the panel closes, however it ends.
+     */
+    saveVideo() {
+      if (this.video) return this.video.done;
+      const env = this.mediaEnv();
+      const done = settled();
+      const panel = el("div", "ps-video");
+      panel.setAttribute("role", "dialog");
+      panel.setAttribute("aria-label", "Save as video");
+      const heading = el("p", "ps-video-title", "Save as video");
+      const message = el("p", "ps-video-message");
+      message.setAttribute("role", "status");
+      const actions = el("div", "ps-video-actions");
+      const action = (label, onClick, className = "") => {
+        const b = el("button", className, label);
+        b.type = "button";
+        b.addEventListener("click", (event) => {
+          event.stopPropagation();
+          onClick();
+        });
+        return b;
+      };
+      const close = () => {
+        if (!this.video) return;
+        const { stream } = this.video;
+        if (stream) for (const track of stream.getTracks()) track.stop();
+        panel.remove();
+        this.video = null;
+        done.resolve();
+      };
+      const closeButton = action("Close", close, "ps-video-close");
+      this.video = { panel, close, done: done.promise, stream: null };
+      // Where no tab can be recorded, the panel only says where it can.
+      if (!canRecord(env)) {
+        message.textContent = VIDEO_SAYS.where;
+        actions.append(closeButton);
+        panel.append(heading, message, actions);
+        this.root.append(panel);
+        closeButton.focus();
+        return done.promise;
+      }
+      const pace = el("fieldset", "ps-video-pace");
+      pace.append(el("legend", "", "Seconds per press"));
+      PACES.slice()
+        .sort((a, b) => a - b)
+        .forEach((seconds) => {
+          const label = el("label");
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.name = "ps-video-pace";
+          input.value = String(seconds);
+          input.checked = seconds === PACES[0];
+          label.append(input, ` ${seconds} s`);
+          pace.append(label);
+        });
+      const about = el(
+        "p",
+        "ps-video-about",
+        "The talk plays from the start while this tab records it, and ends on a Paperstage card. When your browser asks, share this tab.",
+      );
+      const seconds = () =>
+        Number(
+          (pace.querySelector("input:checked") || { value: PACES[0] }).value,
+        );
+      const say = (text, ...buttons) => {
+        message.textContent = text;
+        actions.replaceChildren(...buttons, closeButton);
+      };
+      const record = action(
+        "Record",
+        () => {
+          say("");
+          this.recordVideo(seconds(), say, record).then((saved) => {
+            if (saved) close();
+          });
+        },
+        "ps-video-record",
+      );
+      actions.append(record, closeButton);
+      panel.append(heading, about, pace, message, actions);
+      this.root.append(panel);
+      record.focus();
+      return done.promise;
+    }
+
+    /**
+     * Records the talk: asks to share this tab, and where the browser shares
+     * a window or a screen instead, asks to go full screen first. Says how
+     * it ended through `say`; true once the video is saved.
+     */
+    async recordVideo(seconds, say, again) {
+      const env = this.mediaEnv();
+      const type = videoType((t) => env.MediaRecorder.isTypeSupported(t));
+      if (!type) {
+        say(VIDEO_SAYS.where);
+        return false;
+      }
+      const handle = `paperstage-${Math.random().toString(36).slice(2)}`;
+      try {
+        env.setCaptureHandle?.({ handle, permittedOrigins: ["*"] });
+      } catch {
+        // Only a top window names itself; it is a check, not a need.
+      }
+      let stream;
+      try {
+        stream = await env.getDisplayMedia({
+          video: { displaySurface: "browser", frameRate: 30 },
+          audio: false,
+          preferCurrentTab: true,
+          selfBrowserSurface: "include",
+          surfaceSwitching: "exclude",
+        });
+      } catch (error) {
+        say(
+          error && /NotAllowed|Abort/.test(error.name)
+            ? VIDEO_SAYS.refused
+            : VIDEO_SAYS.failed,
+          again,
+        );
+        return false;
+      }
+      if (this.video) this.video.stream = stream;
+      const stop = () => {
+        for (const track of stream.getTracks()) track.stop();
+      };
+      const [track] = stream.getVideoTracks();
+      if (!track) {
+        stop();
+        say(VIDEO_SAYS.failed, again);
+        return false;
+      }
+      const settings = track.getSettings ? track.getSettings() : {};
+      const surface = settings.displaySurface || "browser";
+      if (surface === "browser") {
+        // Chrome tells which tab was shared; another tab is not the talk.
+        const shared = track.getCaptureHandle ? track.getCaptureHandle() : undefined;
+        if (shared !== undefined && (!shared || shared.handle !== handle)) {
+          stop();
+          say(VIDEO_SAYS.otherTab, again);
+          return false;
+        }
+        return this.filmVideo(stream, seconds, type, false, say, again);
+      }
+      // A window or a screen: only the talk, full screen, is what it shows.
+      return new Promise((resolve) => {
+        const go = el("button", "ps-video-record", "Full screen and record");
+        go.type = "button";
+        go.addEventListener("click", (event) => {
+          event.stopPropagation();
+          Promise.resolve()
+            .then(() => env.fullScreen())
+            .then(
+              () => this.filmVideo(stream, seconds, type, true, say, again),
+              () => {
+                stop();
+                say(VIDEO_SAYS.noFullScreen, again);
+                return false;
+              },
+            )
+            .then(resolve);
+        });
+        say(VIDEO_SAYS.fullScreen, go);
+        track.addEventListener(
+          "ended",
+          () => {
+            say(VIDEO_SAYS.refused, again);
+            resolve(false);
+          },
+          { once: true },
+        );
+      });
+    }
+
+    /**
+     * Plays the talk from the start at `seconds` a press while the stage,
+     * 16:9 in the middle of the tab with nothing over it, is cut out of the
+     * shared picture and recorded; then the end card, and the download.
+     * Escape, Stop, the browser's own Stop sharing or leaving full screen
+     * stop it, and nothing is saved.
+     */
+    async filmVideo(stream, seconds, type, fullScreen, say, again) {
+      const env = this.mediaEnv();
+      const [track] = stream.getVideoTracks();
+      const stopped = new AbortController();
+      const { signal } = stopped;
+      const cancel = () => stopped.abort();
+      this.recording = stopped;
+      track.addEventListener("ended", cancel, { signal });
+      if (fullScreen)
+        document.addEventListener(
+          "fullscreenchange",
+          () => {
+            if (!document.fullscreenElement) cancel();
+          },
+          { signal },
+        );
+      const from = { position: this.position, detail: this.detail };
+      const curtain = el("div", "ps-recording");
+      const bar = el("div", "ps-recording-bar");
+      const stopButton = el("button", "ps-recording-stop", "Stop");
+      stopButton.type = "button";
+      stopButton.addEventListener("click", cancel);
+      bar.append(el("span", "", "● Recording · Esc stops"), stopButton);
+      curtain.append(bar);
+      this.root.append(curtain);
+      this.root.classList.add("is-recording");
+      this.detail = null;
+      this.go(0, { animate: false });
+      // The browser's sharing bar and full screen's notice come and go first.
+      await env.wait(fullScreen ? 3500 : 800, signal);
+
+      const video = document.createElement("video");
+      video.muted = true;
+      video.playsInline = true;
+      video.srcObject = stream;
+      // In the page, out of the picture: some browsers draw no frames for a video elsewhere.
+      video.className = "ps-recording-source";
+      curtain.append(video);
+      await video.play().catch(() => {});
+      const box = this.stage.getBoundingClientRect();
+      const scale = (video.videoWidth || innerWidth) / innerWidth;
+      const width = Math.max(
+        2,
+        2 * Math.round(Math.min(1920, box.width * scale) / 2),
+      );
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = 2 * Math.round((width * 9) / 16 / 2);
+      const context = canvas.getContext("2d");
+      let frame = 0;
+      const draw = () => {
+        if (video.videoWidth) {
+          // Where the stage is in the shared picture, as it is now.
+          const at = this.stage.getBoundingClientRect();
+          const k = video.videoWidth / innerWidth;
+          context.drawImage(
+            video,
+            at.left * k,
+            at.top * k,
+            at.width * k,
+            at.height * k,
+            0,
+            0,
+            canvas.width,
+            canvas.height,
+          );
+        }
+        frame = requestAnimationFrame(draw);
+      };
+      draw();
+      const film = canvas.captureStream(30);
+      const chunks = [];
+      let failed = false;
+      let recorder;
+      try {
+        recorder = new env.MediaRecorder(film, {
+          mimeType: type.mimeType,
+          videoBitsPerSecond: 8_000_000,
+        });
+      } catch {
+        failed = true;
+      }
+      if (recorder) {
+        recorder.addEventListener("dataavailable", (event) => {
+          if (event.data && event.data.size) chunks.push(event.data);
+        });
+        recorder.addEventListener("error", () => {
+          failed = true;
+          cancel();
+        });
+        try {
+          if (!signal.aborted) recorder.start(1000);
+        } catch {
+          failed = true;
+        }
+      }
+      const ended =
+        recorder && recorder.state !== "inactive"
+          ? new Promise((resolve) =>
+              recorder.addEventListener("stop", resolve, { once: true }),
+            )
+          : Promise.resolve();
+      const start = env.now();
+      const timetable = failed ? [] : paceSchedule(this.steps.length, seconds);
+      for (const moment of timetable) {
+        if (signal.aborted) break;
+        await env.wait(Math.max(0, moment.at - (env.now() - start)), signal);
+        if (signal.aborted) break;
+        if (moment.kind === "step") this.go(moment.position);
+        else if (moment.kind === "card") this.showEndCard();
+      }
+      // Stopped before its end, by the visitor or the browser.
+      const cut = signal.aborted;
+      if (recorder && recorder.state !== "inactive") recorder.stop();
+      await ended;
+
+      cancelAnimationFrame(frame);
+      for (const each of film.getTracks()) each.stop();
+      for (const each of stream.getTracks()) each.stop();
+      video.srcObject = null;
+      cancel();
+      this.recording = null;
+      curtain.remove();
+      this.root.querySelector(".ps-end-card")?.remove();
+      this.root.classList.remove("is-recording");
+      if (fullScreen && document.fullscreenElement)
+        document.exitFullscreen().catch(() => {});
+      this.position = from.position;
+      this.detail = from.detail;
+      this.apply({ animate: false });
+
+      if (failed) {
+        say(VIDEO_SAYS.failed, again);
+        return false;
+      }
+      if (cut) {
+        say(VIDEO_SAYS.stopped, again);
+        return false;
+      }
+      if (!chunks.length) {
+        say(VIDEO_SAYS.failed, again);
+        return false;
+      }
+      const name = fileName(this.title, type.extension);
+      env.save(new Blob(chunks, { type: type.mimeType.split(";")[0] }), name);
+      this.say(`Saved ${name}.`);
+      return true;
+    }
+
+    /** The end card: the name every video shared carries, in the stage's look. */
+    showEndCard() {
+      const card = el("div", "ps-end-card");
+      const line = el("p");
+      line.append(
+        el("span", "ps-end-made", "Made with Paperstage"),
+        el("span", "ps-end-dot", " · "),
+        el("span", "ps-end-site", "paperstage.tech"),
+      );
+      card.append(line);
+      this.stage.append(card);
     }
 
     /** Download from the bar: the paperstage as one file that plays with nothing to load. */
     async download() {
       const html = await keptFile(this);
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
-      link.download = fileName(this.title);
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+      saveFile(new Blob([html], { type: "text/html" }), fileName(this.title));
     }
 
     /**
@@ -2506,6 +3228,9 @@ ${playing}
 
     /** Stops playing: lets go of the page and takes the controls away. */
     destroy() {
+      this.recording?.abort();
+      this.video?.close();
+      this.status?.remove();
       this.lifetime.abort();
       for (const observer of this.observers) observer.disconnect();
       this.observers = [];

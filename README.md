@@ -274,6 +274,14 @@ Press s, or choose "Presenter view" under the bar's ⋯, to open a second window
 
 "Save as PDF" under the bar's ⋯ opens the browser's print dialog; choose "Save as PDF" there. Printing from the browser's own menu does the same. Each side of each screen becomes one 16:9 page (1280 by 720) as it stands at its last beat, with kept layers, threads and the stage's look, followed by a page for each of its details; recalls get no page. The bar does not print. It all happens in the browser: nothing is rendered on a server. Without the script, the outline prints one page per side, with only that side's parts.
 
+A phone or a tablet prints to the paper its print dialog picks, A4 or Letter, whatever page size the page asks for. There "Save as PDF" makes the PDF itself, without the dialog: the same pages, each drawn as the stage shows it (an SVG holding the page with its styles, pictures and fonts, drawn on a canvas at 1920 by 1080) and kept as a JPEG on a 16:9 page, then downloaded as `<title>.pdf`. Its words are pictures, not text.
+
+### Save as video
+
+"Save as video" under the bar's ⋯ records the talk in the browser, with nothing sent to a server. The visitor picks the seconds per press (2, 3, 5 or 8; 3 to start), then Record: the browser asks to share this tab (`getDisplayMedia` with `preferCurrentTab`), the stage plays from its first step at that pace, 16:9 in the middle of the tab with the bar and every other control hidden, and closes on a card that says "Made with Paperstage · paperstage.tech" for 2.5 seconds. Only the stage is cut out of the shared picture and recorded (`MediaRecorder`), as MP4 where the browser records it and WebM elsewhere, and downloaded as `<title>.mp4` or `.webm`. Escape, the Stop below the stage or the browser's own Stop sharing ends it early, and nothing is saved.
+
+A browser that shares a window or the whole screen instead of a tab, such as Firefox, records the talk full screen, after a second press. A phone, a tablet and Safari share no tab: there the panel says that video works in Chrome, Edge or Firefox on a computer. Each way it can fail (the share refused, another tab shared, full screen refused, the recorder failing) says so in the panel.
+
 ### Download
 
 "Download" under the bar's ⋯ saves the paperstage as one `.html` file, named after its title, that plays in any browser without a connection. The file holds the outline as it was before it played, the page's styles, the stage script, every picture as a data URL, and the font faces the stage showed (a family's other weights and scripts keep their address and load when there is a connection). Links in the outline point back to where it came from; asking is left out, since it needs the site. What cannot be fetched, such as a sheet another site does not share, keeps its address. The file can be downloaded again from itself.
