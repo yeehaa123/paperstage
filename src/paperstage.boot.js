@@ -2686,7 +2686,13 @@ ${playing}
       let stream;
       try {
         stream = await env.getDisplayMedia({
-          video: { displaySurface: "browser", frameRate: 30 },
+          // As sharp as the tab is: a browser otherwise may send it smaller.
+          video: {
+            displaySurface: "browser",
+            frameRate: 30,
+            width: { ideal: 3840 },
+            height: { ideal: 2160 },
+          },
           audio: false,
           preferCurrentTab: true,
           selfBrowserSurface: "include",
@@ -2814,13 +2820,14 @@ ${playing}
         if (video.videoWidth) {
           // Where the stage is in the shared picture, as it is now.
           const at = this.stage.getBoundingClientRect();
-          const k = video.videoWidth / innerWidth;
+          const kx = video.videoWidth / innerWidth;
+          const ky = video.videoHeight / innerHeight;
           context.drawImage(
             video,
-            at.left * k,
-            at.top * k,
-            at.width * k,
-            at.height * k,
+            at.left * kx,
+            at.top * ky,
+            at.width * kx,
+            at.height * ky,
             0,
             0,
             canvas.width,
