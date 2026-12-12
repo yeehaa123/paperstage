@@ -2805,6 +2805,12 @@ ${playing}
       video.className = "ps-recording-source";
       curtain.append(video);
       await video.play().catch(() => {});
+      // The first frame, so the video opens on the talk and not on nothing.
+      if (!video.videoWidth)
+        await new Promise((resolve) => {
+          video.addEventListener("loadeddata", resolve, { once: true });
+          setTimeout(resolve, 2000);
+        });
       const box = this.stage.getBoundingClientRect();
       const scale = (video.videoWidth || innerWidth) / innerWidth;
       const width = Math.max(

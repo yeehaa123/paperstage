@@ -1198,7 +1198,7 @@ describe("Save as video", () => {
     hold?: boolean;
   }
 
-  /** The browser's means to record, replaced by `fake`; waits are logged and pass at once. */
+  /** The browser's means to record, replaced by `fake`; waits are logged and pass at once, on a clock of their own. */
   async function fake(options: Fake = {}): Promise<void> {
     await load(deck());
     await page.evaluate((o: Fake) => {
@@ -1208,18 +1208,32 @@ describe("Save as video", () => {
       w.asked = null;
       let clock = 0;
       const types = o.types ?? ["video/mp4;codecs=avc1.640028", "video/webm"];
-      class Recorder extends MediaRecorder {
-        static override isTypeSupported(type: string): boolean {
+      // A recorder that keeps what it is given and hands it over on stop,
+      // as a real one does, without depending on how fast this machine
+      // encodes: what is recorded is the player's, not the browser's.
+      class Recorder extends EventTarget {
+        static isTypeSupported(type: string): boolean {
           return types.includes(type);
         }
+        state: RecordingState = "inactive";
         constructor(stream: MediaStream, options: MediaRecorderOptions) {
-          // The real one records as WebM, whatever the test says it can.
-          super(stream, { mimeType: "video/webm" });
+          super();
           w.recordedAs = options.mimeType;
-          if (o.breaks)
-            this.addEventListener("start", () =>
-              setTimeout(() => this.dispatchEvent(new Event("error"))),
-            );
+          w.recordedTracks = stream.getVideoTracks().length;
+        }
+        start(): void {
+          this.state = "recording";
+          this.dispatchEvent(new Event("start"));
+          if (o.breaks) setTimeout(() => this.dispatchEvent(new Event("error")));
+        }
+        stop(): void {
+          this.state = "inactive";
+          setTimeout(() => {
+            const data = new Event("dataavailable") as Event & { data: Blob };
+            data.data = new Blob(["frames"], { type: "video/webm" });
+            this.dispatchEvent(data);
+            this.dispatchEvent(new Event("stop"));
+          });
         }
       }
       w.paperstage.media = {
@@ -1263,8 +1277,7 @@ describe("Save as video", () => {
             w.waits.push({ ms, position: w.paperstage.position });
             if (!o.hold) {
               clock += ms;
-              // A frame or two, so the recorder has something to keep.
-              return setTimeout(resolve, 40);
+              return setTimeout(resolve);
             }
             signal?.addEventListener("abort", () => resolve(), { once: true });
           }),
@@ -1351,6 +1364,7 @@ describe("Save as video", () => {
         waits: w.waits,
         saved: w.saved,
         recordedAs: w.recordedAs,
+        recordedTracks: w.recordedTracks,
         steps: w.paperstage.steps.length,
         position: w.paperstage.position,
         recording: document.querySelectorAll(
@@ -1375,6 +1389,8 @@ describe("Save as video", () => {
       { ms: 2500, position: 3 },
     ]);
     expect(w.recordedAs).toBe("video/mp4;codecs=avc1.640028");
+    // What it records is the stage cut out of the shared tab: one picture.
+    expect(w.recordedTracks).toBe(1);
     expect(w.saved).toMatchObject({ name: "on-film.mp4", type: "video/mp4" });
     expect(w.saved.size).toBeGreaterThan(0);
     // Back where it was, the panel closed.
