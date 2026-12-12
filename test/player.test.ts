@@ -1137,6 +1137,42 @@ describe("Save as PDF on a phone", () => {
   }, 60_000);
 });
 
+describe("Save as PDF on a phone, on a themed page", () => {
+  test("a theme the page's root names dresses the drawn pages too", async () => {
+    page = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      userAgent:
+        "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36",
+    });
+    await page.setContent(
+      `<!doctype html><html data-theme="dark"><head><style>:root[data-theme="dark"] .paperstage { --ps-paper: rgb(10, 10, 10); --ps-lamp: rgb(10, 10, 10); --ps-paper-edge: rgb(10, 10, 10); --ps-room: rgb(10, 10, 10); }</style></head><body>${renderPaperstage(
+        {
+          title: "Dark",
+          model: parsePaperstage("# Dark\n\nOpening."),
+          images: {},
+        },
+      )}</body></html>`,
+    );
+    await page.addScriptTag({ content: script });
+    const middle = await page.evaluate(async () => {
+      const blob: Blob = await (window as any).paperstage.pdfFile();
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      const text = new TextDecoder("latin1").decode(bytes);
+      const start = text.indexOf("stream\n", text.indexOf("/DCTDecode")) + 7;
+      const end = text.indexOf("\nendstream", start);
+      const picture = await createImageBitmap(
+        new Blob([bytes.slice(start, end)], { type: "image/jpeg" }),
+      );
+      const canvas = new OffscreenCanvas(picture.width, picture.height);
+      const context = canvas.getContext("2d")!;
+      context.drawImage(picture, 0, 0);
+      return [...context.getImageData(1700, 900, 1, 1).data.slice(0, 3)];
+    });
+    expect(Math.max(...middle)).toBeLessThan(60);
+  }, 30_000);
+});
+
 describe("Save as video", () => {
   const deck = (): string =>
     renderPaperstage({

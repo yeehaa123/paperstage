@@ -2472,6 +2472,13 @@ ${playing}
           ),
         )
         .join(";");
+      const rootAttributes = [...document.documentElement.attributes]
+        .filter(
+          ({ name }) =>
+            !/^(style|xmlns|width|height|on)/.test(name) && !name.includes(":"),
+        )
+        .map(({ name, value }) => ` ${name}="${escapeAttribute(value)}"`)
+        .join("");
       const shell = this.root.cloneNode(false);
       shell.classList.remove("is-recording");
       shell.classList.add("is-printing");
@@ -2498,7 +2505,17 @@ ${playing}
             img.setAttribute("src", (await inline(full)) ?? full);
           }),
         );
+        // The page's root and body, as boxes with their attributes, so a
+        // theme its root names (`[data-theme="dark"]`) still dresses it.
         const holder = document.createElement("div");
+        const inner = document.createElement("div");
+        for (const [box, node] of [
+          [holder, document.documentElement],
+          [inner, document.body],
+        ])
+          for (const { name, value } of node.attributes)
+            if (name !== "style" && !name.startsWith("on"))
+              box.setAttribute(name, value);
         holder.setAttribute(
           "style",
           `${inherited};width:1280px;height:720px;overflow:hidden`,
@@ -2507,8 +2524,10 @@ ${playing}
         style.textContent = css;
         const frame = shell.cloneNode(true);
         frame.append(page);
-        holder.append(style, frame);
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" style="font-size:${html.fontSize}"><foreignObject x="0" y="0" width="1280" height="720">${new XMLSerializer().serializeToString(holder)}</foreignObject></svg>`;
+        inner.append(frame);
+        holder.append(style, inner);
+        // The SVG is the root a `:root[data-theme="dark"]` rule matches.
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg"${rootAttributes} width="1280" height="720" style="font-size:${html.fontSize}"><foreignObject x="0" y="0" width="1280" height="720">${new XMLSerializer().serializeToString(holder)}</foreignObject></svg>`;
         const picture = new Image();
         picture.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
         await picture.decode();
