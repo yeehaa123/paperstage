@@ -48,6 +48,12 @@ PaperstageLive.render(container, markdown); // → { title, position }
 
 parses the file, renders it into `container` and plays it. Called again with the edited text, it replaces the stage and opens at the step the reader had reached. A server that serves the script itself can import it as text: `import { liveScript } from "paperstage/live-script"`.
 
+### Import a deck
+
+`importDeck(bytes, options)` reads a PowerPoint file (`.pptx`) or a PDF into a paperstage outline: one slide is one screen, its title the heading, its words under it, its speaker notes a `> note:` (a stage direction, hidden while you write). The first slide is the curtain. Pictures are left behind. It answers `{ status: "read", deck: { outline, title, slides, notes, pictures } }`, `{ status: "stopped" }` when `options.signal` aborts, or `{ status: "failed", reason }`, where the reason is one of `locked` (a password), `scanned` (a PDF of page pictures with no words), `too-big` (over 100 MB), `old-powerpoint` (`.ppt`), `unsupported`, `no-words` or `damaged`. A PDF needs pdf.js, which the caller loads: `options.pdfjs` returns the `pdfjs-dist` module, so a page loads it only when a PDF is chosen. `options.onProgress(done, total)` follows the slides.
+
+In the browser, `paperstage/import.js` (about 14 KB, the zip reader included) sets `window.PaperstageImport.importDeck`. Everything is read on the device; nothing is sent anywhere. A server that serves the script itself can import it as text: `import { importScript } from "paperstage/import-script"`.
+
 ### Embed a paperstage
 
 `paperstage/embed.js` plays a paperstage on any page, from the address of its markdown:

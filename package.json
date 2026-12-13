@@ -20,6 +20,11 @@
     "./live-script": {
       "types": "./lib/live-script.d.ts",
       "default": "./lib/live-script.js"
+    },
+    "./import.js": "./lib/import.js",
+    "./import-script": {
+      "types": "./lib/import-script.d.ts",
+      "default": "./lib/import-script.js"
     }
   },
   "files": [
@@ -32,17 +37,19 @@
   "scripts": {
     "test": "bun test",
     "typecheck": "tsc --noEmit",
-    "build": "rm -rf lib && bun build src/index.ts --outdir lib --target node --format esm --external marked --external zod && tsc -p tsconfig.build.json && cp src/paperstage.css lib/paperstage.css && cp src/paperstage.boot.js lib/paperstage.js && bun scripts/build-live.ts",
+    "build": "rm -rf lib && bun build src/index.ts --outdir lib --target node --format esm --external marked --external zod --external fflate && tsc -p tsconfig.build.json && cp src/paperstage.css lib/paperstage.css && cp src/paperstage.boot.js lib/paperstage.js && bun scripts/build-live.ts && bun scripts/build-import.ts",
     "prepublishOnly": "bun run test && bun run build"
   },
   "dependencies": {
     "marked": "^18.0.5",
-    "zod": "^4.2.0"
+    "zod": "^4.2.0",
+    "fflate": "0.8.3"
   },
   "devDependencies": {
     "@types/bun": "^1.3.4",
     "playwright-core": "1.65.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "pdfjs-dist": "^6.4.299"
   },
   "main": "./lib/index.js",
   "types": "./lib/index.d.ts",
