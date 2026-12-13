@@ -303,7 +303,7 @@ A browser that shares a window or the whole screen instead of a tab, such as Fir
 
 ### Ways out
 
-A page can give the player ways out, such as its site's gallery, with `links` (a label and an address each) when it renders: they sit under ⋯, so a reader in an installed app, with no back button or address bar, is never stuck. A downloaded file leaves them out. Presenting on a touch screen hides the bar and has no key to leave by, so a ✕ stays in a top corner there and leads back to reading; the hidden bar takes no taps meanwhile.
+A page can give the player ways out, such as its site's gallery, with `links` (a label and an address each) when it renders: they sit under ⋯, so a reader in an installed app, with no back button or address bar, is never stuck. A downloaded file leaves them out. A page can also give one `action` (a label and an address), such as making a paperstage of your own: it stands in the bar on every screen, before ⋯. On a narrow screen the bar shows which screen of how many (`3/15`) where a wide one shows dots, and a link on the page to a screen's id plays that screen. Presenting on a touch screen hides the bar and has no key to leave by, so a ✕ stays in a top corner there and leads back to reading; the hidden bar takes no taps meanwhile.
 
 On a page that is an installable site (it links a web app manifest) and is not already open as an app, ⋯ also offers to install it: "Install app" where the browser makes the offer (Chrome, Edge and others; the player keeps it in place of the browser's banner), and "Add to Home Screen" on an iPhone or iPad, which lets no page install and is told how instead. A link to the page it is on is left out.
 
