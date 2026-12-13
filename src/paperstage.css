@@ -1445,7 +1445,8 @@ body:has(.paperstage.is-live) {
   color: var(--ps-paper);
   transition: opacity 200ms;
 }
-.paperstage:is([data-stage="night"], [data-stage="dusk"]).is-live .ps-controls {
+.paperstage:is([data-stage="night"], [data-stage="dusk"]).is-live
+  :is(.ps-controls, .ps-ask, .ps-video, .ps-status) {
   color: var(--ps-ink-soft);
 }
 
@@ -1636,14 +1637,6 @@ body:has(.paperstage.is-live) {
   border: 0;
   background: var(--ps-lamp);
   color: var(--ps-ink);
-}
-.paperstage .ps-ask button {
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  border-bottom: 1px solid var(--ps-accent);
-  cursor: pointer;
 }
 .paperstage .ps-ask-status {
   flex-basis: 100%;
@@ -1884,18 +1877,36 @@ body:has(.paperstage.is-live) {
   flex-wrap: wrap;
   gap: 0.5rem 1.2rem;
 }
-.paperstage .ps-video button,
+
+/* A panel's buttons: room around their words, the bar's type, and a focus
+   ring that stands clear of them, in the panel's own ink. */
+.paperstage :is(.ps-video, .ps-ask) button,
 .paperstage .ps-recording-stop {
-  padding: 0.3rem 0;
-  font: inherit;
+  padding: 0.45rem 0.95rem;
+  font: 0.95rem/1.2 var(--ps-font-heading);
   color: inherit;
-  background: none;
-  border: 0;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 0.3rem;
   cursor: pointer;
 }
-.paperstage .ps-video .ps-video-record {
-  border-bottom: 2px solid var(--ps-accent);
+.paperstage :is(.ps-video, .ps-ask) button:hover,
+.paperstage .ps-recording-stop:hover {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+.paperstage :is(.ps-video, .ps-ask) button:focus-visible,
+.paperstage .ps-recording-stop:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.paperstage :is(.ps-video, .ps-ask) button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.paperstage .ps-video .ps-video-record,
+.paperstage .ps-ask button[type="submit"] {
+  border-color: var(--ps-accent);
+  border-bottom-width: 2px;
 }
 
 /* A line at the foot of the stage: a PDF in the making, a video saved. */

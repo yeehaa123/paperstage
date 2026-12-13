@@ -1551,3 +1551,96 @@ describe("Save as video", () => {
       ).toEqual([null, 0, 0]);
     }, 30_000);
 });
+
+describe("the panels over the stage", () => {
+  const deck = (stage?: string): string =>
+    renderPaperstage({
+      title: "Panels",
+      model: parsePaperstage("# Panels\n\nOpening.\n\n## Second\n\nTwo."),
+      images: {},
+      ...(stage ? { stage } : {}),
+    });
+
+  /** How a button looks, with the bar's button and the panel beside it to compare. */
+  const looks = (selector: string, panel: string) =>
+    page.evaluate(
+      ([selector, panel]) => {
+        const button = document.querySelector(selector)!;
+        const style = getComputedStyle(button);
+        const box = button.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(button);
+        const words = range.getBoundingClientRect();
+        return {
+          focused: button.matches(":focus-visible"),
+          outline: style.outlineStyle,
+          offset: parseFloat(style.outlineOffset),
+          roomAside: Math.min(words.left - box.left, box.right - words.right),
+          roomAbove: Math.min(words.top - box.top, box.bottom - words.bottom),
+          font: style.fontFamily,
+          barFont: getComputedStyle(
+            document.querySelector(".ps-controls .ps-next")!,
+          ).fontFamily,
+          ink: getComputedStyle(document.querySelector(panel)!).color,
+          barInk: getComputedStyle(document.querySelector(".ps-controls")!)
+            .color,
+        };
+      },
+      [selector, panel] as const,
+    );
+
+  const wellMade = (look: Awaited<ReturnType<typeof looks>>): void => {
+    expect(look.focused).toBe(true);
+    expect(look.outline).not.toBe("none");
+    expect(look.offset).toBeGreaterThan(0);
+    expect(look.roomAside).toBeGreaterThanOrEqual(10);
+    expect(look.roomAbove).toBeGreaterThanOrEqual(5);
+    expect(look.font).toBe(look.barFont);
+    expect(look.ink).toBe(look.barInk);
+  };
+
+  for (const stage of [undefined, "night", "riso"]) {
+    const on = stage ? `on the ${stage} stage` : "on the paper stage";
+
+    test(`${on}, Save as video's buttons have room, an outline outside their words, and the bar's type and ink`, async () => {
+      await load(deck(stage));
+      await page.evaluate(() => {
+        const p = (window as any).paperstage;
+        p.media = { canShareTab: false };
+        p.saveVideo();
+      });
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Tab");
+      wellMade(await looks(".ps-video-close", ".ps-video"));
+
+      await page.evaluate(() => {
+        const p = (window as any).paperstage;
+        p.video.close();
+        p.media = {
+          canShareTab: true,
+          getDisplayMedia: () => {},
+          MediaRecorder: class {},
+        };
+        p.saveVideo();
+      });
+      await page.keyboard.press("Tab");
+      wellMade(await looks(".ps-video-close", ".ps-video"));
+      await page.keyboard.press("Shift+Tab");
+      wellMade(await looks(".ps-video-record", ".ps-video"));
+    });
+
+    test(`${on}, asking's buttons have room, an outline outside their words, and the bar's type and ink`, async () => {
+      await load(deck(stage));
+      await page.evaluate(() => {
+        const p = (window as any).paperstage;
+        p.canAsk = true;
+        p.ask();
+      });
+      await page.focus(".ps-ask input");
+      await page.keyboard.press("Tab");
+      wellMade(await looks(".ps-ask button[type=submit]", ".ps-ask"));
+      await page.keyboard.press("Tab");
+      wellMade(await looks(".ps-ask button[type=button]", ".ps-ask"));
+    });
+  }
+});

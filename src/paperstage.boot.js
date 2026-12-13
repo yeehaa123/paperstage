@@ -194,6 +194,7 @@
     font: inherit; color: inherit; background: #26262b; border: 1px solid #3a3a40;
     border-radius: 0.4rem; padding: 0.5rem 1rem; cursor: pointer;
   }
+  button:focus-visible { outline: 2px solid #f4f0e6; outline-offset: 3px; }
   button:disabled { opacity: 0.35; cursor: default; }
   .pp-next { background: #ff48b0; border-color: #ff48b0; color: #141416; }
   .pp-keys { margin-left: auto; font-size: 0.85rem; opacity: 0.55; }
