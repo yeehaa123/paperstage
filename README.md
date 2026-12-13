@@ -48,6 +48,21 @@ PaperstageLive.render(container, markdown); // → { title, position }
 
 parses the file, renders it into `container` and plays it. Called again with the edited text, it replaces the stage and opens at the step the reader had reached. A server that serves the script itself can import it as text: `import { liveScript } from "paperstage/live-script"`.
 
+### Embed a paperstage
+
+`paperstage/embed.js` plays a paperstage on any page, from the address of its markdown:
+
+```html
+<div data-paperstage-src="https://example.org/talks/own-the-brain.md"></div>
+<script src="https://cdn.jsdelivr.net/npm/paperstage@0.13.0/lib/embed.js" defer></script>
+```
+
+Each element with `data-paperstage-src` fetches its file and plays it inside itself: 16:9, unless the page gives the element a height of its own. The file is fetched without cookies, so a file on another site needs `Access-Control-Allow-Origin`. Pictures and links named relative to the file are read against its address, and the stage's typefaces are loaded. It plays as a guest: keys work while focus is in it (a click or Tab gives it focus), full screen fills the screen with it, and the page keeps its own scroll and address. The script carries the stage script with it; `PaperstageEmbed.play(element)` plays one added later. Without it, or when the file cannot be fetched, the element says so and links to the file.
+
+A site that serves its paperstages can offer both ways from the player: render with `embed: { frame, source }`, where `frame` is the address of a page that plays the paperstage alone (for an `<iframe>`) and `source` is its markdown. "Embed", under ⋯ next to Download, then opens a sheet with the HTML for a frame (first) or for this script, a Copy button and the frame as a 16:9 preview. Relative addresses are read against the page.
+
+`Paperstage.mount(root, { within })` plays as a guest inside `within` on a page of your own, and `PaperstageLive.render(container, text, { within: container, base })` renders as `embed.js` does.
+
 ## The format
 
 A paperstage is a markdown file. Headings make its screens, and HTML comments that start with a dot (`<!-- .name: … -->`) are its directives. Anything the parser does not understand is left out and reported in the model's `warnings`; it never fails on content.

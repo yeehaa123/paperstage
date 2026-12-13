@@ -20,3 +20,7 @@ await Bun.write(
   `${lib}/live-script.d.ts`,
   `/** The live renderer (paperstage/live.js), as text to serve. */\nexport declare const liveScript: string;\n`,
 );
+
+// The embedder, for any page: the stage script and the live renderer with it.
+const { embedBundle } = await import("./embed-bundle");
+await Bun.write(`${lib}/embed.js`, await embedBundle());

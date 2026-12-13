@@ -16,6 +16,7 @@
     "./paperstage.css": "./lib/paperstage.css",
     "./paperstage.js": "./lib/paperstage.js",
     "./live.js": "./lib/live.js",
+    "./embed.js": "./lib/embed.js",
     "./live-script": {
       "types": "./lib/live-script.d.ts",
       "default": "./lib/live-script.js"
