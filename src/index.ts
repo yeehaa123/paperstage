@@ -65,3 +65,19 @@ export const paperstageCss: string = css;
 /** The stage script that plays the outline; inline it or serve it as a file. */
 export const paperstageScript: string = script;
 export { CUTOUT_SETS, cutoutArt, cutoutImages, cutoutPalette, type CutoutPiece, type CutoutSet } from "./cutouts";
+export {
+  DECK_IMPORT_MAX_BYTES,
+  deckFileKind,
+  importDeck,
+  readPdfSlides,
+  readPptxSlides,
+  slidesToOutline,
+  type DeckFileKind,
+  type DeckImportFailure,
+  type DeckImportOptions,
+  type DeckImportResult,
+  type ImportedDeck,
+  type ImportedSlide,
+  type PdfJs,
+  type SlideBlock,
+} from "./import";
