@@ -1799,5 +1799,102 @@ describe("a guest on another page", () => {
     await page.focus("#before");
     await page.keyboard.press("ArrowRight");
     expect(await position()).toBe(0);
+
+describe("playing without a mouse or sight", () => {
+  const focused = (): Promise<string> =>
+    page.evaluate(() => (document.activeElement as HTMLElement).className);
+
+  test("a bar button pressed with Enter keeps the focus as the bar redraws", async () => {
+    await load(outline("First"));
+    await page.focus(".ps-next");
+    await page.keyboard.press("Enter");
+    expect(await position()).toBe(1);
+    expect(await focused()).toContain("ps-next");
+    await page.focus(".ps-dot:nth-child(3)");
+    await page.keyboard.press("Enter");
+    expect(
+      await page.evaluate(() =>
+        [...document.querySelectorAll(".ps-dot")].indexOf(
+          document.activeElement as Element,
+        ),
+      ),
+    ).toBe(2);
+  });
+
+  test("the last step's Next, disabled, hands the focus to Back", async () => {
+    await load(outline("First"));
+    await page.evaluate(() => {
+      const player = (window as any).paperstage;
+      player.go(player.steps.length - 2);
+    });
+    await page.focus(".ps-next");
+    await page.keyboard.press("Enter");
+    expect(await focused()).toContain("ps-prev");
+  });
+
+  test("the screen showing is marked among the dots, and said aloud as it changes", async () => {
+    await load(outline("First"));
+    await page.keyboard.press("ArrowRight");
+    expect(
+      await page.$$eval(".ps-dot", (dots) =>
+        dots.map((dot) => dot.getAttribute("aria-current")),
+      ),
+    ).toEqual([null, "step", null, null]);
+    const said = await page.$eval(".ps-said", (el) => [
+      el.getAttribute("aria-live"),
+      el.textContent,
+    ]);
+    expect(said).toEqual(["polite", "First, 2 of 4"]);
+  });
+
+  test("each dot is a target of at least 24px, however small it is drawn", async () => {
+    await load(outline("First"));
+    const boxes = await page.$$eval(".ps-dot", (dots) =>
+      dots.map((dot) => dot.getBoundingClientRect()),
+    );
+    for (const box of boxes) {
+      expect(box.width).toBeGreaterThanOrEqual(24);
+      expect(box.height).toBeGreaterThanOrEqual(24);
+    }
+  });
+
+  test("on a touch screen every bar button is at least 44px high", async () => {
+    const context = await browser.newContext({
+      hasTouch: true,
+      isMobile: true,
+      viewport: { width: 390, height: 844 },
+    });
+    page = await context.newPage();
+    await page.setContent(
+      `<!doctype html><html><body>${outline("First")}</body></html>`,
+    );
+    await page.addScriptTag({ content: script });
+    const small = await page.$$eval(
+      ".ps-controls :is(button, summary)",
+      (all) =>
+        all
+          .map((one) => one.getBoundingClientRect())
+          .filter((box) => box.width > 0 && box.height < 44).length,
+    );
+    expect(small).toBe(0);
+    await context.close();
+  });
+
+  test("asked for less motion, layers and flats change without moving", async () => {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    page = await context.newPage();
+    await page.setContent(
+      `<!doctype html><html><head><style>.paperstage { --ps-flats: on; }</style></head><body>${outline("First")}</body></html>`,
+    );
+    await page.addScriptTag({ content: script });
+    const durations = await page.evaluate(() =>
+      [".ps-part > .ps-body", ".ps-anchor", ".ps-flat"].map((selector) => {
+        const one = document.querySelector(`.paperstage ${selector}`);
+        return one ? getComputedStyle(one).transitionDuration : `none here: ${selector}`;
+      }),
+    );
+    for (const duration of durations)
+      expect(duration.split(", ").every((d) => d === "0s")).toBe(true);
+    await context.close();
   });
 });

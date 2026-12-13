@@ -1591,6 +1591,11 @@ ${playing}
       this.controls = el("nav", "ps-controls");
       this.controls.setAttribute("aria-label", "Paperstage controls");
       this.root.append(this.controls);
+      // The screen showing, said aloud as it changes.
+      this.said = el("p", "ps-said");
+      this.said.setAttribute("role", "status");
+      this.said.setAttribute("aria-live", "polite");
+      this.root.append(this.said);
       // Presenting on a touch screen hides the bar and has no key to leave
       // by: this stays in view, and leads back to reading.
       this.exit = el("button", "ps-exit", "✕");
@@ -1875,6 +1880,7 @@ ${playing}
       this.aimLamp(states, k);
       this.renderControls();
       this.renderPresenter();
+      this.sayScreen();
       const screen = this.screens[step.s];
       const id =
         this.detail !== null
@@ -2213,8 +2219,50 @@ ${playing}
       return [item];
     }
 
+    /** The screen or detail showing, and where it stands, for a screen reader. */
+    sayScreen() {
+      if (!this.said) return;
+      const { s } = this.step;
+      const screen = this.screens[s];
+      const said =
+        this.detail !== null
+          ? screen.details[this.detail].label
+          : `${this.labelOf(s)}, ${s + 1} of ${this.screens.length}`;
+      if (this.said.textContent !== said) this.said.textContent = said;
+    }
+
+    /** Which of the bar's controls has the focus, to find again once it is drawn anew. */
+    focusedControl() {
+      const active = document.activeElement;
+      if (!active || !this.controls.contains(active)) return null;
+      const all = [...this.controls.querySelectorAll("button, summary, a")];
+      const kind = active.className.split(" ")[0] || active.tagName;
+      return {
+        kind,
+        index: all
+          .filter((one) => (one.className.split(" ")[0] || one.tagName) === kind)
+          .indexOf(active),
+      };
+    }
+
+    /** The focus back on the control it was on; a control gone or disabled hands it to Back. */
+    refocusControl(was) {
+      if (!was) return;
+      const same = [...this.controls.querySelectorAll("button, summary, a")].filter(
+        (one) => (one.className.split(" ")[0] || one.tagName) === was.kind,
+      );
+      const one = same[Math.min(was.index, same.length - 1)];
+      const instead = /^ps-(back|open-detail)$/.test(was.kind)
+        ? ".ps-extra button"
+        : ".ps-prev";
+      const target =
+        one && !one.disabled ? one : this.controls.querySelector(instead);
+      target?.focus({ preventScroll: true });
+    }
+
     renderControls() {
       const controls = this.controls;
+      const was = this.focusedControl();
       controls.replaceChildren();
       const button = (label, onClick, className) => {
         const b = el("button", className, label);
@@ -2277,6 +2325,7 @@ ${playing}
         );
         dot.title = this.labelOf(j);
         dot.setAttribute("aria-label", dot.title);
+        if (j === s) dot.setAttribute("aria-current", "step");
         dots.append(dot);
       });
       meta.append(dots);
@@ -2326,11 +2375,14 @@ ${playing}
       more.append(summary, menu);
       meta.append(more);
       meta.append(
-        button(this.mode === "present" ? "Reading mode" : "Present ▶", () =>
-          this.setMode(this.mode === "present" ? "reading" : "present"),
+        button(
+          this.mode === "present" ? "Reading mode" : "Present ▶",
+          () => this.setMode(this.mode === "present" ? "reading" : "present"),
+          "ps-mode",
         ),
       );
       controls.append(nav, extra, meta);
+      this.refocusControl(was);
     }
 
     /** A key pressed in the stage's window or the presenter's. */
@@ -3460,6 +3512,7 @@ ${playing}
       this.observers = [];
       this.controls.remove();
       this.exit.remove();
+      this.said?.remove();
       this.clearPrint();
       this.closePresenter();
       this.root.classList.remove("is-live", "is-guest");
