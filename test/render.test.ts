@@ -1,6 +1,8 @@
 import { describe, expect, it } from "bun:test";
 import { parsePaperstage } from "../src/parse";
 import { renderPaperstage } from "../src/render";
+import { PAPERSTAGE_VERSION } from "../src/version";
+import pkg from "../package.json";
 import {
   PAPERSTAGE_PAPERS,
   PAPERSTAGE_STAGES,
@@ -380,5 +382,43 @@ describe("links", () => {
     expect(JSON.parse(decoded)).toEqual([
       { label: "Gallery & more", href: "/paperstages?a=1&b=2" },
     ]);
+  });
+});
+
+describe("embed", () => {
+  const decode = (html: string, name: string): unknown =>
+    JSON.parse(
+      (html.match(new RegExp(`${name}="([^"]*)"`))?.[1] ?? "null")
+        .replace(/&quot;/g, '"')
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&amp;/g, "&"),
+    );
+
+  it("states where its page can be embedded, with the library's script", () => {
+    const html = renderPaperstage({
+      title: "Embedded",
+      model: parsePaperstage("# Embedded\n\nOne."),
+      images: {},
+      embed: { frame: "/embed/own-the-brain", source: "/embed/own-the-brain.md" },
+    });
+    expect(decode(html, "data-embed")).toEqual({
+      frame: "/embed/own-the-brain",
+      source: "/embed/own-the-brain.md",
+      script: `https://cdn.jsdelivr.net/npm/paperstage@${pkg.version}/lib/embed.js`,
+    });
+  });
+
+  it("states none when its page gives none", () => {
+    const html = renderPaperstage({
+      title: "Plain",
+      model: parsePaperstage("# Plain\n\nOne."),
+      images: {},
+    });
+    expect(html).not.toContain("data-embed");
+  });
+
+  it("knows its own version, for the script it names", () => {
+    expect(PAPERSTAGE_VERSION).toBe(pkg.version);
   });
 });

@@ -12,6 +12,7 @@ import {
   VIEWS,
 } from "./parse";
 import { STAGE_NAME } from "./stages";
+import { EMBED_SCRIPT_URL } from "./version";
 import paperstageCss from "./paperstage.css" with { type: "text" };
 
 // The parsed paperstage as the caller hands it over, checked again here, since
@@ -127,6 +128,18 @@ export const renderOptionsSchema = z.object({
         href: z.string().check(z.minLength(1)),
       }),
     ),
+  ),
+  /**
+   * Where its page can be put on another site: `frame`, the address of a page
+   * that plays it alone, for an iframe; `source`, the address of its markdown,
+   * for the library's embed script. Relative addresses are read against the
+   * page. The player offers them as Embed, under ⋯.
+   */
+  embed: z.optional(
+    z.object({
+      frame: z.string().check(z.minLength(1)),
+      source: z.optional(z.string().check(z.minLength(1))),
+    }),
   ),
 });
 export type RenderOptions = z.input<typeof renderOptionsSchema>;
@@ -399,7 +412,7 @@ export function renderPaperstage(options: unknown): string {
     return `<div class="paperstage"><style>${paperstageCss}</style><p style="padding:2rem">This paperstage could not be shown.</p></div>`;
   }
   const { title, model, images, stage, id, author } = parsed.data;
-  const { paper, inked, links } = parsed.data;
+  const { paper, inked, links, embed } = parsed.data;
   const screens = model.screens
     .flatMap((s, index) => [
       screen(s, title, images, {
@@ -419,5 +432,8 @@ export function renderPaperstage(options: unknown): string {
     "data-inked": inked === true,
     "data-paperstage-id": id || undefined,
     "data-links": links && links.length > 0 ? JSON.stringify(links) : undefined,
+    "data-embed": embed
+      ? JSON.stringify({ ...embed, script: EMBED_SCRIPT_URL })
+      : undefined,
   })}><style>${paperstageCss}</style>${HAZE}<div class="ps-stage">${screens}</div><script type="application/json" class="ps-path">${scriptJson(model.path)}</script></div>`;
 }

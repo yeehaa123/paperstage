@@ -979,6 +979,7 @@
     // Asking and the page's own links need the site it came from.
     root.removeAttribute("data-paperstage-id");
     root.removeAttribute("data-links");
+    root.removeAttribute("data-embed");
     for (const link of root.querySelectorAll("a[href]")) {
       const href = link.getAttribute("href");
       if (!href.startsWith("#"))
@@ -1257,6 +1258,48 @@ ${playing}
     }
   }
 
+  /**
+   * Where the page says it can be put on another site (`data-embed`): the
+   * address of a page that plays it alone, the address of its markdown, and
+   * the library's embed script, each made whole against the page. Null where
+   * it says nothing usable.
+   */
+  function readEmbed(root) {
+    try {
+      const embed = JSON.parse(root.dataset.embed || "null");
+      if (!embed || typeof embed.frame !== "string") return null;
+      const web = (href) => {
+        const url = new URL(href, location.href);
+        return /^https?:$/.test(url.protocol) ? url.href : null;
+      };
+      const frame = web(embed.frame);
+      if (!frame) return null;
+      const source =
+        typeof embed.source === "string" ? web(embed.source) : null;
+      const script =
+        typeof embed.script === "string" ? web(embed.script) : null;
+      return { frame, source: source && script ? source : null, script };
+    } catch {
+      return null;
+    }
+  }
+
+  const escapeHtml = (text) =>
+    text
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+
+  /** The two ways to put a paperstage on another page, as HTML to paste. */
+  function embedSnippets(embed, title) {
+    const frame = `<div style="position:relative;width:100%;aspect-ratio:16/9"><iframe src="${escapeHtml(embed.frame)}" title="${escapeHtml(title)}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="fullscreen" allowfullscreen loading="lazy"></iframe></div>`;
+    const script = embed.source
+      ? `<div data-paperstage-src="${escapeHtml(embed.source)}" style="width:100%;aspect-ratio:16/9"></div>\n<script src="${escapeHtml(embed.script)}" defer></script>`
+      : null;
+    return { frame, script };
+  }
+
   // A browser that can install the site as an app says so once, early: the
   // offer is kept for ⋯, in place of the browser's own banner.
   let installOffer = null;
@@ -1288,8 +1331,12 @@ ${playing}
   }
 
   class Paperstage {
-    constructor(root) {
+    constructor(root, options = {}) {
       this.root = root;
+      // A guest on another site's page: it plays inside `within`, takes keys
+      // only while focus is in it, and leaves the page its address and scroll.
+      this.within = options.within || null;
+      root.classList.toggle("is-guest", this.within !== null);
       // The outline as it was before playing, for Download.
       this.pristine = root.outerHTML;
       // What the player holds on to outside its own nodes, let go by destroy().
@@ -1304,6 +1351,7 @@ ${playing}
       this.ready = new Map();
       this.title = root.dataset.title || document.title;
       this.links = readLinks(root);
+      this.embed = readEmbed(root);
       const switches = readSwitches(root);
       this.dark = switches.dark;
       this.fade = switches.fade;
@@ -1401,6 +1449,7 @@ ${playing}
       this.position = 0;
       this.detail = null;
       this.mode =
+        !this.within &&
         new URLSearchParams(location.search).get("mode") === "present"
           ? "present"
           : "reading";
@@ -1833,7 +1882,8 @@ ${playing}
           : screen.id === "curtain"
             ? ""
             : screen.id;
-      remember(id ? `#${id}` : location.pathname + location.search);
+      if (!this.within)
+        remember(id ? `#${id}` : location.pathname + location.search);
     }
 
     /** The layer a name points at now: the standing one, else the last. */
@@ -2096,15 +2146,17 @@ ${playing}
     setMode(mode) {
       this.mode = mode;
       this.root.dataset.mode = mode;
-      const url = new URL(location.href);
-      if (mode === "present") url.searchParams.set("mode", "present");
-      else url.searchParams.delete("mode");
-      remember(url);
+      if (!this.within) {
+        const url = new URL(location.href);
+        if (mode === "present") url.searchParams.set("mode", "present");
+        else url.searchParams.delete("mode");
+        remember(url);
+      }
       this.renderControls();
       // On a touch screen presenting takes the whole screen, browser bars
       // and all, where the browser allows it; reading gives it back.
       if (!matchMedia("(pointer: coarse)").matches) return;
-      const root = document.documentElement;
+      const root = this.fullScreenTarget();
       if (mode === "present" && !document.fullscreenElement) {
         root.requestFullscreen?.().catch(() => {});
       } else if (mode === "reading" && document.fullscreenElement) {
@@ -2261,6 +2313,9 @@ ${playing}
           close(() => this.download()),
           "ps-download",
         ),
+        ...(this.embed
+          ? [button("Embed", close(() => this.openEmbed()), "ps-embed-open")]
+          : []),
         ...this.installItem(close, button),
         ...this.links.map(({ label, href }) => {
           const link = el("a", "ps-more-link", label);
@@ -2294,6 +2349,11 @@ ${playing}
         event.preventDefault();
         return;
       }
+      if (this.embedSheet && key === "Escape") {
+        this.embedSheet.close();
+        event.preventDefault();
+        return;
+      }
       const target = event.target;
       // Tested by name: the presenter's elements belong to another window.
       if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName || ""))
@@ -2315,22 +2375,42 @@ ${playing}
       else if (key === "s") this.openPresenter();
       else if (key === "f") {
         if (document.fullscreenElement) document.exitFullscreen();
-        else document.documentElement.requestFullscreen().catch(() => {});
+        else this.fullScreenTarget().requestFullscreen().catch(() => {});
       } else return;
       event.preventDefault();
     }
 
     bindInput() {
-      document.addEventListener("keydown", (event) => this.onKey(event), {
+      // A guest takes keys only while focus is in its holder, which a click
+      // or Tab gives it; a page of its own takes them all.
+      const keys = this.within || document;
+      keys.addEventListener("keydown", (event) => this.onKey(event), {
         signal: this.lifetime.signal,
       });
+      if (this.within) {
+        this.within.classList.add("ps-guest-holder");
+        if (!this.within.hasAttribute("tabindex")) this.within.tabIndex = 0;
+        this.within.addEventListener(
+          "pointerdown",
+          (event) => {
+            if (!event.target.closest("a, button, input, textarea, select, summary"))
+              this.within.focus({ preventScroll: true });
+          },
+          { signal: this.lifetime.signal },
+        );
+      }
 
-      // The browser's own Save as PDF prints the pages laid out just before.
+      // The browser's own Save as PDF prints the pages laid out just before;
+      // a guest leaves printing to the page it is on.
       const signal = this.lifetime.signal;
-      window.addEventListener("beforeprint", () => this.layPrint(), { signal });
-      window.addEventListener("afterprint", () => this.clearPrint(), {
-        signal,
-      });
+      if (!this.within) {
+        window.addEventListener("beforeprint", () => this.layPrint(), {
+          signal,
+        });
+        window.addEventListener("afterprint", () => this.clearPrint(), {
+          signal,
+        });
+      }
 
       let start = null;
       this.stage.addEventListener("pointerdown", (event) => {
@@ -2583,6 +2663,111 @@ ${playing}
      * from the start while the browser records this tab, closes on the end
      * card and downloads. Resolves once the panel closes, however it ends.
      */
+    /** What full screen fills: a guest's holder, else the whole page. */
+    fullScreenTarget() {
+      return this.within || document.documentElement;
+    }
+
+    /**
+     * Embed, from ⋯: a sheet with the HTML that puts this paperstage on
+     * another page, as a frame or, where the page gives its markdown, as the
+     * library's script; a Copy, and the frame playing as a preview.
+     */
+    openEmbed() {
+      if (this.embedSheet || !this.embed) return;
+      const snippets = embedSnippets(this.embed, this.title);
+      const sheet = el("div", "ps-embed");
+      sheet.setAttribute("role", "dialog");
+      sheet.setAttribute("aria-label", "Embed");
+      const action = (label, onClick, className) => {
+        const b = el("button", className, label);
+        b.type = "button";
+        b.addEventListener("click", (event) => {
+          event.stopPropagation();
+          onClick();
+        });
+        return b;
+      };
+      const code = el("textarea", "ps-embed-code");
+      code.readOnly = true;
+      code.spellcheck = false;
+      code.rows = 4;
+      code.setAttribute("aria-label", "HTML to paste");
+      const about = el("p", "ps-embed-about");
+      const show = (way) => {
+        code.value = snippets[way];
+        about.textContent =
+          way === "frame"
+            ? "Paste this where your site takes HTML. It plays in a frame, with its own controls."
+            : "Paste this into your own page: the open-source Paperstage library plays it there, in your page's own box.";
+        for (const choice of choices)
+          choice.setAttribute("aria-pressed", String(choice.dataset.way === way));
+        copy.textContent = "Copy";
+      };
+      const choices = snippets.script
+        ? [
+            ["frame", "Frame"],
+            ["script", "Script"],
+          ].map(([way, label]) => {
+            const choice = action(label, () => show(way), "ps-embed-choice");
+            choice.dataset.way = way;
+            return choice;
+          })
+        : [];
+      const copy = action(
+        "Copy",
+        () => {
+          const done = () => {
+            copy.textContent = "Copied";
+          };
+          const written =
+            navigator.clipboard && navigator.clipboard.writeText
+              ? navigator.clipboard.writeText(code.value)
+              : Promise.reject(new Error("no clipboard"));
+          written.then(done, () => {
+            code.focus();
+            code.select();
+            if (document.execCommand("copy")) done();
+          });
+        },
+        "ps-embed-copy",
+      );
+      const close = () => {
+        if (this.embedSheet !== handle) return;
+        sheet.remove();
+        this.embedSheet = null;
+      };
+      const handle = { close };
+      const preview = el("div", "ps-embed-preview");
+      const frame = document.createElement("iframe");
+      frame.src = this.embed.frame;
+      frame.title = `${this.title}: preview`;
+      frame.loading = "lazy";
+      frame.setAttribute("allow", "fullscreen");
+      frame.allowFullscreen = true;
+      preview.append(frame);
+      const actions = el("div", "ps-embed-actions");
+      actions.append(copy, action("Close", close, "ps-embed-close"));
+      const head = el("div", "ps-embed-head");
+      head.append(el("p", "ps-embed-title", "Embed"));
+      if (choices.length) {
+        const ways = el("div", "ps-embed-ways");
+        ways.setAttribute("role", "group");
+        ways.setAttribute("aria-label", "How to embed");
+        ways.append(...choices);
+        head.append(ways);
+      }
+      sheet.append(head, about, code, actions, preview);
+      // Keys typed in the sheet are the sheet's, Escape excepted.
+      sheet.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") event.stopPropagation();
+      });
+      this.embedSheet = handle;
+      show("frame");
+      this.root.append(sheet);
+      copy.focus();
+    }
+
     saveVideo() {
       if (this.video) return this.video.done;
       const env = this.mediaEnv();
@@ -3241,7 +3426,10 @@ ${playing}
     }
 
     start() {
-      const hash = decodeURIComponent(location.hash.slice(1));
+      // The address of a page it is a guest on is that page's own.
+      const hash = this.within
+        ? ""
+        : decodeURIComponent(location.hash.slice(1));
       let position = 0;
       let detail = null;
       if (hash) {
@@ -3265,6 +3453,7 @@ ${playing}
     destroy() {
       this.recording?.abort();
       this.video?.close();
+      this.embedSheet?.close();
       this.status?.remove();
       this.lifetime.abort();
       for (const observer of this.observers) observer.disconnect();
@@ -3273,7 +3462,8 @@ ${playing}
       this.exit.remove();
       this.clearPrint();
       this.closePresenter();
-      this.root.classList.remove("is-live");
+      this.root.classList.remove("is-live", "is-guest");
+      this.within?.classList.remove("ps-guest-holder");
       if (window.paperstage === this) window.paperstage = null;
     }
   }
@@ -3281,12 +3471,14 @@ ${playing}
   /**
    * Plays the outline in `root`; null when it holds nothing to play. With
    * `position`, it opens at that step (the last one, if it has fewer) instead
-   * of where the link's hash points.
+   * of where the link's hash points. With `within`, an element on another
+   * site's page that holds it, it plays as a guest there: inside that element,
+   * with keys only while focus is in it, and the page's address left alone.
    */
   function mount(root, options = {}) {
     if (root.classList.contains("is-live")) return null;
     if (!root.querySelector(".ps-stage > .ps-screen")) return null;
-    const paperstage = new Paperstage(root);
+    const paperstage = new Paperstage(root, options);
     if (!paperstage.steps.length) {
       paperstage.destroy();
       return null;

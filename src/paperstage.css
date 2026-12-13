@@ -1036,8 +1036,16 @@
 
 /* ---------- Live ---------- */
 
-html:has(.paperstage.is-live),
-body:has(.paperstage.is-live) {
+html:has(.paperstage.is-live:not(.is-guest)),
+body:has(.paperstage.is-live:not(.is-guest)) {
+  overflow: hidden;
+}
+
+/* A guest on another site's page plays inside its holder and leaves the
+   page its scroll. */
+.ps-guest-holder {
+  position: relative;
+  contain: layout paint;
   overflow: hidden;
 }
 
@@ -1446,7 +1454,7 @@ body:has(.paperstage.is-live) {
   transition: opacity 200ms;
 }
 .paperstage:is([data-stage="night"], [data-stage="dusk"]).is-live
-  :is(.ps-controls, .ps-ask, .ps-video, .ps-status) {
+  :is(.ps-controls, .ps-ask, .ps-video, .ps-embed, .ps-status) {
   color: var(--ps-ink-soft);
 }
 
@@ -1880,7 +1888,7 @@ body:has(.paperstage.is-live) {
 
 /* A panel's buttons: room around their words, the bar's type, and a focus
    ring that stands clear of them, in the panel's own ink. */
-.paperstage :is(.ps-video, .ps-ask) button,
+.paperstage :is(.ps-video, .ps-ask, .ps-embed) button,
 .paperstage .ps-recording-stop {
   padding: 0.45rem 0.95rem;
   font: 0.95rem/1.2 var(--ps-font-heading);
@@ -1890,11 +1898,11 @@ body:has(.paperstage.is-live) {
   border-radius: 0.3rem;
   cursor: pointer;
 }
-.paperstage :is(.ps-video, .ps-ask) button:hover,
+.paperstage :is(.ps-video, .ps-ask, .ps-embed) button:hover,
 .paperstage .ps-recording-stop:hover {
   background: color-mix(in srgb, currentColor 16%, transparent);
 }
-.paperstage :is(.ps-video, .ps-ask) button:focus-visible,
+.paperstage :is(.ps-video, .ps-ask, .ps-embed) button:focus-visible,
 .paperstage .ps-recording-stop:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
@@ -1907,6 +1915,92 @@ body:has(.paperstage.is-live) {
 .paperstage .ps-ask button[type="submit"] {
   border-color: var(--ps-accent);
   border-bottom-width: 2px;
+}
+
+/* ---------- Embed ---------- */
+
+/* The sheet with the HTML that puts the paperstage on another page. */
+.paperstage .ps-embed {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--ps-controls-height, 3.4rem) + 1rem);
+  transform: translateX(-50%);
+  z-index: 130;
+  box-sizing: border-box;
+  display: grid;
+  gap: 0.7rem;
+  width: min(34rem, 92vw);
+  max-height: calc(100% - var(--ps-controls-height, 3.4rem) - 2rem);
+  overflow: auto;
+  padding: 1rem 1.1rem;
+  background: var(--ps-room);
+  color: var(--ps-paper);
+  font: 1rem/1.35 var(--ps-font-body);
+  box-shadow: 0 0.6rem 2rem rgba(0, 0, 0, 0.35);
+}
+.paperstage .ps-embed p {
+  margin: 0;
+}
+.paperstage .ps-embed-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+.paperstage .ps-embed-title {
+  font: 1.2rem/1.2 var(--ps-font-heading);
+}
+.paperstage .ps-embed-ways {
+  display: flex;
+  gap: 0.4rem;
+}
+.paperstage .ps-embed .ps-embed-choice[aria-pressed="true"] {
+  border-color: var(--ps-accent);
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+.paperstage .ps-embed-about {
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+.paperstage .ps-embed-code {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 5.5rem;
+  margin: 0;
+  padding: 0.55rem 0.65rem;
+  font: 0.8rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: inherit;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 0.3rem;
+  resize: vertical;
+  user-select: text;
+}
+.paperstage .ps-embed-code:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.paperstage .ps-embed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.2rem;
+}
+.paperstage .ps-embed .ps-embed-copy {
+  border-color: var(--ps-accent);
+  border-bottom-width: 2px;
+}
+.paperstage .ps-embed-preview {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.paperstage .ps-embed-preview iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 
 /* A line at the foot of the stage: a PDF in the making, a video saved. */
@@ -2047,6 +2141,7 @@ body:has(.paperstage.is-live) {
   .paperstage .ps-kept-bar,
   .paperstage .ps-ask,
   .paperstage .ps-video,
+  .paperstage .ps-embed,
   .paperstage .ps-status {
     display: none !important;
   }

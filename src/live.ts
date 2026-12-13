@@ -14,7 +14,10 @@ interface Player {
   destroy(): void;
 }
 interface PlayerApi {
-  mount(root: Element, options?: { position?: number }): Player | null;
+  mount(
+    root: Element,
+    options?: { position?: number; within?: Element },
+  ): Player | null;
 }
 
 /** How a live paperstage may be dressed beyond what its file states. */
@@ -25,6 +28,13 @@ export interface LiveOptions {
   images?: Record<string, string>;
   /** The images come already in a one-ink stage's ink: no live recolor. */
   inked?: boolean;
+  /**
+   * Play as a guest on another site's page, inside this element: keys only
+   * while focus is in it, and the page's address left alone.
+   */
+  within?: Element;
+  /** The address the file came from: pictures and links named relative to it are read against it. */
+  base?: string;
 }
 
 /** What one live rendering shows. */
@@ -35,6 +45,21 @@ export interface LiveResult {
 }
 
 const players = new WeakMap<Element, Player>();
+
+/** Pictures and links named relative to `base` (not the page's own anchors), made whole. */
+function rebase(container: Element, base: string): void {
+  const whole = (node: Element, name: string): void => {
+    const value = node.getAttribute(name);
+    if (!value || value.startsWith("#")) return;
+    try {
+      node.setAttribute(name, new URL(value, base).href);
+    } catch {
+      // Left as it is.
+    }
+  };
+  for (const img of container.querySelectorAll("img[src]")) whole(img, "src");
+  for (const link of container.querySelectorAll("a[href]")) whole(link, "href");
+}
 
 function playerApi(): PlayerApi {
   const api = (window as unknown as { Paperstage?: PlayerApi }).Paperstage;
@@ -65,8 +90,14 @@ export function render(
     ...(metadata.author ? { author: metadata.author } : {}),
     ...(options.inked ? { inked: true } : {}),
   });
+  if (options.base) rebase(container, options.base);
   const root = container.querySelector("[data-paperstage]");
-  const player = root ? playerApi().mount(root, { position }) : null;
+  const player = root
+    ? playerApi().mount(root, {
+        position,
+        ...(options.within ? { within: options.within } : {}),
+      })
+    : null;
   if (player) players.set(container, player);
   return { title: metadata.title, position: player?.position ?? 0 };
 }

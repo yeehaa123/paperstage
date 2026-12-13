@@ -1644,3 +1644,160 @@ describe("the panels over the stage", () => {
     });
   }
 });
+
+describe("embed", () => {
+  const deck = (embed?: { frame: string; source?: string }): string =>
+    renderPaperstage({
+      title: "Own the brain",
+      model: parsePaperstage("# Own the brain\n\nOpening.\n\n## Second\n\nTwo."),
+      images: {},
+      ...(embed && { embed }),
+    });
+
+  async function onSite(markup: string): Promise<void> {
+    const context = await browser.newContext();
+    page = await context.newPage();
+    await page.route("https://paperstage.test/**", (route) =>
+      route.fulfill({
+        contentType: "text/html",
+        body: `<!doctype html><html><body>${route.request().url().includes("/embed/") ? "<p>The frame</p>" : markup}</body></html>`,
+      }),
+    );
+    await page.goto("https://paperstage.test/paperstages/own-the-brain");
+    await page.addScriptTag({ content: script });
+    await page.evaluate(() => {
+      (window as any).copied = [];
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: (text: string) => {
+            (window as any).copied.push(text);
+            return Promise.resolve();
+          },
+        },
+      });
+    });
+  }
+
+  const menu = async (): Promise<(string | null)[]> => {
+    await page.click('.ps-controls summary[aria-label="More"]');
+    return page.evaluate(() =>
+      [...document.querySelectorAll(".ps-more-menu > *")].map(
+        (item) => item.textContent,
+      ),
+    );
+  };
+
+  test("Embed sits next to Download where the page gives it", async () => {
+    await onSite(
+      deck({ frame: "/embed/own-the-brain", source: "/embed/own-the-brain.md" }),
+    );
+    const items = await menu();
+    expect(items.indexOf("Embed")).toBe(items.indexOf("Download") + 1);
+  });
+
+  test("a page that gives no embed offers none", async () => {
+    await onSite(deck());
+    expect(await menu()).not.toContain("Embed");
+  });
+
+  test("the sheet gives a frame first, the script second, a preview and Copy", async () => {
+    await onSite(
+      deck({ frame: "/embed/own-the-brain", source: "/embed/own-the-brain.md" }),
+    );
+    await menu();
+    await page.click(".ps-more-menu .ps-embed-open");
+    const sheet = page.locator(".ps-embed");
+    expect(await sheet.isVisible()).toBe(true);
+    expect(await sheet.getAttribute("role")).toBe("dialog");
+    const code = (): Promise<string> =>
+      page.locator(".ps-embed-code").inputValue();
+    const frame = await code();
+    expect(frame).toContain(
+      '<iframe src="https://paperstage.test/embed/own-the-brain"',
+    );
+    expect(frame).toContain('title="Own the brain"');
+    expect(frame).toContain("allowfullscreen");
+    expect(frame).toContain("aspect-ratio:16/9");
+    expect(
+      await page.locator(".ps-embed-preview iframe").getAttribute("src"),
+    ).toBe("https://paperstage.test/embed/own-the-brain");
+    expect(
+      await page.evaluate(() => {
+        const box = document
+          .querySelector(".ps-embed-preview")!
+          .getBoundingClientRect();
+        return Math.round((box.width / box.height) * 100) / 100;
+      }),
+    ).toBe(1.78);
+
+    await page.click(".ps-embed-copy");
+    expect(await page.evaluate(() => (window as any).copied)).toEqual([frame]);
+    expect(await page.locator(".ps-embed-copy").textContent()).toBe("Copied");
+
+    await page.click('.ps-embed-choice:has-text("Script")');
+    const tag = await code();
+    expect(tag).toContain(
+      '<div data-paperstage-src="https://paperstage.test/embed/own-the-brain.md"',
+    );
+    expect(tag).toMatch(
+      /<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/paperstage@[\d.]+\/lib\/embed\.js" defer><\/script>/,
+    );
+
+    await page.keyboard.press("Escape");
+    expect(await sheet.count()).toBe(0);
+  });
+
+  test("without a markdown address the sheet gives the frame alone", async () => {
+    await onSite(deck({ frame: "/embed/own-the-brain" }));
+    await menu();
+    await page.click(".ps-more-menu .ps-embed-open");
+    expect(await page.locator(".ps-embed-choice").count()).toBe(0);
+    expect(await page.locator(".ps-embed-code").inputValue()).toContain(
+      "<iframe",
+    );
+  });
+});
+
+describe("a guest on another page", () => {
+  async function asGuest(): Promise<void> {
+    page = await browser.newPage();
+    await page.setContent(
+      `<!doctype html><html><body style="height:3000px"><p id="before" tabindex="0">The host's own words.</p><div id="host" style="width:640px;aspect-ratio:16/9"></div></body></html>`,
+    );
+    await page.addScriptTag({ content: script });
+    await page.evaluate((markup) => {
+      const host = document.getElementById("host")!;
+      host.innerHTML = markup;
+      (window as any).Paperstage.mount(host.firstElementChild, {
+        within: host,
+      });
+    }, outline("First"));
+  }
+
+  test("plays inside its holder and leaves the page its scroll and address", async () => {
+    await asGuest();
+    const before = page.url();
+    const box = await page.evaluate(() => {
+      const stage = document.querySelector(".ps-stage")!.getBoundingClientRect();
+      return { width: Math.round(stage.width), top: Math.round(stage.top) };
+    });
+    expect(box.width).toBe(640);
+    expect(
+      await page.evaluate(() => getComputedStyle(document.body).overflow),
+    ).not.toBe("hidden");
+    // A click on the stage gives it the keys.
+    await page.click("#host .ps-stage", { position: { x: 500, y: 150 } });
+    await page.keyboard.press("ArrowRight");
+    expect(await position()).toBe(1);
+    await page.keyboard.press("ArrowRight");
+    expect(await position()).toBe(2);
+    expect(page.url()).toBe(before);
+  });
+
+  test("keys pressed elsewhere on the page are the page's", async () => {
+    await asGuest();
+    await page.focus("#before");
+    await page.keyboard.press("ArrowRight");
+    expect(await position()).toBe(0);
+  });
+});
