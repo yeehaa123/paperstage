@@ -1238,6 +1238,24 @@ ${playing}
   }
 
   /**
+   * The one action the page offers (`data-action`): a label and an address,
+   * kept in the bar; none on the page it leads to.
+   */
+  function readAction(root) {
+    try {
+      const action = JSON.parse(root.dataset.action || "null");
+      return action &&
+        typeof action.label === "string" &&
+        typeof action.href === "string" &&
+        !isHere(action.href)
+        ? { label: action.label, href: action.href }
+        : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
    * The ways out the page gives (`data-links`): a label and an address each,
    * but for the page it is on.
    */
@@ -1351,6 +1369,7 @@ ${playing}
       this.ready = new Map();
       this.title = root.dataset.title || document.title;
       this.links = readLinks(root);
+      this.action = readAction(root);
       this.embed = readEmbed(root);
       const switches = readSwitches(root);
       this.dark = switches.dark;
@@ -2131,6 +2150,13 @@ ${playing}
       return this.go(this.position - 1);
     }
 
+    /** The screen the address names, if it names one. */
+    goToHash() {
+      const hash = decodeURIComponent(location.hash.slice(1));
+      const index = this.screens.findIndex((screen) => screen.id === hash);
+      if (index >= 0) this.jump(index);
+    }
+
     jump(index) {
       const screen = this.screens[index];
       if (screen && screen.arrival !== undefined) this.go(screen.arrival);
@@ -2328,7 +2354,15 @@ ${playing}
         if (j === s) dot.setAttribute("aria-current", "step");
         dots.append(dot);
       });
-      meta.append(dots);
+      // Where a narrow bar has no room for the dots: which screen of how many.
+      const count = el("span", "ps-count", `${s + 1}/${this.screens.length}`);
+      count.setAttribute("aria-hidden", "true");
+      meta.append(dots, count);
+      if (this.action) {
+        const action = el("a", "ps-action", this.action.label);
+        action.href = this.action.href;
+        meta.append(action);
+      }
       if (this.canAsk)
         meta.append(button("Ask ✦", () => this.ask(), "ps-ask-open"));
       // The bar keeps to playing; what prepares a talk waits behind ⋯.
@@ -3478,6 +3512,11 @@ ${playing}
     }
 
     start() {
+      // A link on the page to one of its screens' names plays that screen.
+      if (!this.within)
+        addEventListener("hashchange", () => this.goToHash(), {
+          signal: this.lifetime.signal,
+        });
       // The address of a page it is a guest on is that page's own.
       const hash = this.within
         ? ""

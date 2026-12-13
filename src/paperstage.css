@@ -1519,6 +1519,31 @@ body:has(.paperstage.is-live:not(.is-guest)) {
   cursor: pointer;
 }
 
+/* The page's one action: a link underlined in the accent, on every screen. */
+.paperstage .ps-controls .ps-action {
+  color: inherit;
+  font-weight: 600;
+  border-bottom: 2px solid var(--ps-accent);
+  text-decoration: none;
+  padding: 0.3rem 0.5rem;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+}
+.paperstage .ps-controls .ps-action:hover,
+.paperstage .ps-controls .ps-action:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+/* Which screen of how many: shown where the dots have no room. */
+.paperstage .ps-controls .ps-count {
+  display: none;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
 /* ⋯ holds what prepares a talk: it opens upward, over the stage. */
 .paperstage .ps-controls .ps-more {
   position: relative;
@@ -1618,7 +1643,7 @@ body:has(.paperstage.is-live:not(.is-guest)) {
 
 /* On a touch screen every control of the bar takes a finger: 44px. */
 @media (pointer: coarse) {
-  .paperstage.is-live .ps-controls :is(button, summary),
+  .paperstage.is-live .ps-controls :is(button, summary, .ps-action),
   .paperstage.is-live .ps-controls .ps-more-menu a {
     box-sizing: border-box;
     min-width: 2.75rem;
@@ -1744,6 +1769,9 @@ body:has(.paperstage.is-live:not(.is-guest)) {
   .paperstage.is-live .ps-controls .ps-dots {
     display: none;
   }
+  .paperstage.is-live .ps-controls .ps-count {
+    display: inline;
+  }
   .paperstage.is-live .ps-controls .ps-wide {
     display: none;
   }
@@ -1770,6 +1798,12 @@ body:has(.paperstage.is-live:not(.is-guest)) {
     text-overflow: ellipsis;
   }
   .paperstage.is-live .ps-controls .ps-next-where {
+    display: none;
+  }
+}
+/* The narrowest phones: the action keeps its room, the count gives way. */
+@media (max-width: 360px) {
+  .paperstage.is-live .ps-controls .ps-count {
     display: none;
   }
 }

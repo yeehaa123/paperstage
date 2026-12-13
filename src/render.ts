@@ -130,6 +130,16 @@ export const renderOptionsSchema = z.object({
     ),
   ),
   /**
+   * The one thing its page asks of a reader, such as making one of their
+   * own: the player keeps it in its bar on every screen.
+   */
+  action: z.optional(
+    z.object({
+      label: z.string().check(z.minLength(1)),
+      href: z.string().check(z.minLength(1)),
+    }),
+  ),
+  /**
    * Where its page can be put on another site: `frame`, the address of a page
    * that plays it alone, for an iframe; `source`, the address of its markdown,
    * for the library's embed script. Relative addresses are read against the
@@ -412,7 +422,7 @@ export function renderPaperstage(options: unknown): string {
     return `<div class="paperstage"><style>${paperstageCss}</style><p style="padding:2rem">This paperstage could not be shown.</p></div>`;
   }
   const { title, model, images, stage, id, author } = parsed.data;
-  const { paper, inked, links, embed } = parsed.data;
+  const { paper, inked, links, action, embed } = parsed.data;
   const screens = model.screens
     .flatMap((s, index) => [
       screen(s, title, images, {
@@ -432,6 +442,7 @@ export function renderPaperstage(options: unknown): string {
     "data-inked": inked === true,
     "data-paperstage-id": id || undefined,
     "data-links": links && links.length > 0 ? JSON.stringify(links) : undefined,
+    "data-action": action ? JSON.stringify(action) : undefined,
     "data-embed": embed
       ? JSON.stringify({ ...embed, script: EMBED_SCRIPT_URL })
       : undefined,

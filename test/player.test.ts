@@ -1900,3 +1900,79 @@ describe("playing without a mouse or sight", () => {
     await context.close();
   });
 });
+
+describe("the bar's action and count", () => {
+  const deck = (action?: { label: string; href: string }): string =>
+    renderPaperstage({
+      title: "Acted",
+      model: parsePaperstage(
+        "# Acted\n\nOpening.\n\n## Second\n\nTwo.\n\n## Third\n\nThree.",
+      ),
+      images: {},
+      ...(action && { action }),
+    });
+
+  async function onPhone(markup: string): Promise<void> {
+    const context = await browser.newContext({
+      hasTouch: true,
+      isMobile: true,
+      viewport: { width: 390, height: 844 },
+    });
+    page = await context.newPage();
+    await page.setContent(
+      `<!doctype html><html><head><meta name="viewport" content="width=device-width"></head><body>${markup}</body></html>`,
+    );
+    await page.addScriptTag({ content: script });
+  }
+
+  const action = (): Promise<[string | null, string | null, boolean] | null> =>
+    page.evaluate(() => {
+      const link = document.querySelector<HTMLAnchorElement>(
+        ".ps-controls a.ps-action",
+      );
+      return link
+        ? [link.textContent, link.getAttribute("href"), link.checkVisibility()]
+        : null;
+    });
+
+  test("the page's action stands in the bar on every screen", async () => {
+    await load(deck({ label: "Make one", href: "/write" }));
+    expect(await action()).toEqual(["Make one", "/write", true]);
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    expect(await action()).toEqual(["Make one", "/write", true]);
+  });
+
+  test("a page without an action has none in the bar", async () => {
+    await load(deck());
+    expect(await action()).toBeNull();
+  });
+
+  test("on a phone the action stays and a count stands for the dots", async () => {
+    await onPhone(deck({ label: "Make one", href: "/write" }));
+    expect(await action()).toEqual(["Make one", "/write", true]);
+    const count = page.locator(".ps-controls .ps-count");
+    expect(await count.isVisible()).toBe(true);
+    expect(await count.textContent()).toBe("1/3");
+    expect(await page.locator(".ps-controls .ps-dots").isVisible()).toBe(false);
+    await page.locator(".ps-next").tap();
+    expect(await count.textContent()).toBe("2/3");
+  });
+
+  test("on a wide screen the dots show and the count does not", async () => {
+    await load(deck());
+    expect(await page.locator(".ps-controls .ps-dots").isVisible()).toBe(true);
+    expect(await page.locator(".ps-controls .ps-count").isVisible()).toBe(false);
+  });
+
+  test("a link to a screen's name on the page plays that screen", async () => {
+    await load(deck());
+    await page.evaluate(() => {
+      location.hash = "third";
+    });
+    await page.waitForFunction(() => (window as any).paperstage.step.s === 2);
+    expect(
+      await page.evaluate(() => (window as any).paperstage.step.s),
+    ).toBe(2);
+  });
+});

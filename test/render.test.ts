@@ -422,3 +422,28 @@ describe("embed", () => {
     expect(PAPERSTAGE_VERSION).toBe(pkg.version);
   });
 });
+
+describe("action", () => {
+  it("states the one action its page offers, for the player's bar", () => {
+    const html = renderPaperstage({
+      title: "Acting",
+      model: parsePaperstage("# Acting\n\nOne."),
+      images: {},
+      action: { label: "Make one", href: "/write" },
+    });
+    const attribute = html.match(/data-action="([^"]*)"/)?.[1] ?? "";
+    expect(JSON.parse(attribute.replace(/&quot;/g, '"'))).toEqual({
+      label: "Make one",
+      href: "/write",
+    });
+  });
+
+  it("states none when it is given none", () => {
+    const html = renderPaperstage({
+      title: "Quiet",
+      model: parsePaperstage("# Quiet\n\nOne."),
+      images: {},
+    });
+    expect(html).not.toContain("data-action");
+  });
+});
