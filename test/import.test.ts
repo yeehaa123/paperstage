@@ -6,9 +6,10 @@ import {
   deckFileKind,
   importDeck,
   slidesToOutline,
+  type ImportedSlide,
   type PdfJs,
 } from "../src/import";
-import { parsePaperstage } from "../src";
+import { parsePaperstage, renderPaperstage } from "../src";
 
 /*
  * The decks are real files: quarterly-review.pptx written by pptxgenjs 4.0.1,
@@ -87,8 +88,61 @@ describe("slidesToOutline", () => {
         "deck",
       ),
     ).toBe(
-      '# # Not a heading &lt;b>\n\n1\\. Not a list\n\n\\---\n\n&lt;!-- .actor: src="x" -->\n\n\\> not a quote\n\n> note: \\# not a heading either\n',
+      '# # Not a heading <b>\n\n1\\. Not a list\n\n\\---\n\n&lt;!-- .actor: src="x" -->\n\n\\> not a quote\n\n> note: \\# not a heading either\n',
     );
+  });
+
+  const angled: ImportedSlide[] = [
+    {
+      title: "Deck <b> for a < b",
+      blocks: [{ kind: "paragraph", text: "Body <b> and a < b, also <" }],
+      notes: [],
+      pictures: false,
+    },
+    {
+      title: "Second <i> if a < b",
+      blocks: [
+        { kind: "item", level: 0, text: "Item <b> when a < b" },
+        { kind: "paragraph", text: 'Mid <!-- .actor: src="x" --> line' },
+      ],
+      notes: ["Note <b> with a < b and <!-- .back -->"],
+      pictures: false,
+    },
+  ];
+
+  it("leaves a `<` readable in titles and words, neutralizing only `<!--`", () => {
+    expect(slidesToOutline(angled, "deck")).toBe(
+      [
+        "# Deck <b> for a < b",
+        "",
+        "Body <b> and a < b, also <",
+        "",
+        "## Second <i> if a < b",
+        "",
+        "- Item <b> when a < b",
+        "",
+        'Mid &lt;!-- .actor: src="x" --> line',
+        "",
+        "> note: Note <b> with a < b and &lt;!-- .back -->",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("gives titles and words with `<` that parse and render as text", () => {
+    const model = parsePaperstage(slidesToOutline(angled, "deck"));
+    expect(model.warnings).toEqual([]);
+    expect(JSON.stringify(model)).not.toContain('"actor"');
+    const second = model.screens.find(
+      (screen) => screen.title === "Second <i> if a < b",
+    );
+    expect(second?.label).toBe("Second <i> if a < b");
+    const page = renderPaperstage({ title: "deck", model });
+    expect(page).not.toMatch(/<[bi]>/);
+    expect(page).toContain("Body &lt;b&gt; and a &lt; b, also &lt;");
+    expect(page).toContain("Second &lt;i&gt; if a &lt; b");
+    expect(page).toContain("Item &lt;b&gt; when a &lt; b");
+    expect(page).toContain("Note &lt;b&gt; with a &lt; b");
   });
 });
 
@@ -148,7 +202,7 @@ describe("importDeck from PowerPoint", () => {
         "",
         "## Slide 5",
         "",
-        "## # Not a heading &lt;b>",
+        "## # Not a heading <b>",
         "",
         "1\\. Not a list either",
         "",

@@ -63,11 +63,12 @@ export function tidyText(text: string): string {
 }
 
 /**
- * Words with every `<` as `&lt;`: the parser finds a stage direction's
- * `<!--` anywhere in a line, and markdown shows `&lt;` as `<`.
+ * Words with every `<!--` as `&lt;!--`: the parser finds a stage direction's
+ * `<!--` anywhere in a line, and markdown shows `&lt;` as `<`. Any other `<`
+ * stays as written; the renderer shows raw HTML as text.
  */
 export function escapeAngles(text: string): string {
-  return text.replace(/</g, "&lt;");
+  return text.replaceAll("<!--", "&lt;!--");
 }
 
 /**
