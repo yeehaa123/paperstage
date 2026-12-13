@@ -1799,6 +1799,8 @@ describe("a guest on another page", () => {
     await page.focus("#before");
     await page.keyboard.press("ArrowRight");
     expect(await position()).toBe(0);
+  });
+});
 
 describe("playing without a mouse or sight", () => {
   const focused = (): Promise<string> =>
