@@ -2,6 +2,10 @@
 
 Presentations in layers, written as markdown.
 
+```sh
+npm i paperstage
+```
+
 A slide replaces the one before it. A paperstage keeps its stage: words and pictures slide in from the edge they belong to, stack, and come off one by one, so the problem can stay in view while the answers arrive, and the detail waits behind a screen until someone asks for it. The source is an ordinary markdown outline that reads well on its own, prints, and plays.
 
 ```md
@@ -60,12 +64,12 @@ In the browser, `paperstage/import.js` (about 14 KB, the zip reader included) se
 
 ```html
 <div data-paperstage-src="https://example.org/talks/own-the-brain.md"></div>
-<script src="https://cdn.jsdelivr.net/npm/paperstage@0.13.0/lib/embed.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/paperstage@0.15.1/lib/embed.js" defer></script>
 ```
 
 Each element with `data-paperstage-src` fetches its file and plays it inside itself: 16:9, unless the page gives the element a height of its own. The file is fetched without cookies, so a file on another site needs `Access-Control-Allow-Origin`. Pictures and links named relative to the file are read against its address, and the stage's typefaces are loaded. It plays as a guest: keys work while focus is in it (a click or Tab gives it focus), full screen fills the screen with it, and the page keeps its own scroll and address. The script carries the stage script with it; `PaperstageEmbed.play(element)` plays one added later. Without it, or when the file cannot be fetched, the element says so and links to the file.
 
-A site that serves its paperstages can offer both ways from the player: render with `embed: { frame, source }`, where `frame` is the address of a page that plays the paperstage alone (for an `<iframe>`) and `source` is its markdown. "Embed", under ⋯ next to Download, then opens a sheet with the HTML for a frame (first) or for this script, a Copy button and the frame as a 16:9 preview. Relative addresses are read against the page.
+A site that serves its paperstages can offer both ways from the player: render with `embed: { frame, source }`, where `frame` is the address of a page that plays the paperstage alone (for an `<iframe>`) and `source` is its markdown. "Embed", under ⋯ next to Download, then opens a sheet with the HTML for a frame (first) or for this script, a Copy button and the frame as a 16:9 preview. The frame (`allow="fullscreen"`) plays on a page served over http(s), not on a file opened from disk, and the sheet says so. Relative addresses are read against the page.
 
 `Paperstage.mount(root, { within })` plays as a guest inside `within` on a page of your own, and `PaperstageLive.render(container, text, { within: container, base })` renders as `embed.js` does.
 
@@ -284,8 +288,11 @@ The script plays every outline on the page. Without it, the page is the outline:
 | p                      | Present mode (the bar hides until hovered) or back to reading    |
 | s                      | Presenter view, in a second window                               |
 | f                      | Full screen                                                      |
+| ?                      | The keyboard shortcuts (also under the bar's ⋯)                  |
 
 On a touch screen, a tap on the left third goes back and elsewhere goes on; a swipe left or right moves, up opens a detail, down closes it.
+
+Presenting, a deliberate turn of the mouse wheel or a swipe on a trackpad moves one step on or back; the wheel must rest before it moves again, so a trackpad's coast skips nothing. Reading, the wheel moves nothing and the player says which keys do. A guest on another page leaves the wheel to that page.
 
 ### Presenter view
 
@@ -293,7 +300,7 @@ Press s, or choose "Presenter view" under the bar's ⋯, to open a second window
 
 ### Save as PDF
 
-"Save as PDF" under the bar's ⋯ opens the browser's print dialog; choose "Save as PDF" there. Printing from the browser's own menu does the same. Each side of each screen becomes one 16:9 page (1280 by 720) as it stands at its last beat, with kept layers, threads and the stage's look, followed by a page for each of its details; recalls get no page. The bar does not print. It all happens in the browser: nothing is rendered on a server. Without the script, the outline prints one page per side, with only that side's parts.
+"Save as PDF" under the bar's ⋯ lays the pages out, waits until every picture on them has loaded, then opens the browser's print dialog; choose "Save as PDF" there. Printing from the browser's own menu does the same. Each side of each screen becomes one 16:9 page (1280 by 720) as it stands at its last beat, with kept layers, threads and the stage's look, followed by a page for each of its details; recalls get no page. The bar does not print. It all happens in the browser: nothing is rendered on a server. Without the script, the outline prints one page per side, with only that side's parts.
 
 A phone or a tablet prints to the paper its print dialog picks, A4 or Letter, whatever page size the page asks for. There "Save as PDF" makes the PDF itself, without the dialog: the same pages, each drawn as the stage shows it (an SVG holding the page with its styles, pictures and fonts, drawn on a canvas at 1920 by 1080) and kept as a JPEG on a 16:9 page, then downloaded as `<title>.pdf`. Its words are pictures, not text.
 

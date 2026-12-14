@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { parsePaperstage } from "../src/parse";
 import { renderPaperstage } from "../src/render";
-import { PAPERSTAGE_VERSION } from "../src/version";
+import { EMBED_SCRIPT_URL, PAPERSTAGE_VERSION } from "../src/version";
 import pkg from "../package.json";
 import {
   PAPERSTAGE_PAPERS,
@@ -445,5 +445,40 @@ describe("action", () => {
       images: {},
     });
     expect(html).not.toContain("data-action");
+  });
+});
+
+describe("writing either way", () => {
+  it("lets each paragraph, heading and list item take its own direction", () => {
+    const html = renderPaperstage({
+      title: "Both ways",
+      model: parsePaperstage(
+        "# Both ways\n\nمرحبا and hello.\n\n## Second\n\n- واحد one\n- اثنان two\n\n### مفصل",
+      ),
+      images: {},
+    });
+    expect(html).toContain('<p dir="auto">مرحبا and hello.</p>');
+    expect(html).toContain('<li dir="auto">واحد one</li>');
+    expect(html).toContain('<h3 dir="auto">مفصل</h3>');
+    expect(html).toMatch(/<h1 dir="auto">Both ways<\/h1>/);
+  });
+});
+
+describe("the README", () => {
+  const readme = Bun.file(`${import.meta.dir}/../README.md`).text();
+
+  it("names the script this version publishes", async () => {
+    const named = [
+      ...(await readme).matchAll(
+        /https:\/\/cdn\.jsdelivr\.net\/npm\/paperstage@[^/]+\/lib\/embed\.js/g,
+      ),
+    ].map(([url]) => url);
+    expect(named.length).toBeGreaterThan(0);
+    expect(new Set(named)).toEqual(new Set([EMBED_SCRIPT_URL]));
+  });
+
+  it("says how to install it, near the top", async () => {
+    const top = (await readme).split("\n").slice(0, 20).join("\n");
+    expect(top).toContain("npm i paperstage");
   });
 });

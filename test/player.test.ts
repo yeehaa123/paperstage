@@ -1326,7 +1326,13 @@ describe("Save as video", () => {
           (b) => b.textContent,
         ),
       ),
-    ).toEqual(["Presenter view", "Save as PDF", "Save as video", "Download"]);
+    ).toEqual([
+      "Presenter view",
+      "Save as PDF",
+      "Save as video",
+      "Download",
+      "Keyboard shortcuts",
+    ]);
   });
 
   test("where no tab can be shared, says where video works", async () => {
@@ -1716,7 +1722,15 @@ describe("embed", () => {
       '<iframe src="https://paperstage.test/embed/own-the-brain"',
     );
     expect(frame).toContain('title="Own the brain"');
-    expect(frame).toContain("allowfullscreen");
+    // One way to allow full screen: `allow`, which a browser warns would
+    // override `allowfullscreen` beside it.
+    expect(frame).toContain('allow="fullscreen"');
+    expect(frame).not.toContain("allowfullscreen");
+    expect(
+      await page.locator(".ps-embed-preview iframe").getAttribute("allowfullscreen"),
+    ).toBeNull();
+    // A frame plays on a page served over http(s), not from a file.
+    expect(await page.locator(".ps-embed-about").textContent()).toMatch(/https?/i);
     expect(frame).toContain("aspect-ratio:16/9");
     expect(
       await page.locator(".ps-embed-preview iframe").getAttribute("src"),
@@ -1974,5 +1988,305 @@ describe("the bar's action and count", () => {
     expect(
       await page.evaluate(() => (window as any).paperstage.step.s),
     ).toBe(2);
+  });
+});
+
+describe("Save as PDF with pictures from the site", () => {
+  // A picture the site serves, slowly and never from a cache, so a copy
+  // laid out for print has to fetch it again.
+  const PNG = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGP4z8CAFWEXHbQSACj/P8Fu7N9hAAAAAElFTkSuQmCC",
+    "base64",
+  );
+  const deck = (): string =>
+    renderPaperstage({
+      title: "Pictures",
+      model: parsePaperstage(
+        [
+          '# Pictures\n\n<!-- .actor: id="sky" src="sky" alt="Sky" place="top" size="full" depth="far" keep -->\n<!-- .actor: id="hill" src="hill" alt="Hill" place="bottom" size="full" depth="back" keep -->\n\nOpening.',
+          "## Second\n\nTwo.",
+          "### Behind\n\nThe detail.",
+        ].join("\n\n"),
+      ),
+      images: {
+        sky: "https://paperstage.test/sky.png",
+        hill: "https://paperstage.test/hill.png",
+      },
+    });
+
+  async function onSite(): Promise<void> {
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+    });
+    page = await context.newPage();
+    await page.route("https://paperstage.test/*.png", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      await route.fulfill({
+        contentType: "image/png",
+        headers: { "cache-control": "no-store" },
+        body: PNG,
+      });
+    });
+    await page.route("https://paperstage.test/talk", (route) =>
+      route.fulfill({
+        contentType: "text/html",
+        body: `<!doctype html><html><body>${deck()}</body></html>`,
+      }),
+    );
+    await page.goto("https://paperstage.test/talk");
+    await page.addScriptTag({ content: script });
+  }
+
+  test("prints only once every picture on every page has loaded and decoded", async () => {
+    await onSite();
+    const atPrint = await page.evaluate(() => {
+      const printed = new Promise<{ pages: number; waiting: number }>(
+        (resolve) => {
+          window.print = () => {
+            window.dispatchEvent(new Event("beforeprint"));
+            const pictures = [
+              ...document.querySelectorAll<HTMLImageElement>(".ps-print img"),
+            ];
+            resolve({
+              pages: document.querySelectorAll(".ps-print-page").length,
+              waiting: pictures.filter((img) => !img.complete || !img.naturalWidth)
+                .length,
+            });
+          };
+        },
+      );
+      (
+        [...document.querySelectorAll(".ps-controls button")].find(
+          (b) => b.textContent === "Save as PDF",
+        ) as HTMLButtonElement
+      ).click();
+      return printed;
+    });
+    expect(atPrint).toEqual({ pages: 3, waiting: 0 });
+    // Chrome's own print then draws them: the PDF holds pictures.
+    const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+    expect(pdf.toString("latin1")).toMatch(/\/Subtype\s*\/Image/);
+  }, 30_000);
+});
+
+describe("a detail behind a screen", () => {
+  const deck = (): string =>
+    renderPaperstage({
+      title: "Behind",
+      model: parsePaperstage(
+        [
+          '# Behind\n\n<!-- .actor: id="sky" src="sky" alt="Sky" place="top" size="full" depth="far" keep -->\n\nOpening.',
+          '## Turn it over\n\n<!-- .screen: heading="top" -->\n<!-- .actor: src="sky" alt="Night" place="top" size="full" depth="far" -->\n\n<!-- .place: top -->\n\nIt is dark.',
+          "### Olbers' paradox\n\nThe puzzle has a name.",
+        ].join("\n\n"),
+      ),
+      images: {
+        sky: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='9'%3E%3Crect width='16' height='9' fill='%23224'/%3E%3C/svg%3E",
+      },
+      stage: "theatre",
+    });
+
+  /** Whether the detail's heading is painted above everything else where it stands. */
+  const detailOnTop = (scope: string) =>
+    page.evaluate((scope) => {
+      const root = document.querySelector(scope)!;
+      root.scrollIntoView();
+      const heading = root.querySelector(".ps-detail.is-open .ps-heading .ps-body")!;
+      const box = heading.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      // Everything on stage takes the pointer for a moment, so the hit test
+      // finds what is painted on top.
+      const style = document.createElement("style");
+      style.textContent = ".paperstage * { pointer-events: auto !important; }";
+      document.head.append(style);
+      const top = document.elementFromPoint(x, y);
+      style.remove();
+      return heading.contains(top);
+    }, scope);
+
+  test("stands in front of the screen it opens from", async () => {
+    page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.setContent(`<!doctype html><html><body>${deck()}</body></html>`);
+    await page.addScriptTag({ content: script });
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowDown");
+    await page.waitForTimeout(1500);
+    expect(await detailOnTop(".ps-stage:not(.ps-print-page)")).toBe(true);
+  });
+
+  test("prints in front, with the screen's heading on the page", async () => {
+    page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.setContent(`<!doctype html><html><body>${deck()}</body></html>`);
+    await page.addScriptTag({ content: script });
+    await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+    await page.emulateMedia({ media: "print" });
+    const detailPage = ".ps-print-page:nth-child(3)";
+    expect(await detailOnTop(detailPage)).toBe(true);
+    const heading = await page.evaluate((selector) => {
+      const pageBox = document.querySelector(selector)!.getBoundingClientRect();
+      const box = document
+        .querySelector(`${selector} .ps-screen:not(.ps-detail) .ps-heading.is-on .ps-body`)!
+        .getBoundingClientRect();
+      return { top: box.top - pageBox.top };
+    }, detailPage);
+    expect(heading.top).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe("lists on stage", () => {
+  test("keep their markers where the page's own styles take them away", async () => {
+    page = await browser.newPage();
+    await page.setContent(
+      `<!doctype html><html><head><style>ol, ul, menu { list-style: none; margin: 0; padding: 0; }</style></head><body>${renderPaperstage(
+        {
+          title: "Lists",
+          model: parsePaperstage(
+            "# Lists\n\n- One\n- Two\n\n1. First\n2. Second",
+          ),
+          images: {},
+        },
+      )}</body></html>`,
+    );
+    await page.addScriptTag({ content: script });
+    const markers = await page.evaluate(() =>
+      [...document.querySelectorAll(".ps-stage .ps-prose li")].map(
+        (li) => getComputedStyle(li).listStyleType,
+      ),
+    );
+    expect(markers).toEqual(["disc", "disc", "decimal", "decimal"]);
+  });
+});
+
+describe("laying out as the stage changes size", () => {
+  test("waits for the next frame, once, instead of laying out inside the observer", async () => {
+    page = await browser.newPage();
+    await page.setContent(
+      `<!doctype html><html><body>${outline("First")}</body></html>`,
+    );
+    await page.evaluate(() => {
+      const w = window as any;
+      w.observed = [];
+      const Native = window.ResizeObserver;
+      w.ResizeObserver = class extends Native {
+        constructor(callback: ResizeObserverCallback) {
+          super(callback);
+          w.observed.push(callback);
+        }
+      };
+    });
+    await page.addScriptTag({ content: script });
+    const calls = await page.evaluate(async () => {
+      const w = window as any;
+      let laid = 0;
+      const player = w.paperstage;
+      const stackRows = player.stackRows.bind(player);
+      player.stackRows = () => {
+        laid += 1;
+        stackRows();
+      };
+      for (const callback of w.observed) {
+        callback([], null);
+        callback([], null);
+      }
+      const during = laid;
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
+      return { during, after: laid };
+    });
+    expect(calls).toEqual({ during: 0, after: 1 });
+  });
+});
+
+describe("keyboard shortcuts", () => {
+  test("? shows the keys, and Escape puts them away", async () => {
+    await load(outline("First"));
+    await page.keyboard.press("?");
+    const sheet = page.locator(".ps-keys");
+    expect(await sheet.isVisible()).toBe(true);
+    expect(await sheet.getAttribute("role")).toBe("dialog");
+    const text = (await sheet.textContent()) ?? "";
+    for (const words of ["Present", "Presenter view", "Full screen", "Close the detail"])
+      expect(text).toContain(words);
+    await page.keyboard.press("Escape");
+    expect(await sheet.count()).toBe(0);
+    // The keys are the stage's again.
+    await page.keyboard.press("ArrowRight");
+    expect(await position()).toBe(1);
+  });
+
+  test("⋯ offers them too", async () => {
+    await load(outline("First"));
+    await page.click('.ps-controls summary[aria-label="More"]');
+    await page.click('.ps-more-menu button:has-text("Keyboard shortcuts")');
+    expect(await page.locator(".ps-keys").isVisible()).toBe(true);
+    await page.click(".ps-keys .ps-keys-close");
+    expect(await page.locator(".ps-keys").count()).toBe(0);
+  });
+});
+
+describe("the mouse wheel", () => {
+  const wheel = async (deltaY: number, times = 1, gap = 16): Promise<void> => {
+    for (let i = 0; i < times; i++) {
+      await page.mouse.wheel(0, deltaY);
+      await page.waitForTimeout(gap);
+    }
+  };
+
+  test("presenting, a deliberate turn of the wheel moves one step, however long it coasts", async () => {
+    page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    await page.setContent(
+      `<!doctype html><html><body>${outline("First")}</body></html>`,
+    );
+    await page.addScriptTag({ content: script });
+    await page.evaluate(() => (window as any).paperstage.setMode("present"));
+    await page.mouse.move(640, 300);
+    // A small nudge moves nothing.
+    await wheel(4);
+    expect(await position()).toBe(0);
+    // A flick and its trackpad coast: one step.
+    await wheel(60, 25);
+    expect(await position()).toBe(1);
+    await page.waitForTimeout(400);
+    await wheel(120);
+    expect(await position()).toBe(2);
+    await page.waitForTimeout(400);
+    await wheel(-120);
+    expect(await position()).toBe(1);
+  });
+
+  test("reading, the wheel moves nothing and says how to", async () => {
+    page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    await page.setContent(
+      `<!doctype html><html><body>${outline("First")}</body></html>`,
+    );
+    await page.addScriptTag({ content: script });
+    await page.mouse.move(640, 300);
+    await wheel(120, 3);
+    expect(await position()).toBe(0);
+    const status = page.locator(".ps-status");
+    expect(await status.isVisible()).toBe(true);
+    expect(await status.textContent()).toMatch(/→|Space/);
+  });
+
+  test("a guest leaves the page its scroll", async () => {
+    page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    await page.setContent(
+      `<!doctype html><html><body style="height:3000px"><div id="host" style="width:640px;aspect-ratio:16/9"></div></body></html>`,
+    );
+    await page.addScriptTag({ content: script });
+    await page.evaluate((markup) => {
+      const host = document.getElementById("host")!;
+      host.innerHTML = markup;
+      const player = (window as any).Paperstage.mount(host.firstElementChild, {
+        within: host,
+      });
+      player.setMode("present");
+    }, outline("First"));
+    await page.mouse.move(300, 150);
+    await wheel(200);
+    await page.waitForTimeout(200);
+    expect(await position()).toBe(0);
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
   });
 });

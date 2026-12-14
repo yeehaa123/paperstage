@@ -774,7 +774,7 @@
    ragged left edge is hard to read. */
 .paperstage .ps-anchor[data-place$="right"] {
   align-items: flex-end;
-  text-align: left;
+  text-align: start;
 }
 .paperstage .ps-anchor[data-place$="right"] > .ps-heading {
   text-align: right;
@@ -1022,12 +1022,21 @@
   border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
   vertical-align: top;
 }
+/* Lists keep their markers, over a page's own reset (`list-style: none`),
+   at the side each item starts from. */
 .paperstage .ps-prose ul,
 .paperstage .ps-prose ol {
-  padding-left: 1.2em;
-  text-align: left;
+  padding-inline-start: 1.2em;
+  text-align: start;
+}
+.paperstage .ps-prose ul {
+  list-style: disc outside;
+}
+.paperstage .ps-prose ol {
+  list-style: decimal outside;
 }
 .paperstage .ps-prose li {
+  display: list-item;
   margin: 0;
 }
 .paperstage .ps-prose li + li {
@@ -1457,7 +1466,7 @@ body:has(.paperstage.is-live:not(.is-guest)) {
   transition: opacity 200ms;
 }
 .paperstage:is([data-stage="night"], [data-stage="dusk"]).is-live
-  :is(.ps-controls, .ps-ask, .ps-video, .ps-embed, .ps-status) {
+  :is(.ps-controls, .ps-ask, .ps-video, .ps-embed, .ps-keys, .ps-status) {
   color: var(--ps-ink-soft);
 }
 
@@ -1966,7 +1975,7 @@ body:has(.paperstage.is-live:not(.is-guest)) {
 
 /* A panel's buttons: room around their words, the bar's type, and a focus
    ring that stands clear of them, in the panel's own ink. */
-.paperstage :is(.ps-video, .ps-ask, .ps-embed) button,
+.paperstage :is(.ps-video, .ps-ask, .ps-embed, .ps-keys) button,
 .paperstage .ps-recording-stop {
   padding: 0.45rem 0.95rem;
   font: 0.95rem/1.2 var(--ps-font-heading);
@@ -1976,11 +1985,11 @@ body:has(.paperstage.is-live:not(.is-guest)) {
   border-radius: 0.3rem;
   cursor: pointer;
 }
-.paperstage :is(.ps-video, .ps-ask, .ps-embed) button:hover,
+.paperstage :is(.ps-video, .ps-ask, .ps-embed, .ps-keys) button:hover,
 .paperstage .ps-recording-stop:hover {
   background: color-mix(in srgb, currentColor 16%, transparent);
 }
-.paperstage :is(.ps-video, .ps-ask, .ps-embed) button:focus-visible,
+.paperstage :is(.ps-video, .ps-ask, .ps-embed, .ps-keys) button:focus-visible,
 .paperstage .ps-recording-stop:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
@@ -1995,10 +2004,28 @@ body:has(.paperstage.is-live:not(.is-guest)) {
   border-bottom-width: 2px;
 }
 
+/* ---------- Keyboard shortcuts ---------- */
+
+.paperstage .ps-keys-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1.1rem;
+  margin: 0;
+  font-size: 0.92rem;
+}
+.paperstage .ps-keys-list dt {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+}
+.paperstage .ps-keys-list dd {
+  margin: 0;
+}
+
 /* ---------- Embed ---------- */
 
-/* The sheet with the HTML that puts the paperstage on another page. */
-.paperstage .ps-embed {
+/* The sheet with the HTML that puts the paperstage on another page, and the
+   one with the keyboard shortcuts. */
+.paperstage :is(.ps-embed, .ps-keys) {
   position: fixed;
   left: 50%;
   bottom: calc(var(--ps-controls-height, 3.4rem) + 1rem);
@@ -2016,17 +2043,17 @@ body:has(.paperstage.is-live:not(.is-guest)) {
   font: 1rem/1.35 var(--ps-font-body);
   box-shadow: 0 0.6rem 2rem rgba(0, 0, 0, 0.35);
 }
-.paperstage .ps-embed p {
+.paperstage :is(.ps-embed, .ps-keys) p {
   margin: 0;
 }
-.paperstage .ps-embed-head {
+.paperstage :is(.ps-embed-head, .ps-keys-head) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1rem;
 }
-.paperstage .ps-embed-title {
+.paperstage :is(.ps-embed-title, .ps-keys-title) {
   font: 1.2rem/1.2 var(--ps-font-heading);
 }
 .paperstage .ps-embed-ways {
@@ -2220,6 +2247,7 @@ body:has(.paperstage.is-live:not(.is-guest)) {
   .paperstage .ps-ask,
   .paperstage .ps-video,
   .paperstage .ps-embed,
+  .paperstage .ps-keys,
   .paperstage .ps-status {
     display: none !important;
   }
