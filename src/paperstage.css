@@ -11,6 +11,9 @@
  */
 .paperstage {
   --ps-stage: paper;
+  /* The ink of every panel on the room: the bar, Ask, Save as video, Embed,
+     shortcuts and status. Dark stages lighten it once, here or below. */
+  --ps-panel-ink: var(--ps-paper);
   --ps-paper: #f1e3c6;
   --ps-lamp: #fff7e6;
   --ps-paper-edge: #d8bd8e;
@@ -109,9 +112,8 @@
     color: #ffb399;
   }
   :root:not([data-theme="light"])
-    .paperstage[data-stage="theatre"].is-live
-    .ps-controls {
-    color: var(--ps-ink-soft);
+    .paperstage[data-stage="theatre"].is-live {
+    --ps-panel-ink: var(--ps-ink-soft);
   }
 }
 :root[data-theme="dark"] .paperstage[data-stage="theatre"] {
@@ -136,9 +138,8 @@
   color: #ffb399;
 }
 :root[data-theme="dark"]
-  .paperstage[data-stage="theatre"].is-live
-  .ps-controls {
-  color: var(--ps-ink-soft);
+  .paperstage[data-stage="theatre"].is-live {
+  --ps-panel-ink: var(--ps-ink-soft);
 }
 
 /* riso: a risograph print. Off-white paper, three spot inks (pink, blue,
@@ -227,9 +228,8 @@
     color: #5cc8ff;
   }
   :root:not([data-theme="light"])
-    .paperstage[data-stage="riso"].is-live
-    .ps-controls {
-    color: var(--ps-ink-soft);
+    .paperstage[data-stage="riso"].is-live {
+    --ps-panel-ink: var(--ps-ink-soft);
   }
 }
 :root[data-theme="dark"] .paperstage[data-stage="riso"] {
@@ -251,8 +251,8 @@
 :root[data-theme="dark"] .paperstage[data-stage="riso"] .ps-prose code {
   color: #5cc8ff;
 }
-:root[data-theme="dark"] .paperstage[data-stage="riso"].is-live .ps-controls {
-  color: var(--ps-ink-soft);
+:root[data-theme="dark"] .paperstage[data-stage="riso"].is-live {
+  --ps-panel-ink: var(--ps-ink-soft);
 }
 
 /* dusk: the blue hour. An indigo sky that pales towards the lamp, layers in
@@ -496,8 +496,8 @@
       #0d0c0e 100%
     );
 }
-.paperstage[data-stage="noir"].is-live .ps-controls {
-  color: var(--ps-ink-soft);
+.paperstage[data-stage="noir"].is-live {
+  --ps-panel-ink: var(--ps-ink-soft);
 }
 
 /* cyanotype: a sun print. Prussian blue paper, everything laid on it shows
@@ -574,8 +574,8 @@
     #143a6d 100%
   );
 }
-.paperstage[data-stage="cyanotype"].is-live .ps-controls {
-  color: var(--ps-ink-soft);
+.paperstage[data-stage="cyanotype"].is-live {
+  --ps-panel-ink: var(--ps-ink-soft);
 }
 
 /* Pictures served already in a one-ink stage's ink: no live recolor. */
@@ -1485,12 +1485,11 @@ body:has(.paperstage.is-live:not(.is-guest)) {
   padding: 0.55rem 1rem;
   font: 0.9rem/1.2 var(--ps-font-heading);
   background: var(--ps-room);
-  color: var(--ps-paper);
+  color: var(--ps-panel-ink);
   transition: opacity 200ms;
 }
-.paperstage:is([data-stage="night"], [data-stage="dusk"]).is-live
-  :is(.ps-controls, .ps-ask, .ps-video, .ps-embed, .ps-keys, .ps-status) {
-  color: var(--ps-ink-soft);
+.paperstage:is([data-stage="night"], [data-stage="dusk"]).is-live {
+  --ps-panel-ink: var(--ps-ink-soft);
 }
 
 .paperstage.is-live[data-mode="present"] .ps-controls {
@@ -1735,7 +1734,7 @@ body:has(.paperstage.is-live:not(.is-guest)) {
   width: min(40rem, 92cqw);
   padding: 0.8rem;
   background: var(--ps-room);
-  color: var(--ps-paper);
+  color: var(--ps-panel-ink);
   font: 1rem/1.3 var(--ps-font-body);
   box-shadow: 0 0.6rem 2rem rgba(0, 0, 0, 0.35);
 }
@@ -1953,7 +1952,7 @@ body:has(.paperstage.is-live:not(.is-guest)) {
   width: min(28rem, 92vw);
   padding: 1rem 1.1rem;
   background: var(--ps-room);
-  color: var(--ps-paper);
+  color: var(--ps-panel-ink);
   font: 1rem/1.35 var(--ps-font-body);
   box-shadow: 0 0.6rem 2rem rgba(0, 0, 0, 0.35);
 }
@@ -2062,7 +2061,7 @@ body:has(.paperstage.is-live:not(.is-guest)) {
   overflow: auto;
   padding: 1rem 1.1rem;
   background: var(--ps-room);
-  color: var(--ps-paper);
+  color: var(--ps-panel-ink);
   font: 1rem/1.35 var(--ps-font-body);
   box-shadow: 0 0.6rem 2rem rgba(0, 0, 0, 0.35);
 }
@@ -2141,7 +2140,7 @@ body:has(.paperstage.is-live:not(.is-guest)) {
   margin: 0;
   padding: 0.5rem 0.9rem;
   background: var(--ps-room);
-  color: var(--ps-paper);
+  color: var(--ps-panel-ink);
   font: 0.95rem/1.3 var(--ps-font-body);
   box-shadow: 0 0.4rem 1.2rem rgba(0, 0, 0, 0.28);
 }
@@ -2431,7 +2430,6 @@ body:has(.paperstage.is-live:not(.is-guest)) {
 }
 /* On dark card the bar is written in the paper's soft ink, as at night. */
 :root
-  .paperstage:is([data-paper="black"], [data-paper="indigo"]).is-live
-  .ps-controls {
-  color: var(--ps-ink-soft);
+  .paperstage:is([data-paper="black"], [data-paper="indigo"]).is-live {
+  --ps-panel-ink: var(--ps-ink-soft);
 }
