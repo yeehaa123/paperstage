@@ -1,0 +1,72 @@
+/* A new line can take over the place of an old one. Lay those cues in the
+   same grid cell: invisible lines shouldn't eat up the height of the stage. */
+.paperstage.is-live:is(
+    [data-set="engraving"],
+    [data-set="grove"],
+    [data-set="rooftop"],
+    [data-set="diagram"]
+  ) {
+  & .ps-screen:not(.ps-curtain, .ps-detail) .ps-anchor {
+    max-width: none;
+    & .ps-body {
+      background: none;
+      box-shadow: none;
+      padding: 0;
+    }
+    & .ps-prose :is(h2, p, pre) {
+      margin: 0;
+    }
+    & .ps-prose p {
+      font: inherit;
+      color: inherit;
+    }
+    &:has(> [data-leave]) {
+      display: grid;
+      grid-template-columns: 100%;
+      align-items: start;
+      & > .ps-heading {
+        grid-area: 1/1;
+      }
+      & > .ps-block:not(.ps-heading) {
+        grid-area: 2/1;
+      }
+    }
+  }
+  /* A detail sits in front of every depth, including cutouts in the front row. */
+  & .ps-world:has(.ps-detail.is-open) .ps-screen:not(.ps-detail) .ps-anchor {
+    opacity: 0;
+  }
+  & .ps-detail.is-open .ps-anchor[data-place="center"] {
+    z-index: 20000000;
+    box-sizing: border-box;
+    width: min(88cqw, 44rem);
+    max-width: none;
+    gap: 2.5cqh;
+    padding: clamp(1rem, 4cqmin, 3rem);
+    background: var(--stock, var(--ps-paper));
+    border-block: 2px solid var(--print, var(--ps-ink));
+    color: var(--print, var(--ps-ink));
+    box-shadow: 0 1rem 4rem #0005;
+    & .ps-body {
+      max-width: none;
+      background: none;
+      color: inherit;
+      padding: 0;
+      box-shadow: none;
+      rotate: 0deg;
+    }
+    & .ps-prose h3 {
+      font: 600 clamp(1.35rem, 4.1cqmin, 2.6rem)/1.07 var(--ps-font-heading);
+      color: inherit;
+      margin: 0;
+      text-shadow: none;
+      text-wrap: balance;
+    }
+    & .ps-prose p {
+      font: 400 clamp(1rem, 2.7cqmin, 1.45rem)/1.34 var(--ps-font-body);
+      color: inherit;
+      margin: 0;
+      text-wrap: pretty;
+    }
+  }
+}

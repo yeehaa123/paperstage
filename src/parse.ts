@@ -160,6 +160,9 @@ export interface Face {
 
 export interface Screen {
   id: string;
+  /** The opening screen can choose a built-in set. Layouts are independent of headings. */
+  set?: string;
+  layout?: string;
   title: string;
   label: string;
   role: Role;
@@ -722,6 +725,8 @@ function parseScreen(
   const named = attrs["id"];
   return {
     id: named ? slugify(named) : title ? slugify(title) : "curtain",
+    ...(attrs["set"] && { set: attrs["set"] }),
+    ...(attrs["layout"] && { layout: attrs["layout"] }),
     title,
     label: plainLabel(title),
     role,

@@ -1,0 +1,489 @@
+/* The player keeps the sky and ground on stage for the whole story.
+   Print the dots at the edges first, then fill the opening as the bill exits. */
+@property --bill-ink {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+.paperstage.is-live[data-set="playbill"][data-stage="riso"] {
+  & .ps-curtain [data-name="sky"] {
+    --window: 55cqw 40cqh at 50% 38cqh;
+    mask-image: radial-gradient(
+      ellipse var(--window),
+      rgb(0 0 0 / var(--bill-ink)) 65%,
+      black 104%
+    );
+  }
+  &.is-opening .ps-curtain [data-name="sky"] {
+    --bill-ink: 0;
+  }
+  &.is-opening #ps-haze-far feFlood {
+    flood-opacity: 0;
+  }
+
+  & .ps-curtain {
+    --lemon: #ffdc22;
+    --blue: #202f64;
+    --pink: #ff499a;
+
+    & .ps-anchor[data-place="center"] {
+      width: 95cqw;
+      max-width: none;
+      top: 38%;
+    }
+    & .ps-title-card .ps-body {
+      padding: 0;
+      color: var(--ps-ink);
+    }
+    & h1 {
+      font-size: min(12cqw, 17.5cqh);
+      letter-spacing: -0.01em;
+      line-height: 1;
+      margin: 0;
+      -webkit-text-stroke: 0;
+      text-shadow: 0.019em 0.024em 0 var(--pink);
+    }
+    & .ps-prose p {
+      padding: 0;
+      margin: 0 auto;
+      background: none;
+      box-shadow: none;
+      text-wrap: balance;
+      line-height: 1.27;
+      font-size: clamp(1.125rem, min(2.45cqw, 3.75cqh), 3rem);
+      font-weight: 500;
+      letter-spacing: -0.035em;
+    }
+    & .ps-prose h1 + p {
+      margin-top: 0.45em;
+    }
+
+    /* A punched ticket, with the link itself as the entire hit area. */
+    & .ps-prose p:has(a) {
+      font: 800 clamp(1rem, min(1.65cqw, 2.65cqh), 2rem)/1.15
+        var(--ps-font-heading);
+      margin-top: 1.45em;
+      rotate: -2deg;
+      filter: drop-shadow(0.14em 0.18em 0 var(--pink));
+    }
+    & a {
+      display: inline-flex;
+      align-items: center;
+      padding-left: 1.15em;
+      background: var(--lemon);
+      color: var(--blue);
+      letter-spacing: -0.025em;
+      text-decoration: none;
+      mask:
+        radial-gradient(
+            circle at left,
+            transparent 0.21em,
+            black calc(0.21em + 1px)
+          )
+          left / 51% 100% no-repeat,
+        radial-gradient(
+            circle at right,
+            transparent 0.21em,
+            black calc(0.21em + 1px)
+          )
+          right / 51% 100% no-repeat;
+    }
+    & a::after {
+      content: "→";
+      font-size: 1.35em;
+      display: grid;
+      place-items: center;
+      width: 1.95em;
+      min-height: max(2.05em, 46px);
+      border-left: 0.055em dashed
+        color-mix(in srgb, currentColor 60%, transparent);
+      margin-left: 0.78em;
+    }
+    & a:is(:hover, :focus-visible) {
+      color: #fff9e6;
+      background: var(--blue);
+    }
+    & .ps-prose p:has(a:focus-visible) {
+      outline: 3px solid var(--ps-ink);
+      outline-offset: 5px;
+    }
+
+    /* Fly the original cutouts on cords. Keep the tilt on the picture,
+       separate from the parent layer that the player moves on and off. */
+    & [data-name^="fly-"] {
+      --tilt: -4deg;
+      width: min(22cqw, 26cqh);
+      top: 10cqh;
+      left: 3.5cqw;
+    }
+    & [data-name^="fly-"] .ps-body::before,
+    & [data-name^="fly-"] .ps-body::after {
+      content: "";
+      position: absolute;
+      left: 32%;
+      bottom: 48%;
+      width: max(1px, 0.15cqmin);
+      height: 50cqh;
+      background: color-mix(in srgb, var(--ps-ink) 82%, transparent);
+      z-index: -1;
+    }
+    & [data-name^="fly-"] .ps-body::after {
+      left: 67%;
+    }
+    & [data-name^="fly-"] img {
+      rotate: var(--tilt);
+      mix-blend-mode: normal;
+    }
+    & [data-name="fly-right"] {
+      --tilt: 5deg;
+      left: auto;
+      right: 5cqw;
+      top: 6cqh;
+      width: min(17cqw, 21cqh);
+    }
+    & [data-name="fly-right"] img {
+      scale: -1 1;
+    }
+    & [data-name="fly-star"] {
+      --tilt: 10deg;
+      top: 6.2cqh;
+      left: 50%;
+      width: 10.5cqmin;
+    }
+    & [data-name="fly-star"] .ps-body::before {
+      left: 56%;
+      bottom: 86%;
+    }
+    & [data-name="fly-star"] .ps-body::after {
+      left: 54%;
+      bottom: 83%;
+      height: 5%;
+      width: 5%;
+      border-radius: 50%;
+      z-index: 1;
+      background: var(--blue);
+    }
+    & [data-name="footlights"] {
+      bottom: -4.2cqw;
+    }
+
+    @container (max-aspect-ratio: 1) {
+      & [data-name="sky"] {
+        --window: 70cqw 34cqh at 50% 41cqh;
+      }
+      & .ps-anchor[data-place="center"] {
+        top: 41%;
+      }
+      & h1 {
+        font-size: min(16.4cqw, 15cqh);
+      }
+      & .ps-prose h1 + p {
+        margin-top: 0.8em;
+        max-width: 16em;
+        font-size: clamp(1.15rem, 4.9cqw, 1.8rem);
+      }
+      & .ps-prose p:has(a) {
+        margin-top: 1.8em;
+        font-size: clamp(1.05rem, 3.9cqw, 1.45rem);
+      }
+      & [data-name="fly-star"] {
+        top: 10cqh;
+        width: min(16cqmin, 12cqh);
+      }
+      & [data-name="fly-left"] {
+        width: 35cqw;
+        top: 9cqh;
+        left: -3cqw;
+      }
+      & [data-name="fly-right"] {
+        width: 32cqw;
+        top: 5.5cqh;
+        right: -4cqw;
+      }
+      & [data-name="footlights"] {
+        bottom: -4.4cqh;
+      }
+    }
+    @container (max-height: 420px) {
+      & [data-name="fly-star"] {
+        top: 1.75cqh;
+        width: 9cqmin;
+      }
+      & .ps-prose p:has(a) {
+        margin-top: 0.8em;
+      }
+      & .ps-prose h1 + p {
+        font-size: 1rem;
+        margin-top: 0.25em;
+      }
+      & .ps-anchor[data-place="center"] {
+        top: 36%;
+      }
+    }
+  }
+
+  /* Wide windows: lower the flats just enough to clear the ticket, then
+     lift them back to their normal height as the first scene takes over. */
+  @container (min-aspect-ratio: 1.5) {
+    & .ps-curtain [data-keep] img {
+      interpolate-size: allow-keywords;
+    }
+    & .ps-curtain [data-name="sky"] img {
+      object-fit: cover;
+    }
+    &.is-opening .ps-curtain [data-name="sky"] img {
+      height: 84cqh;
+    }
+    &.is-opening .ps-curtain [data-name="mountains"] img {
+      height: 43cqh;
+    }
+    &.is-opening .ps-curtain [data-name="hills"] img {
+      height: 29cqh;
+    }
+    &.is-opening .ps-curtain [data-name="meadow"] img {
+      height: 16cqh;
+    }
+    & .ps-curtain [data-name="footlights"] {
+      bottom: -6cqh;
+    }
+    & .ps-curtain [data-name="footlights"] img {
+      height: 11cqh;
+    }
+  }
+
+  /* Nothing on the opening waits for a click. Let the visitor see the
+     layers arrive. Animate the actor rather than fighting the player's body. */
+  @media (prefers-reduced-motion: no-preference) {
+    & .ps-curtain [data-name="sky"] {
+      transition: --bill-ink 0.42s steps(6) 0.37s;
+    }
+    &.is-opening .ps-curtain [data-name="sky"] {
+      transition-delay: 0s;
+    }
+    & #ps-haze-far feFlood {
+      transition: flood-opacity 0.75s;
+    }
+    & .ps-curtain [data-keep] img {
+      transition: height 0.8s steps(10);
+    }
+    & .ps-curtain [data-place="bottom"] {
+      animation: lift-flat 0.5s steps(6) backwards;
+    }
+    & .ps-curtain [data-name="hills"] {
+      animation-delay: 0.09s;
+    }
+    & .ps-curtain [data-name="meadow"] {
+      animation-delay: 0.18s;
+    }
+    & .ps-curtain [data-name="footlights"] {
+      animation-delay: 0.26s;
+    }
+    & .ps-curtain [data-name^="fly-"] {
+      animation: lower-flat 0.66s steps(8) 0.08s backwards;
+    }
+    & .ps-curtain [data-name="fly-right"] {
+      animation-delay: 0.18s;
+    }
+    & .ps-curtain [data-name="fly-star"] {
+      animation-delay: 0.28s;
+    }
+    & .ps-curtain .ps-prose p:has(a) {
+      transition: rotate 0.17s steps(2);
+    }
+    & .ps-curtain .ps-prose p:has(a:hover) {
+      rotate: 0deg;
+    }
+  }
+}
+/* An open upper third for words, a constellation below it, and a low
+   horizon. Named pictures are cast once, then move with normal .change cues. */
+.paperstage.is-live[data-set="playbill"][data-stage="riso"] {
+  --ps-thread-straight: #263871;
+  & .ps-thread .ps-strand.ps-main {
+    stroke-width: max(2px, 0.44cqmin);
+  }
+  &.is-opening .ps-curtain [data-name="fly-star"] {
+    max-width: 10cqmin;
+  }
+  &:not(.is-opening) {
+    & .ps-curtain [data-name="fly-star"] .ps-body::before,
+    & .ps-curtain [data-name="fly-star"] .ps-body::after {
+      display: none;
+    }
+    & .ps-curtain [data-name="sky"] {
+      --bill-ink: 0;
+      --window: 62cqw 55cqh at 50% 16cqh;
+    }
+    & .ps-curtain [data-name="sky"] img {
+      height: 100cqh;
+      object-fit: cover;
+    }
+    & .ps-curtain [data-name="mountains"] img {
+      height: 37cqh;
+    }
+    & .ps-curtain [data-name="hills"] img {
+      height: 25cqh;
+    }
+    & .ps-curtain [data-name="meadow"] img {
+      height: 14cqh;
+    }
+    & .ps-curtain [data-name="footlights"] {
+      bottom: -2cqh;
+    }
+    & .ps-curtain [data-name="footlights"] img {
+      height: 10cqh;
+    }
+    & .ps-actor[data-at] {
+      max-width: 24cqh;
+    }
+    & .ps-actor[data-at] img {
+      filter: drop-shadow(0.3cqmin 0.5cqmin #ff419c);
+    }
+    & [data-name="cloud"] {
+      max-width: 39cqh;
+    }
+    & [data-name="wings"] {
+      width: min(31cqw, 41cqh);
+    }
+  }
+  & .ps-screen:not(.ps-curtain, .ps-detail) .ps-anchor[data-place="top"] {
+    width: min(90cqw, 132cqh);
+    max-width: none;
+    top: 6cqh;
+    gap: 1.2cqh;
+    & .ps-body {
+      padding: 0;
+      background: none;
+      box-shadow: none;
+    }
+    & .ps-prose p {
+      background: none;
+      box-shadow: none;
+      padding: 0;
+      margin: 0 auto;
+      letter-spacing: -0.034em;
+      color: #1b316b;
+      font: 500 clamp(1.15rem, min(5cqw, 7.3cqh), 5rem)/1.07
+        var(--ps-font-heading);
+      text-wrap: balance;
+    }
+    & .ps-prose strong {
+      color: #1b316b;
+      font-weight: 800;
+    }
+  }
+  &
+    .ps-screen[data-layout="outro"]
+    .ps-anchor[data-place="top"]
+    .ps-body
+    .ps-prose
+    p:has(a) {
+    font-size: clamp(1rem, min(2.2cqw, 3.7cqh), 2rem);
+    font-weight: 650;
+  }
+  & [data-layout="outro"] .ps-prose a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #1b316b;
+  }
+  & [data-layout="outro"] .ps-prose p a:only-child {
+    padding: 0.2em 1em;
+    margin: 0.45em auto 0.2em;
+    background: #ffdc22;
+    box-shadow: 0.12em 0.16em #ff499a;
+    text-decoration: none;
+  }
+  & [data-layout="outro"] .ps-prose a:hover {
+    text-decoration: underline;
+  }
+  & .ps-world:has(.ps-detail.is-open) .ps-screen:not(.ps-detail) .ps-anchor {
+    opacity: 0;
+  }
+  & .ps-detail.is-open .ps-anchor[data-place="center"] {
+    width: min(91cqw, 44rem);
+    max-width: none;
+    background: #fff8e6;
+    padding: clamp(0.75rem, 3cqmin, 2rem);
+    box-sizing: border-box;
+    gap: 1.2cqh;
+    border-block: 0.2rem solid #1b316b;
+    box-shadow: 0 0.7rem 3rem #11245245;
+    & .ps-body {
+      background: none;
+      padding: 0;
+      box-shadow: none;
+    }
+    & .ps-prose :is(h3, p, pre) {
+      color: #1b316b;
+      margin: 0;
+      background: none;
+      padding: 0;
+      box-shadow: none;
+    }
+    & .ps-prose p {
+      font-size: clamp(1rem, 2.75cqmin, 1.4rem);
+      line-height: 1.35;
+    }
+    & .ps-prose pre {
+      text-align: left;
+      font-size: clamp(0.78rem, 2.3cqmin, 1.15rem);
+    }
+    & .ps-prose pre code {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+  }
+  @container (max-aspect-ratio:1) {
+    &
+      .ps-screen:not(.ps-curtain, .ps-detail)
+      .ps-anchor[data-place="top"]
+      .ps-prose
+      p {
+      font-size: min(7.6cqw, 6.25cqh);
+    }
+    &.is-opening .ps-curtain [data-name="fly-star"] {
+      max-width: 14cqmin;
+    }
+    &:not(.is-opening) .ps-curtain [data-name="sky"] {
+      --window: 80cqw 50cqh at 50% 17cqh;
+    }
+  }
+  @container (max-height:420px) {
+    & .ps-screen:not(.ps-curtain, .ps-detail) .ps-anchor[data-place="top"] {
+      top: 3cqh;
+      gap: 0;
+    }
+    & [data-layout="outro"] .ps-prose p a:only-child {
+      margin: 0.16em 0;
+      min-height: 36px;
+    }
+    & [data-layout="outro"] .ps-prose a {
+      min-height: 36px;
+    }
+    & .ps-detail.is-open .ps-anchor[data-place="center"] {
+      width: 94cqw;
+      padding: 0.4rem;
+    }
+  }
+}
+@keyframes lift-flat {
+  from {
+    translate: 0 102%;
+  }
+  80% {
+    translate: 0 -2%;
+  }
+}
+@keyframes lower-flat {
+  from {
+    translate: 0 -35cqh;
+  }
+  68% {
+    translate: 0 1cqh;
+  }
+  86% {
+    translate: 0 -0.5cqh;
+  }
+}

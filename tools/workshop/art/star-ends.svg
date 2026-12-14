@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 570">
+  <title>The same five lines, now ending on stars</title>
+  <defs>
+    <radialGradient id="aura"><stop stop-color="#ffca56" stop-opacity=".7"/><stop offset="1" stop-color="#ffcb58" stop-opacity="0"/></radialGradient>
+    <g id="star">
+      <circle r="74" fill="url(#aura)"/>
+      <path fill="#e69729" d="M0-39 12-9 40-5 20 15 24 43 0 29-30 40-23 11-43-12-14-14Z"/>
+      <path fill="#ffcc44" d="M0-42 12-13 40-9 20 11 24 39 0 25-30 36-23 7-43-16-14-18Z"/>
+      <path fill="#fff4bc" d="M0-42v42l-14-18ZM0 0 40-9 20 11zM0 0v25l-30 11Z"/>
+    </g>
+  </defs>
+  <use href="#star" transform="translate(55 250) rotate(-10) scale(.8)"/>
+  <use href="#star" transform="translate(236 104) rotate(7)"/>
+  <use href="#star" transform="translate(500 45) rotate(-9) scale(.93)"/>
+  <use href="#star" transform="translate(764 104) rotate(14) scale(.8)"/>
+  <use href="#star" transform="translate(945 250) rotate(-12)"/>
+</svg>

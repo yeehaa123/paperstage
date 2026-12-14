@@ -15,6 +15,7 @@ import {
 import { STAGE_NAME } from "./stages";
 import { EMBED_SCRIPT_URL } from "./version";
 import paperstageCss from "./paperstage.css" with { type: "text" };
+import { setStyle } from "./sets";
 
 // The parsed paperstage as the caller hands it over, checked again here, since
 // it may have travelled as JSON. zod/mini keeps the browser bundle small.
@@ -84,6 +85,8 @@ const faceSchema = z.object({
 });
 const screenFields = {
   id: z.string(),
+  set: z.optional(z.string()),
+  layout: z.optional(z.string()),
   title: z.string(),
   label: z.string(),
   role: z.enum(ROLES),
@@ -493,6 +496,7 @@ function screen(
     "data-move": view.move,
     "data-clear": view.clear,
     "data-view": view.view,
+    "data-layout": view.layout,
     "data-parent": detailOf,
   })}><div class="ps-flipper">${faces}</div>${notes(view)}</section>`;
 }
@@ -513,6 +517,8 @@ export function renderPaperstage(options: unknown): string {
   }
   const { title, model, images, stage, id, author } = parsed.data;
   const { paper, inked, links, action, embed } = parsed.data;
+  const set = model.screens[0]?.set;
+  const styles = setStyle(set);
   const screens = model.screens
     .flatMap((s, index) => [
       screen(s, title, images, {
@@ -528,6 +534,7 @@ export function renderPaperstage(options: unknown): string {
     "data-paperstage": true,
     "data-title": title,
     "data-stage": stage || undefined,
+    "data-set": styles ? set : undefined,
     "data-paper": paper || undefined,
     "data-inked": inked === true,
     "data-paperstage-id": id || undefined,
@@ -536,5 +543,5 @@ export function renderPaperstage(options: unknown): string {
     "data-embed": embed
       ? JSON.stringify({ ...embed, script: EMBED_SCRIPT_URL })
       : undefined,
-  })}><style>${paperstageCss}</style>${HAZE}<div class="ps-stage">${screens}</div><script type="application/json" class="ps-path">${scriptJson(model.path)}</script></div>`;
+  })}><style>${paperstageCss}${styles}</style>${HAZE}<div class="ps-stage">${screens}</div><script type="application/json" class="ps-path">${scriptJson(model.path)}</script></div>`;
 }

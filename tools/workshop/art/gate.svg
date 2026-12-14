@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 360">
+  <title>The school gate and an empty bench with a school bag</title>
+  <defs>
+    <filter id="ink" x="-2%" y="-3%" width="104%" height="106%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".62" numOctaves="3" result="tooth"/>
+      <feDisplacementMap in="SourceGraphic" in2="tooth" scale="3.5" xChannelSelector="R" yChannelSelector="B" result="cut"/>
+      <feColorMatrix in="tooth" values="0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .83  4 0 0 0 -2.35"/>
+      <feComposite in2="cut" operator="atop"/>
+    </filter>
+    <pattern id="brick" width="34" height="19" patternUnits="userSpaceOnUse">
+      <path fill="#ff488f" d="M0 0h34v19H0z"/><path stroke="#ffbd98" stroke-width="1.3" fill="none" d="M0 0h34M0 10h34M0 0v10m17 0v9"/>
+    </pattern>
+    <pattern id="pickets" width="18" height="152" patternUnits="userSpaceOnUse" y="178">
+      <path fill="#162b61" d="M0 17 7 0l7 17-4 3v132H4V20z"/>
+    </pattern>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(15)">
+      <circle cx="2" cy="2" r="1.45" fill="#ff3888"/>
+    </pattern>
+    <g id="window">
+      <path fill="#fff4c9" d="M-4-4h39v67H-4z"/>
+      <path fill="#005eb8" d="M0 0h31v56H0z"/><path fill="#1d326b" d="M0 0h31v12L0 41z"/>
+      <path fill="none" stroke="#ffdf6d" stroke-width="3" d="M15 0v56M0 18h31"/>
+    </g>
+    <g id="pier">
+      <path fill="#192e68" d="M0 5h45v147H0z"/>
+      <path fill="url(#brick)" d="M0 5h33v147H0z"/>
+      <path fill="#fff1c6" stroke="#182d66" stroke-width="3" d="M-5 0h54v13H-5z"/>
+      <path fill="#17316b" d="M-4 139h53v15H-4zM8 0l5-15h16l7 15z"/>
+      <circle cx="21" cy="-18" r="11" fill="#ffda12" stroke="#17316b" stroke-width="4"/>
+    </g>
+    <g id="iron" fill="none" stroke="#13295d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 9h23v44q0 10 9 10h9v37l5 4m-32 0 3-41h5M2 0l1 41h21M20 47c-24-23-37 5-19 10l15 1"/>
+      <path stroke="#0570be" stroke-width="3" d="M0 6v35h20M2 54h11m25 13v27"/>
+    </g>
+    <path id="turf" fill="#153378" d="M0 0Q-3-18-19-30q19 6 24 20Q-2-34 10-46q-2 21 2 32 8-16 22-20Q17-17 16 0z"/>
+  </defs>
+  <g filter="url(#ink)">
+    <!-- The unprinted path is a single plane beneath both the school and the bench. -->
+    <path fill="#ffd362" d="M23 312 381 308 507 315 929 328 981 344 859 349 697 341 598 355 97 353 154 339Z"/>
+    <path fill="#fff0bf" d="M26 316 400 314 500 319 829 330 941 342 731 338 583 350 110 351 165 335Z"/>
+    <path fill="url(#dots)" d="m279 317 80 2 244 21-112 9H326l-47-9 48-5zM670 331l86-4 139 13-84 1z"/>
+    <!-- A little school behind the ironwork. -->
+    <path fill="#ffcf12" d="M56 144h268v166H56z"/>
+    <path fill="#fff3cb" d="M130 102 190 55l62 47v207H130z"/>
+    <path fill="#103373" d="M39 149 70 91h236l32 58z"/>
+    <path fill="#0060bf" d="M37 140 67 85l238-1 25 56z"/>
+    <path fill="#ff4586" d="M47 133 71 83h228l22 49z"/>
+    <path fill="url(#brick)" d="M127 99l61-50 63 50v211H127z"/>
+    <path stroke="#193370" stroke-width="5" d="M188 54V3"/>
+    <path fill="#fb247e" d="M190 5q19-9 36 0t36-3l-9 14 8 11q-18 10-34 0t-37 2z"/>
+    <path stroke="#143776" stroke-width="15" fill="none" d="M111 108 189 44l81 64"/>
+    <path stroke="#ffda1d" stroke-width="5" fill="none" d="M108 103 189 36l85 68"/>
+    <circle cx="189" cy="104" r="31" stroke="#17316b" stroke-width="7" fill="#fff4cc"/>
+    <path d="M189 83v22h19" stroke="#153371" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <use href="#window" x="78" y="162"/><use href="#window" x="266" y="162"/>
+    <use href="#window" x="78" y="238"/><use href="#window" x="266" y="238"/>
+    <path fill="#ffde26" stroke="#fff3cc" stroke-width="6" d="M145 315v-77a45 45 0 0 1 90 0v77z"/>
+    <path fill="#153c80" d="M153 314v-79h72v79z"/>
+    <path fill="#0073c6" d="M154 236h34v78h-34z"/>
+    <path stroke="#152763" stroke-width="8" d="M0 232h380M0 303h379M0 316h382"/>
+    <path fill="url(#pickets)" d="M0 178h380v143H0z"/>
+    <path stroke="#142963" stroke-width="8" fill="none" d="M43 235Q178 109 331 235M47 202q130-127 288 0M188 170v146"/>
+    <use href="#pier" x="22" y="171"/><use href="#pier" x="307" y="171"/>
+    <path fill="#17346c" stroke="#fff3c6" stroke-width="4" d="M77 157h218v59H77z"/>
+    <!-- Hand-lettered so the sign travels with the cutout. -->
+    <path fill="none" stroke="#ffdb1c" stroke-width="7" d="M121 171h-19v15h18v15h-20M153 171h-19v30h19M166 168v36m0-18h17m0-18v36M198 171h17v30h-17zM230 171h17v30h-17zM262 168v33h16"/>
+    <path stroke="#152961" stroke-width="5" d="M34 323h361m43 13h230"/>
+    <!-- Sunlit slats, cast iron arms and a school bag. -->
+    <g transform="translate(446 227)">
+      <path fill="#183271" d="M-4 4h215v19H-4zm0 25h215v19H-4zm-9 30h233v18H-13z"/>
+      <path fill="#ffce0c" d="M-5 0h214v17H-5zm0 24h214v17H-5zm-9 30h232v14H-14z"/>
+      <path stroke="#ff733c" stroke-width="4" d="M-5 16h214M-5 41h214M-14 68h234"/>
+      <use href="#iron"/><use href="#iron" transform="translate(205) scale(-1 1)"/>
+      <g transform="translate(122 -14) rotate(7)">
+        <path stroke="#142b63" stroke-width="6" fill="none" d="M15 7Q24-19 39 6M9 28Q-21 52 8 66"/>
+        <path fill="#ff338c" stroke="#172b62" stroke-width="4" d="M2 62V20Q3 1 24 1t24 19v42z"/>
+        <path fill="#fff0b4" d="m23 11 4 7h8l-6 6 1 8-7-4-7 4 1-8-6-6h8z"/>
+        <path fill="#1764aa" stroke="#16336a" stroke-width="3" d="M8 35h33v20H8z"/>
+        <path stroke="#ffce1b" stroke-width="3" d="M10 40h28"/>
+      </g>
+    </g>
+    <use href="#turf" x="55" y="335"/><use href="#turf" x="330" y="329"/>
+    <use href="#turf" x="394" y="340"/><use href="#turf" x="709" y="337"/>
+    <use href="#turf" x="848" y="346"/><use href="#turf" x="912" y="339"/>
+  </g>
+</svg>

@@ -1,0 +1,385 @@
+/* Keep the actual light in the tall world; the first camera move follows it underground. */
+.paperstage.is-live[data-set="grove"][data-stage="rizom"] .ps-curtain {
+  & .ps-anchor[data-place="center"] {
+    width: 98cqw;
+    max-width: none;
+    top: calc(var(--ps-above) + 45cqh);
+  }
+  & .ps-title-card > .ps-body {
+    max-width: none;
+  }
+  & .ps-title-card > .ps-body::before {
+    margin: 0 0 2.3cqh;
+    color: #ffe896;
+    font-size: clamp(0.72rem, 1.1cqw, 1.35rem);
+  }
+  & .ps-prose h1 {
+    font-size: min(9.9cqw, 15cqh);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    word-spacing: 0.045em;
+    margin: 0;
+    font-weight: 420;
+    text-shadow: 0 0 0.36em #14132b;
+  }
+  & h1 em {
+    color: #ffe184;
+  }
+  & .ps-prose p {
+    color: #faf8f3;
+    padding: 0;
+    margin: 3.25cqh auto 0;
+    background: none;
+    box-shadow: none;
+    font-size: clamp(1.25rem, min(2.55cqw, 4cqh), 3rem);
+  }
+  & p em {
+    color: #ffe184;
+  }
+  & a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    gap: 1.1em;
+    color: #ffe184;
+    font: 500 clamp(0.9rem, 1.23cqw, 1.5rem)/1 var(--ps-font-mono);
+    text-decoration: none;
+    border-block: 1px solid #ffe18480;
+    padding: 0.75em 1.1em;
+  }
+  & a::after {
+    content: "↓";
+    font-size: 1.4em;
+  }
+  & a:is(:hover, :focus-visible) {
+    background: #ffe184;
+    color: var(--ps-paper);
+  }
+  & [data-name="filaments"] {
+    bottom: var(--ps-below);
+    width: max(100cqw, 124cqh);
+  }
+  & [data-name="filaments"] img {
+    height: 28cqh;
+    filter: none;
+    mask-image: linear-gradient(transparent, black 21%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & [data-name="filaments"] {
+      animation: spread-roots 1.7s 0.15s ease-out backwards;
+    }
+    & [data-name="you"] img {
+      animation: my-light 1.25s ease-out backwards;
+    }
+  }
+}
+.paperstage.is-live[data-set="grove"].is-opening[data-stage="rizom"] {
+  & .ps-lamp {
+    opacity: 0.26;
+  }
+  & .ps-curtain [data-name="aurora"] img {
+    height: 75cqh;
+    object-fit: cover;
+  }
+  & .ps-curtain [data-name="you"] {
+    width: 17cqmin;
+    top: calc(var(--ps-above) + 6cqh);
+  }
+}
+@container (max-aspect-ratio: 1) {
+  .paperstage.is-live[data-set="grove"][data-stage="rizom"] .ps-curtain {
+    & .ps-anchor[data-place="center"] {
+      top: calc(var(--ps-above) + 44cqh);
+    }
+    & .ps-prose h1 {
+      font-size: min(13cqw, 10.6cqh);
+      max-width: 10.5ch;
+      margin-inline: auto;
+      text-wrap: balance;
+    }
+    & .ps-prose p {
+      font-size: clamp(1.13rem, 5.25cqw, 1.85rem);
+    }
+    & [data-name="filaments"] img {
+      height: 22cqh;
+    }
+  }
+  .paperstage.is-live[data-set="grove"].is-opening[data-stage="rizom"]
+    .ps-curtain
+    [data-name="you"] {
+    width: min(32cqw, 19cqh);
+  }
+}
+@container (max-height: 440px) {
+  .paperstage.is-live[data-set="grove"][data-stage="rizom"]
+    .ps-curtain
+    .ps-prose
+    p {
+    margin-top: 1.25cqh;
+  }
+  .paperstage.is-live[data-set="grove"].is-opening[data-stage="rizom"]
+    .ps-curtain
+    [data-name="you"] {
+    top: var(--ps-above);
+  }
+}
+@keyframes spread-roots {
+  from {
+    clip-path: inset(0 50%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes my-light {
+  from {
+    scale: 0;
+  }
+  55% {
+    scale: 1.5;
+  }
+}
+
+/* All actors use the same ground datum. Only the player moves the camera. */
+.paperstage.is-live[data-set="grove"][data-stage="rizom"] {
+  & .ps-world {
+    --stem: 65cqh;
+    --root-bed: calc(19cqh + var(--ps-below));
+    --light: 16cqmin;
+    --gold: #ffe28a;
+    --crown: calc(var(--ps-above) + 14cqh);
+  }
+  &:not(.is-opening) .ps-lamp {
+    opacity: 0.43;
+  }
+  &:not(.is-opening) .ps-curtain [data-name="aurora"] {
+    width: 100cqw;
+    top: 0;
+    & img {
+      height: 96cqh;
+      mask-image: linear-gradient(
+        transparent,
+        black 20%,
+        black 65%,
+        transparent
+      );
+    }
+  }
+  &:not(.is-opening) .ps-curtain [data-name="you"],
+  & [data-layout="outro"] [data-name="new"] {
+    width: var(--light);
+    top: calc(var(--crown) - var(--light) / 2);
+  }
+  & [data-layout="outro"] [data-name="new"] {
+    right: 9cqw;
+  }
+  & .ps-screen:not(.ps-curtain, .ps-detail) .ps-anchor[data-place="top-left"] {
+    top: calc(var(--ps-above) + 9cqh);
+    width: 37cqw;
+    left: 6cqw;
+    gap: 2cqh;
+    & .ps-heading .ps-prose h2 {
+      color: var(--gold);
+      font-size: clamp(0.72rem, min(1.25cqw, 2cqh), 1.3rem);
+    }
+    & .ps-block:not(.ps-heading) > .ps-body {
+      max-width: none;
+      font: 420 min(3.75cqw, 5.8cqh)/1.08 var(--ps-font-heading);
+      letter-spacing: -0.027em;
+    }
+    & .ps-prose p {
+      text-wrap: balance;
+    }
+    & .ps-prose p + p {
+      font-size: max(1rem, 0.58em);
+      letter-spacing: 0;
+      line-height: 1.22;
+      margin-top: 0.68em;
+    }
+    & em {
+      color: var(--gold);
+    }
+  }
+  & [data-layout="soil"] [data-name="roots"] {
+    width: 100cqw;
+    & > .ps-body > img,
+    & [data-name="notes"] img {
+      height: var(--root-bed);
+    }
+    & > .ps-body > img {
+      mask-image: linear-gradient(transparent, black 9%);
+    }
+    & [data-name="notes"] img {
+      filter: brightness(1.32) drop-shadow(0 0 1.15cqmin #ffb60080);
+    }
+    & :is([data-name="trunk"], [data-name^="grove-"]) {
+      width: calc(var(--stem) * 0.25641);
+      bottom: calc(var(--ps-below) - 5cqh);
+      & > .ps-body > img {
+        filter: brightness(1.5) drop-shadow(0 0 2cqmin #c464ff6b);
+      }
+    }
+    & [data-name^="grove-"] {
+      width: min(31cqw, calc(0.436 * var(--stem)));
+    }
+    & [data-name="grove-left"] {
+      left: 3cqw;
+    }
+    & [data-name="grove-right"] {
+      right: 3cqw;
+    }
+    & [data-name="branches"] img {
+      filter: brightness(1.6) drop-shadow(0 0 0.8cqmin #eb9e3f88);
+    }
+    & [data-name^="light-"] {
+      width: var(--light);
+      top: calc(var(--light) * -0.18);
+    }
+  }
+  & [data-layout="chart"] .ps-actor {
+    top: calc(var(--ps-above) + 46cqh);
+    width: 100cqw;
+    & img {
+      height: 87cqh;
+    }
+  }
+  & [data-name="paths"] {
+    mask-image: linear-gradient(140deg, transparent 17%, black 46%);
+  }
+  & [data-name="platform"] {
+    width: min(76cqw, 59cqh);
+    bottom: 8cqh;
+    & img {
+      filter: brightness(1.56) drop-shadow(0 0 3cqmin #b36afd4a);
+    }
+  }
+  /* The front of the counter absorbs the lights. The turn reveals the
+     original grove in exactly the same spot, before the threads redraw. */
+  &:has([data-name="platform"].is-on)
+    :is(
+      [data-layout="soil"] [data-name="trunk"],
+      [data-layout="soil"] [data-name^="grove-"],
+      [data-layout="chart"] .ps-actor,
+      .ps-curtain [data-name="you"]
+    ) {
+    opacity: 0.06;
+  }
+  &:has([data-name="platform"].is-on) .ps-lamp {
+    opacity: 0.9;
+  }
+  & .ps-controls .ps-open-detail {
+    color: #ffe28a;
+  }
+  @container (max-aspect-ratio:1) {
+    & .ps-world {
+      --stem: min(49cqh, 104cqw);
+      --light: min(24cqw, 14cqh);
+      --crown: calc(var(--ps-above) + 37cqh);
+    }
+    &
+      .ps-screen:not(.ps-curtain, .ps-detail)
+      .ps-anchor[data-place="top-left"] {
+      width: 88cqw;
+      top: calc(var(--ps-above) + 6cqh);
+      text-align: center;
+      & .ps-block:not(.ps-heading) > .ps-body {
+        font-size: min(8.5cqw, 5.4cqh);
+      }
+      & .ps-prose p + p {
+        margin-inline: auto;
+        max-width: 34ch;
+      }
+    }
+    & [data-layout="soil"] [data-name="roots"] {
+      & > .ps-body > img,
+      & [data-name="notes"] img {
+        object-fit: cover;
+      }
+      & [data-name^="grove-"] {
+        width: min(34cqw, calc(0.436 * var(--stem)));
+      }
+      & [data-name="grove-left"] {
+        left: 0;
+      }
+      & [data-name="grove-right"] {
+        right: 0;
+      }
+    }
+    & [data-layout="chart"] .ps-actor {
+      top: calc(var(--ps-above) + 59cqh);
+      width: 143cqw;
+      & img {
+        height: 70cqh;
+      }
+    }
+    & [data-name="platform"] {
+      width: min(93cqw, 49cqh);
+      bottom: 6cqh;
+    }
+    & [data-layout="outro"] [data-name="new"] {
+      right: 4cqw;
+    }
+  }
+  @container (max-height:440px) and (min-aspect-ratio:1) {
+    &
+      .ps-screen:not(.ps-curtain, .ps-detail)
+      .ps-anchor[data-place="top-left"] {
+      top: calc(var(--ps-above) + 5cqh);
+      left: 4cqw;
+      width: 41cqw;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & [data-layout="soil"] :is([data-name="trunk"], [data-name^="grove-"]),
+    & [data-layout="chart"] .ps-actor,
+    & .ps-curtain [data-name="you"] {
+      transition: opacity 0.88s;
+    }
+    & [data-name="notes"].is-on img {
+      animation: reveal-notes 1.35s ease-out backwards;
+    }
+    & [data-name="branches"].is-on img {
+      animation: open-leaves 1.45s ease-out backwards;
+    }
+    & :is([data-name^="light-"], [data-name="new"]).is-on img {
+      animation: my-light 1.4s backwards;
+    }
+    &:has([data-name="trunk-you"].is-on) .ps-curtain [data-name="you"] img {
+      animation: answer 1.8s ease;
+    }
+    & [data-name="paths"].is-on img {
+      animation: connect-stars 2s ease-in-out backwards;
+    }
+  }
+}
+@keyframes reveal-notes {
+  from {
+    clip-path: inset(0 99% 0 0);
+    filter: brightness(2.7);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes open-leaves {
+  from {
+    clip-path: inset(33% 43% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes answer {
+  62% {
+    scale: 1.8;
+    filter: brightness(1.5);
+  }
+}
+@keyframes connect-stars {
+  from {
+    clip-path: circle(0 at 50% 36%);
+  }
+  to {
+    clip-path: circle(80% at 50% 36%);
+  }
+}

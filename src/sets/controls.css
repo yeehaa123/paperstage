@@ -1,0 +1,50 @@
+.paperstage.is-live[data-set] {
+  /* Reserve a full touch target for “Turn over” and “Continue” as well as
+   the page action. Keep the site's separate row for optional details. */
+  @media (max-width: 420px) {
+    & .ps-controls {
+      padding-inline: 0.4rem;
+      gap: 0.25rem;
+      & > div {
+        gap: 0.25rem;
+      }
+      & .ps-extra:empty {
+        display: none;
+      }
+      & .ps-action {
+        padding-inline: 0.3rem;
+      }
+      &:has(.ps-action) .ps-count {
+        display: none;
+      }
+      & :is(.ps-nav, .ps-meta) {
+        flex-shrink: 0;
+      }
+    }
+  }
+  @media (max-width: 365px) {
+    & .ps-controls {
+      padding-inline: 0.2rem;
+      font-size: 0.8rem;
+      & .ps-count {
+        display: none;
+      }
+      & > div {
+        gap: 0.12rem;
+      }
+    }
+  }
+  /* In phone landscape the long name of the next act can otherwise wrap
+   the bar, changing the frame of a persistent scene on each advance. */
+  @media (min-width: 701px) and (max-width: 1040px) {
+    & .ps-controls {
+      & .ps-next-where,
+      & .ps-dots {
+        display: none;
+      }
+      & .ps-count {
+        display: inline;
+      }
+    }
+  }
+}

@@ -64,7 +64,10 @@ In the browser, `paperstage/import.js` (about 14 KB, the zip reader included) se
 
 ```html
 <div data-paperstage-src="https://example.org/talks/own-the-brain.md"></div>
-<script src="https://cdn.jsdelivr.net/npm/paperstage@0.16.0/lib/embed.js" defer></script>
+<script
+  src="https://cdn.jsdelivr.net/npm/paperstage@0.17.0/lib/embed.js"
+  defer
+></script>
 ```
 
 Each element with `data-paperstage-src` fetches its file and plays it inside itself: 16:9, unless the page gives the element a height of its own. The file is fetched without cookies, so a file on another site needs `Access-Control-Allow-Origin`. Pictures and links named relative to the file are read against its address, and the stage's typefaces are loaded. It plays as a guest: keys work while focus is in it (a click or Tab gives it focus), full screen fills the screen with it, and the page keeps its own scroll and address. The script carries the stage script with it; `PaperstageEmbed.play(element)` plays one added later. Without it, or when the file cannot be fetched, the element says so and links to the file.
@@ -114,7 +117,7 @@ A detail behind that screen.
 | `<!-- .screen: … -->`               | in a screen or detail | Sets how the screen plays.                                       |
 | `<!-- .place: … -->`                | before words          | Places and times the words that follow, up to the next `.place`. |
 | `<!-- .actor: src="…" … -->`        | anywhere in a screen  | Puts a picture on stage.                                         |
-| `<!-- .change: name … -->`          | anywhere in a screen  | Changes a named picture without taking it off.                    |
+| `<!-- .change: name … -->`          | anywhere in a screen  | Changes a named picture without taking it off.                   |
 | `<!-- .remove: name -->`            | anywhere in a screen  | Takes a named layer off.                                         |
 | `<!-- .thread: from="a" to="b" -->` | anywhere in a screen  | Draws a line between two named layers.                           |
 | `<!-- .back -->`                    | in a counter          | Splits the screen into a front and a back.                       |
@@ -148,6 +151,37 @@ Attribute values go in double or single quotes (`size="l"`); a bare word sets a 
 - `view` moves the scenery: `down` looks into the ground, `up` into the sky. Words stay where they are. A view holds until a later screen names another.
 - `clear` takes every kept layer off as the screen comes on.
 
+#### Illustrated sets and layouts
+
+On the first screen, `set` selects a built-in composition for a stage. Inside it, a screen’s `layout` chooses a shot. Both are optional. Neither uses the title or the screen’s link, so renaming a heading leaves the scene intact. Actors and captions are cast by `id`; replace their drawings and words to reuse a composition. Timing, persistence and changes of pose are still ordinary directions.
+
+```md
+<!-- .screen: set="playbill" -->
+<!-- .actor: id="fly-star" src="./star.svg" at="50% 11%" width="13%" keep -->
+
+# Our sky
+
+## A closer look
+
+<!-- .screen: layout="outro" heading="hidden" -->
+<!-- .change: fly-star at="50% 58%" width="18%" -->
+<!-- .place: top -->
+
+[Start again](#curtain)
+```
+
+| Stage     | Set            | Example parts                                            | Layouts                                                                                      |
+| --------- | -------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `riso`    | `playbill`     | `sky`, `fly-left`, `fly-right`, `fly-star`, `footlights` | `outro`                                                                                      |
+| `riso`    | `diagram`      | `range`, `foothills`, `flowers`                          | `assembly`, `blank`, `backdrop`, `constellation`, `cover`, `reverse`, `connections`, `outro` |
+| `theatre` | `observatory`  | `sky`, `stargazer`, `stars`                              | `horizon`, `sightlines`, `panorama`                                                          |
+| `grocer`  | `neighborhood` | `handoff`, `flats`, `pickup`                             | `windows`, `sequence`, `street`                                                              |
+| `paper`   | `engraving`    | `jam`, `birds`                                           | `jam`, `outro`                                                                               |
+| `noir`    | `rooftop`      | `night`, `me`, `you`                                     | `archive`, `flipbook`, `ensemble`, `switchboard`                                             |
+| `rizom`   | `grove`        | `aurora`, `roots`, `trunk`                               | `soil`, `chart`, `outro`                                                                     |
+
+Try the [scene workshop](https://paperstage.tech/paperstage/workshop#sky) to drag and resize pinned cutouts on individual beats. Save exports `scene.md` and its drawings. Edits live in the current tab until reload. To run locally, `bun run build`, `bun scripts/preview-workshop.ts`, then `bun tools/workshop/check.ts` in another terminal to exercise editing and ZIP playback.
+
 #### `.place`
 
 ```md
@@ -166,12 +200,15 @@ To change a line without moving the other words, use `replace`:
 
 ```md
 <!-- .place: top -->
+
 The bench is in full sun.
 
 <!-- .place: replace -->
+
 Plant a tree beside it.
 
 <!-- .place: replace beat="3" -->
+
 Until it grows, put up a canopy.
 ```
 
@@ -185,15 +222,15 @@ The second line takes the first line's place on beat 1; the third takes it on be
 
 `src` is required. It is either an image id (letters, digits, `-` and `_`, such as `landscape-pines`), which shows the URL the caller maps it to in `images` and nothing when it maps none, or a path or URL (`https://…`, `/…`, `./…`, `../…`, `folder/…`). Besides the layer attributes below, an actor takes:
 
-| Attribute | Values                                   | Default        |
-| --------- | ---------------------------------------- | -------------- |
-| `alt`     | text                                     | empty          |
-| `size`    | `xs`, `s`, `m`, `l`, `xl`, `full`        | `m`            |
-| `on`      | the `id` of another actor                | none           |
-| `at`      | two percentages, from left and top       | use `place`    |
-| `pivot`   | a place or two percentages on the cutout | center with `at`, otherwise the move's own |
-| `width`   | a percentage greater than 0, up to 100%  | use `size`     |
-| `fit`     | shrink a pinned group to clear the top row of words | off |
+| Attribute | Values                                              | Default                                    |
+| --------- | --------------------------------------------------- | ------------------------------------------ |
+| `alt`     | text                                                | empty                                      |
+| `size`    | `xs`, `s`, `m`, `l`, `xl`, `full`                   | `m`                                        |
+| `on`      | the `id` of another actor                           | none                                       |
+| `at`      | two percentages, from left and top                  | use `place`                                |
+| `pivot`   | a place or two percentages on the cutout            | center with `at`, otherwise the move's own |
+| `width`   | a percentage greater than 0, up to 100%             | use `size`                                 |
+| `fit`     | shrink a pinned group to clear the top row of words | off                                        |
 
 Sizes are a share of the stage's width: 8, 14, 24, 36, 52 and 100%; on a portrait stage the first five are 14, 24, 40, 60 and 80%. An actor `on` another, named before it in this screen or an earlier one, stands on it and moves with it; its place is then its spot on that actor.
 
@@ -222,7 +259,7 @@ The tree is 16% as wide as the gate. Its root, 60% across and 96% down its own i
 | `from`    | `left`, `right`, `top`, `bottom`: the edge the default slide comes from                                                                                                                                                       | its place's edge                           |
 | `keep`    | a switch: it stays through the next screens until removed, its `leave`, or a `clear`                                                                                                                                          | off                                        |
 | `depth`   | `far`, `back`, `middle`, `near`, `front`: a layer stands behind every layer of a nearer depth; `far` and `back` pictures stand in the stage's air (`--ps-haze`), paler and softer, except a sky (a `full` picture at the top) | `middle`                                   |
-| `id`      | a name, for `.change`, `.remove`, `.thread` and `on`                                                                                                                                                                                     | none                                       |
+| `id`      | a name, for `.change`, `.remove`, `.thread` and `on`                                                                                                                                                                          | none                                       |
 
 A place's edge: the left corners and `left` slide from the left, the right ones from the right, `top` from the top, and `center` and the bottom row rise from the bottom. A screen has as many beats as its highest `beat` (including changes and removals) or `leave`; each press of → plays the next one. At one place, the newest screen's layers stand in front and earlier ones step back.
 
@@ -258,10 +295,12 @@ Change only what differs. Here the tree grows at its planting spot, then the nex
 <!-- .actor: id="tree" src="sapling" alt="Young tree" at="75% 92%" pivot="bottom" width="15%" keep -->
 
 <!-- .place: top -->
+
 Plant a tree.
 
 <!-- .change: tree beat="1" src="mature-tree" alt="A spreading tree" width="45%" -->
 <!-- .place: replace -->
+
 In a few years, it will shade the bench.
 
 ## What about this summer?

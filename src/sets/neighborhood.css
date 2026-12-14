@@ -1,0 +1,812 @@
+/* The jar passes from behind the stamped name to the next neighbor. */
+.paperstage.is-live[data-set="neighborhood"][data-stage="grocer"] {
+  & .ps-curtain {
+    --hand: min(51cqw, 91cqh);
+    --stamp-top: clamp(7cqh, 41cqh - 16cqw, 25cqh);
+    & .ps-anchor[data-place="top-left"] {
+      top: var(--stamp-top);
+      left: calc(57cqw - var(--hand));
+      max-width: none;
+    }
+    & .ps-title-card .ps-body {
+      padding: 0;
+      color: var(--ps-ink);
+    }
+    & h1 {
+      font-size: 12cqw;
+      margin: 0;
+      letter-spacing: 0.025em;
+      rotate: -3deg;
+      background: var(--ps-paper);
+      mask: none;
+      mix-blend-mode: normal;
+      outline: 0.013em solid var(--ps-accent);
+      outline-offset: 0.024em;
+    }
+    & .ps-prose > p {
+      margin: 0;
+      padding: 0;
+      font-size: 2.55cqw;
+      line-height: 1.16;
+    }
+    & .ps-prose h1 + p {
+      margin-top: 1em;
+      background: none;
+      box-shadow: none;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+    & .ps-prose p:has(a) {
+      font-size: clamp(1rem, 1.8cqw, 1.9rem);
+      margin-top: 1em;
+      rotate: -1deg;
+    }
+    & a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.85em;
+      min-height: 46px;
+      padding: 0.42em 0.8em 0.42em 1.55em;
+      color: var(--ps-ink);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    & a::after {
+      content: "→";
+      color: var(--ps-accent);
+      font-size: 1.3em;
+      line-height: 1;
+    }
+    & a:is(:hover, :focus-visible) {
+      text-decoration: underline;
+      text-underline-offset: 0.18em;
+    }
+    & [data-name="handoff"] {
+      top: calc(var(--stamp-top) + 0.3 * var(--hand));
+      width: var(--hand);
+      right: -0.5cqw;
+    }
+  }
+  &.is-opening .ps-curtain [data-name="sky"] {
+    left: 100%;
+    transform: translateX(-100%);
+    width: clamp(42cqh, 140cqh - 45cqw, 72cqw);
+  }
+  @container (min-aspect-ratio: 1.5) {
+    &.is-opening .ps-curtain [data-name="skyline"] img {
+      height: 32cqh;
+    }
+    &.is-opening .ps-curtain [data-name="street"] img {
+      height: 26cqh;
+    }
+    &.is-opening .ps-curtain [data-name="trees"] img {
+      height: 15cqh;
+    }
+    &.is-opening .ps-curtain [data-name="hedge"] img {
+      height: 11cqh;
+    }
+  }
+  @container (min-aspect-ratio: 2) {
+    &.is-opening .ps-curtain [data-name="sky"] {
+      left: 0;
+      transform: scaleX(-1);
+      width: min(94cqh, 150cqw - 243cqh);
+    }
+    & .ps-curtain .ps-anchor[data-place="top-left"] {
+      left: calc(103cqw - 171cqh);
+    }
+    & .ps-curtain h1 {
+      font-size: 21cqh;
+    }
+    & .ps-curtain .ps-prose h1 + p {
+      font-size: 4.6cqh;
+      margin-top: 0.75em;
+    }
+    & .ps-curtain .ps-prose p:has(a) {
+      margin-top: 0.65em;
+    }
+  }
+  @container (max-aspect-ratio: .7) {
+    & .ps-curtain {
+      & .ps-anchor[data-place="top-left"] {
+        top: 12cqh;
+        left: 2cqw;
+        width: 96cqw;
+        text-align: center;
+        align-items: center;
+      }
+      & h1 {
+        font-size: min(18.4cqw, 10cqh);
+        margin-inline: auto;
+      }
+      & .ps-prose h1 + p {
+        font-size: min(5.15cqw, 3.15cqh);
+        margin: 0.75em auto 0;
+      }
+      & .ps-prose p:has(a) {
+        font-size: clamp(1rem, 4.4cqw, 1.45rem);
+        margin: 0.6em auto 0;
+      }
+      & [data-name="handoff"] {
+        width: 102cqw;
+        right: -1cqw;
+        top: 59cqh;
+      }
+    }
+    &.is-opening .ps-curtain [data-name="sky"] {
+      width: min(105cqw, 50cqh);
+      top: -3cqh;
+    }
+  }
+  @container (min-aspect-ratio: .55) and (max-aspect-ratio: .7) {
+    & .ps-curtain .ps-anchor[data-place="top-left"] {
+      top: 10cqh;
+    }
+    & .ps-curtain h1 {
+      font-size: 9cqh;
+    }
+    & .ps-curtain .ps-prose h1 + p {
+      margin-top: 0.65em;
+    }
+    & .ps-curtain [data-name="handoff"] {
+      top: 60cqh;
+    }
+    &.is-opening .ps-curtain [data-name="sky"] {
+      width: 43cqh;
+    }
+    &.is-opening .ps-curtain [data-name="skyline"] img {
+      height: 18cqh;
+    }
+    &.is-opening .ps-curtain [data-name="street"] img {
+      height: 16cqh;
+    }
+    &.is-opening .ps-curtain [data-name="trees"] img {
+      height: 10cqh;
+    }
+    &.is-opening .ps-curtain [data-name="hedge"] img {
+      height: 8cqh;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .ps-curtain [data-keep] img {
+      interpolate-size: allow-keywords;
+      transition: height 0.7s steps(8);
+    }
+    &:not(.is-opening) .ps-curtain [data-name="sky"] {
+      transition:
+        width 0.65s steps(8),
+        left 0.65s steps(8),
+        transform 0.65s steps(8),
+        top 0.65s steps(8);
+    }
+    @container (min-aspect-ratio: 2) {
+      &:not(.is-opening) .ps-curtain [data-name="sky"] {
+        transition: none;
+        animation: reprint-sky 0.65s steps(8);
+      }
+    }
+    & .ps-curtain h1 {
+      animation: rubber-stamp 0.42s steps(5) both;
+    }
+    /* During the handoff split one woodcut at the base of the jar. Once
+       the hands meet, show the original uncut print without a seam. */
+    &
+      :is(
+        .ps-curtain [data-name="handoff"],
+        [data-layout="sequence"] [data-name="pickup"].is-on
+      )
+      .ps-body {
+      --cut:
+        0 63.36%, 33.33% 63.36%, 34.17% 66.8%, 35% 68.87%, 35.83% 70.25%,
+        36.67% 71.49%, 38.33% 73.42%, 40% 73.69%, 43.33% 75.34%, 49.17% 76.03%,
+        52.5% 76.17%, 55% 75.62%, 58.33% 74.66%, 60.83% 73.14%, 62.5% 71.49%,
+        64.17% 67.77%, 64.67% 64.05%, 64.67% 37.19%, 68.33% 31.96%, 68.33% 0;
+      & img {
+        mix-blend-mode: normal;
+        animation: offer-jar 1.15s steps(13) backwards;
+      }
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: url("/images/pit-hands.png") center / contain no-repeat;
+        clip-path: polygon(var(--cut), 100% 0, 100% 100%, 0 100%);
+        opacity: 0;
+        animation: receive-jar 1.15s steps(13) backwards;
+      }
+    }
+    & .ps-curtain [data-name="trees"] {
+      animation: from-the-street 0.42s steps(5) backwards;
+    }
+    & .ps-curtain [data-name="hedge"] {
+      animation: from-the-street 0.42s steps(5) 0.16s backwards;
+    }
+  }
+}
+@keyframes rubber-stamp {
+  from {
+    scale: 1.5;
+    opacity: 0;
+  }
+  70% {
+    scale: 0.97;
+    opacity: 1;
+  }
+}
+@keyframes reprint-sky {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes offer-jar {
+  0%,
+  18% {
+    clip-path: polygon(var(--cut), 0 0);
+    translate: -21% -8%;
+    opacity: 0;
+  }
+  60%,
+  76% {
+    translate: 0 -8%;
+    opacity: 1;
+  }
+  100% {
+    clip-path: polygon(var(--cut), 0 0);
+    translate: 0;
+  }
+}
+@keyframes receive-jar {
+  0%,
+  30% {
+    translate: 72% 0;
+    opacity: 1;
+  }
+  74%,
+  100% {
+    translate: 0;
+    opacity: 1;
+  }
+}
+@keyframes from-the-street {
+  from {
+    translate: 0 105%;
+  }
+}
+
+/* Larder: a neighborhood woodcut. Bring one building forward, then take
+   the audience inside. Retain the two-ink print and the stock of the cover. */
+.paperstage.is-live[data-set="neighborhood"][data-stage="grocer"] {
+  & .ps-world {
+    --type: min(6.1cqw, 9.1cqh);
+    --small: clamp(1.08rem, min(2.6cqw, 3.9cqh), 2.7rem);
+    --building: min(28cqw, 40cqh);
+    --block-right: 8cqw;
+    --tag-edge: 1.03;
+    --shelf: min(37cqw, 56cqh);
+    --shelf-x: 74cqw;
+    --shelf-y: 46cqh;
+    --red: #af2c20;
+    --ink: #23180f;
+  }
+  &:not(.is-opening) .ps-curtain {
+    & [data-name="sky"] {
+      left: 100%;
+      transform: translateX(-100%);
+      width: min(56cqw, 86cqh);
+    }
+    & [data-name="skyline"] img {
+      height: 25cqh;
+    }
+    & [data-name="street"] img {
+      height: 18cqh;
+    }
+    & [data-name="trees"] img {
+      height: 11cqh;
+    }
+    & [data-name="hedge"] img {
+      height: 8cqh;
+    }
+  }
+  & .ps-screen:not(.ps-curtain, .ps-detail) {
+    & .ps-anchor[data-place="top-left"] {
+      max-width: none;
+      left: 6.5cqw;
+      top: 17cqh;
+      width: 43cqw;
+      gap: 2.5cqh;
+      align-items: flex-start;
+    }
+    & .ps-heading .ps-body {
+      font-size: clamp(1rem, 1.9cqw, 2.25rem);
+      padding: 0.23em 0.44em 0.2em;
+    }
+    & .ps-heading h2 {
+      font-size: clamp(1.32rem, min(3.2cqw, 4.7cqh), 3.6rem);
+      margin: 0;
+    }
+    & .ps-anchor[data-place="top-left"] .ps-block:not(.ps-heading) .ps-body {
+      padding: 0;
+      background: none;
+      box-shadow: none;
+      font: 700 var(--type)/0.99 var(--ps-font-body);
+      letter-spacing: -0.036em;
+      color: var(--ink);
+    }
+    & .ps-prose p {
+      margin: 0;
+      text-wrap: balance;
+    }
+    & .ps-prose p + p,
+    & [data-name="loss"] .ps-body p {
+      font: 500 var(--small)/1.17 var(--ps-font-body);
+      letter-spacing: -0.01em;
+      max-width: 29ch;
+    }
+    & .ps-prose p + p {
+      margin-top: 0.7em;
+    }
+  }
+  /* The two labels sit at the height of the third and fourth floor windows. */
+  & [data-name="flats"] {
+    width: var(--building);
+    right: var(--block-right);
+    bottom: 1cqh;
+  }
+  & [data-name="flats"] .ps-body::before {
+    content: "";
+    position: absolute;
+    inset: 5% 6% 1%;
+    background: var(--ps-paper);
+  }
+  & [data-name="flats"] img {
+    position: relative;
+  }
+  & [data-layout="windows"] .ps-anchor[data-place="top-left"] {
+    width: 33cqw;
+  }
+  & [data-layout="windows"] .ps-anchor[data-place="right"] {
+    top: auto;
+    bottom: 1cqh;
+    right: calc(var(--block-right) + var(--building) * var(--tag-edge));
+    transform: none;
+    max-width: none;
+    gap: 0;
+    width: 24cqw;
+  }
+  & [data-layout="windows"] .ps-anchor[data-place="right"] .ps-block {
+    --window: 0.795;
+    position: absolute;
+    bottom: calc(0.983 * var(--building));
+    right: 0;
+    translate: 0 50%;
+    width: max-content;
+  }
+  &
+    [data-layout="windows"]
+    .ps-anchor[data-place="right"]
+    [data-name="upstairs"] {
+    --window: 0.21;
+    bottom: calc(1.311 * var(--building));
+  }
+  & [data-layout="windows"] .ps-anchor[data-place="right"] .ps-body::before {
+    content: "";
+    position: absolute;
+    left: calc(100% + var(--building) * (var(--tag-edge) - var(--window)));
+    top: 50%;
+    width: 0.45em;
+    height: 0.45em;
+    background: #fff4d9;
+    border-radius: 50%;
+    translate: -50% -35%;
+  }
+  & [data-layout="windows"] .ps-anchor[data-place="right"] .ps-body::after {
+    content: "";
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    width: calc(var(--building) * (var(--tag-edge) - var(--window)));
+    border-top: 2px solid #fff4d9;
+    box-shadow: 0 1px 0 #672a1b;
+  }
+  & [data-layout="windows"] .ps-anchor[data-place="right"] .ps-body {
+    font-size: clamp(0.95rem, min(1.85cqw, 3.05cqh), 2.2rem);
+    padding: 0.5em 1em 0.5em 1.5em;
+    white-space: nowrap;
+    line-height: 1.15;
+  }
+  & [data-layout="windows"] .ps-prose strong {
+    color: var(--red);
+    margin-right: 0.3em;
+  }
+  & [data-name="waste"] {
+    width: min(15cqw, 24cqh);
+    bottom: 2cqh;
+    left: 47cqw;
+    rotate: 5deg;
+  }
+  /* The jar is a second impression of the same print, cut exactly to the
+     outline on the top shelf. It drops into an empty slot and leaves again. */
+  & :is([data-name="shelf"], [data-name="preserves"]) {
+    --cut-jar: polygon(
+      68.3% 21%,
+      69.3% 17.9%,
+      72.7% 16%,
+      79.3% 15.7%,
+      81.8% 16.9%,
+      83.3% 20%,
+      83.1% 22%,
+      81.7% 22.3%,
+      83.5% 24.8%,
+      83.7% 35.7%,
+      82.3% 37.4%,
+      70.3% 37.4%,
+      68.9% 36.2%,
+      68.7% 25%,
+      70.2% 22.3%,
+      68.3% 22%
+    );
+    width: var(--shelf);
+    right: auto;
+    bottom: auto;
+    left: var(--shelf-x);
+    top: var(--shelf-y);
+    transform: translate(-50%, -50%);
+  }
+  & [data-name="shelf"] .ps-body::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #171811;
+    clip-path: var(--cut-jar);
+  }
+  & [data-name="preserves"] img {
+    clip-path: var(--cut-jar);
+    background: var(--ps-paper);
+  }
+  & [data-name="alert"] {
+    width: min(19cqw, 30cqh);
+    right: 5cqw;
+    bottom: 10cqh;
+    rotate: 6deg;
+  }
+  & [data-name="alert"] .ps-body::before {
+    content: "";
+    position: absolute;
+    inset: 2% 3%;
+    border-radius: 12%;
+    background: #e3bf88;
+  }
+  & [data-name="alert"] img {
+    position: relative;
+  }
+  & [data-name="alert"] .ps-body::after {
+    content: "";
+    position: absolute;
+    right: 9%;
+    top: 18%;
+    width: 18%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 0.26cqmin solid #af2c20;
+    opacity: 0;
+  }
+  & .ps-world:has([data-name="alert"].is-on) {
+    --shelf-x: 65cqw;
+    --shelf: min(31cqw, 49cqh);
+    --shelf-y: 40cqh;
+  }
+  & .ps-world:has([data-name="pickup"].is-on) [data-name="shelf"] {
+    scale: 0.65;
+    translate: 4cqw 49cqh;
+    opacity: 0;
+  }
+  & [data-name="pickup"] {
+    top: 48cqh;
+    right: -0.5cqw;
+    width: min(52cqw, 87cqh);
+  }
+  & [data-layout="sequence"] .ps-anchor[data-place="top-left"] {
+    gap: 1.9cqh;
+  }
+  &
+    [data-layout="sequence"]
+    .ps-anchor[data-place="top-left"]
+    .ps-block:not(.ps-heading)
+    .ps-body {
+    background: var(--ps-slip);
+    box-shadow: var(--ps-slip-shadow);
+    padding: 0.53em 1.05em 0.56em 1.75em;
+    font: 600 var(--small)/1.15 var(--ps-font-body);
+    letter-spacing: -0.015em;
+  }
+  & [data-layout="sequence"] .ps-prose strong {
+    color: var(--red);
+    padding-right: 0.45em;
+  }
+  & [data-layout="sequence"] .ps-heading {
+    margin-bottom: 1.5cqh;
+  }
+  &
+    [data-layout="sequence"]
+    .ps-block:not(.ps-heading).is-on:not(:has(~ .is-on)) {
+    rotate: -1.5deg;
+  }
+  & [data-layout="sequence"] .ps-block:not(.ps-heading):has(~ .is-on) {
+    opacity: 0.85;
+  }
+  & [data-layout="street"] .ps-prose strong {
+    color: var(--red);
+    font: 800 1.45em/0.83 var(--ps-font-heading);
+  }
+  & :is([data-name="west"], [data-name="east"]) {
+    width: calc(0.76 * var(--building));
+    bottom: 4cqh;
+    left: calc(73cqw - var(--building) * 0.44);
+    transform: translateX(-50%);
+  }
+  & [data-name="east"] {
+    left: calc(73cqw + var(--building) * 0.52);
+    right: auto;
+  }
+  & [data-name="west"] img {
+    scale: -1 1;
+  }
+  & [data-name="pilot"] {
+    width: var(--building);
+    left: 73cqw;
+  }
+  & [data-name="pilot"] .ps-body::before {
+    content: "";
+    position: absolute;
+    inset: 5% 5% 1% 6%;
+    background: var(--ps-paper);
+  }
+  & [data-name="pilot"] img {
+    position: relative;
+  }
+  & .ps-world:has([data-name="door"].is-on) [data-name="pilot"] {
+    scale: 1.4;
+    opacity: 0;
+  }
+  & [data-name="door"] {
+    width: min(38cqw, 49cqh);
+    left: 73cqw;
+    bottom: 3cqh;
+  }
+  & [data-name="door"] .ps-body::before {
+    content: "";
+    position: absolute;
+    inset: 15% 10% 8%;
+    background: #ffcf81;
+  }
+  & [data-name="door"] img {
+    position: relative;
+  }
+  & .ps-world:has(.ps-detail.is-open) [data-layout="sequence"] .ps-anchor {
+    opacity: 0;
+  }
+  & .ps-detail .ps-anchor {
+    z-index: 20000000;
+    max-width: none;
+    width: min(85cqw, 38rem);
+    gap: 0.8rem;
+    padding: clamp(1rem, 4cqmin, 2.2rem);
+    box-sizing: border-box;
+  }
+  & .ps-detail.is-open .ps-anchor {
+    background: #fff3d6;
+    box-shadow: 0.35rem 0.46rem 0 #302419;
+  }
+  & .ps-detail .ps-block:not(.ps-heading) .ps-body {
+    background: none;
+    box-shadow: none;
+    padding: 0;
+    text-align: left;
+  }
+  & .ps-detail .ps-heading .ps-body {
+    padding: 0.35em 0.55em;
+  }
+  & .ps-detail h3 {
+    font-size: clamp(1.35rem, 2.7cqw, 2.6rem);
+    margin: 0;
+  }
+  & .ps-controls .ps-open-detail {
+    color: #ffe0aa;
+    border-color: currentColor;
+  }
+  @container (max-aspect-ratio:1) {
+    & .ps-world {
+      --type: min(10.7cqw, 7.5cqh);
+      --small: clamp(1.1rem, min(5.65cqw, 3.3cqh), 1.75rem);
+      --building: min(50cqw, 28cqh);
+      --block-right: 5cqw;
+      --tag-edge: 0.95;
+      --shelf: min(72cqw, 52cqh);
+      --shelf-x: 50cqw;
+      --shelf-y: 63cqh;
+    }
+    & .ps-screen:not(.ps-curtain, .ps-detail) .ps-anchor[data-place="top-left"],
+    & [data-layout="windows"] .ps-anchor[data-place="top-left"] {
+      top: 7cqh;
+      left: 7cqw;
+      width: 87cqw;
+      gap: 1.95cqh;
+    }
+    & .ps-screen:not(.ps-curtain, .ps-detail) .ps-prose p + p {
+      margin-top: 0.5em;
+    }
+    & .ps-screen:not(.ps-curtain, .ps-detail) .ps-heading h2 {
+      font-size: min(7.6cqw, 4.9cqh);
+    }
+    &:not(.is-opening) .ps-curtain [data-name="sky"] {
+      width: min(61cqw, 34cqh);
+      top: -1cqh;
+    }
+    & [data-layout="windows"] .ps-anchor[data-place="right"] {
+      width: 45cqw;
+    }
+    & [data-layout="windows"] .ps-prose strong {
+      display: block;
+    }
+    & [data-layout="windows"] .ps-anchor[data-place="right"] .ps-block {
+      width: 42cqw;
+    }
+    & [data-layout="windows"] .ps-anchor[data-place="right"] .ps-body {
+      font-size: clamp(0.91rem, min(4.4cqw, 2.6cqh), 1.5rem);
+      padding: 0.42em 0.55em 0.43em 1.4em;
+      line-height: 1.1;
+    }
+    & [data-name="waste"] {
+      width: calc(var(--building) * 0.51);
+      left: 25cqw;
+      bottom: 2.2cqh;
+    }
+    & [data-layout="sequence"] .ps-anchor[data-place="top-left"] {
+      top: 4.5cqh;
+      gap: 1.2cqh;
+    }
+    & [data-layout="sequence"] .ps-heading {
+      margin-bottom: 0.5cqh;
+    }
+    &
+      [data-layout="sequence"]
+      .ps-anchor[data-place="top-left"]
+      .ps-block:not(.ps-heading)
+      .ps-body {
+      padding-block: 0.37em;
+    }
+    & .ps-world:has([data-name="alert"].is-on) {
+      --shelf-x: 37cqw;
+      --shelf: min(62cqw, 43cqh);
+      --shelf-y: 60cqh;
+    }
+    & [data-name="alert"] {
+      width: min(35cqw, 23cqh);
+      right: 6cqw;
+      bottom: 13cqh;
+    }
+    & [data-name="pickup"] {
+      width: min(103cqw, 77cqh);
+      top: 62cqh;
+      right: 50%;
+      translate: 50% 0;
+    }
+    & :is([data-name="west"], [data-name="east"]) {
+      width: calc(0.8 * var(--building));
+      left: calc(50cqw - var(--building) * 0.6);
+    }
+    & [data-name="east"] {
+      left: calc(50cqw + var(--building) * 0.6);
+    }
+    & [data-name="pilot"] {
+      left: 50cqw;
+    }
+    & [data-name="door"] {
+      left: 50cqw;
+      width: min(74cqw, 34cqh);
+    }
+  }
+  @container (min-aspect-ratio:.7) and (max-aspect-ratio:1) {
+    & [data-layout="windows"] .ps-prose strong {
+      display: inline;
+    }
+    & [data-layout="windows"] .ps-anchor[data-place="right"] .ps-block {
+      width: max-content;
+    }
+    & [data-name="waste"] {
+      left: 43cqw;
+    }
+  }
+  @container (min-aspect-ratio:1.85) {
+    &
+      .ps-screen:not(.ps-curtain, .ps-detail)
+      .ps-anchor[data-place="top-left"] {
+      top: 9cqh;
+    }
+    &
+      [data-layout="sequence"]
+      .ps-anchor[data-place="top-left"]
+      .ps-block:not(.ps-heading)
+      .ps-body {
+      padding-block: 0.32em;
+    }
+    & .ps-detail.is-open .ps-anchor {
+      gap: 0.4rem;
+      padding: 0.65rem 1rem;
+    }
+    & .ps-detail .ps-body {
+      font-size: 1rem;
+      line-height: 1.2;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & :is([data-name="shelf"], [data-name="preserves"]) {
+      transition:
+        width 0.62s steps(8),
+        left 0.62s steps(8),
+        top 0.62s steps(8),
+        scale 0.5s steps(7),
+        opacity 0.45s,
+        translate 0.65s steps(7);
+    }
+    & [data-name="preserves"].is-on img {
+      animation: stock-shelf 0.95s steps(11) backwards;
+    }
+    & [data-name="alert"].is-on .ps-body::after {
+      animation: notify-building 0.6s steps(8) 0.6s 2;
+    }
+    & [data-name="pilot"] {
+      transition:
+        scale 0.75s steps(9),
+        opacity 0.5s;
+      transform-origin: 50% bottom;
+    }
+    & [data-name="door"].is-on {
+      animation: front-step 0.7s steps(8) backwards;
+      transform-origin: center bottom;
+    }
+    & [data-name="door"].is-on .ps-body::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(10% 12%, 14% 12%, 55% 23%, 55% 88%, 13% 95%, 10% 95%);
+      background: #cdab79 url("/images/pit-door.png") center / 100% 100%
+        no-repeat;
+      transform-origin: 11% center;
+      animation: open-door 0.9s steps(11) 0.55s backwards;
+    }
+  }
+}
+@keyframes stock-shelf {
+  from {
+    translate: 0 -38%;
+    rotate: 14deg;
+  }
+  70% {
+    translate: 0 1%;
+  }
+  85% {
+    translate: 0 -2%;
+  }
+}
+@keyframes notify-building {
+  from {
+    scale: 0.9;
+    opacity: 1;
+  }
+  to {
+    scale: 2.5;
+    opacity: 0;
+  }
+}
+@keyframes front-step {
+  from {
+    scale: 0.26;
+  }
+}
+@keyframes open-door {
+  from {
+    scale: 1.8 1;
+    clip-path: polygon(10% 12%, 14% 12%, 55% 12%, 55% 94%, 13% 95%, 10% 95%);
+  }
+}

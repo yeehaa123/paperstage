@@ -1,0 +1,535 @@
+/* An exploded diagram made from the exact three flats in the first lesson. */
+.paperstage.is-live[data-set="diagram"][data-stage="riso"] .ps-curtain {
+  & .ps-anchor[data-place="left"] {
+    left: 6cqw;
+    top: 48cqh;
+    max-width: none;
+  }
+  & .ps-title-card .ps-body {
+    padding: 0;
+    color: var(--ps-ink);
+  }
+  & h1 {
+    margin: 0;
+    font-size: min(5.1cqw, 8.7cqh);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    -webkit-text-stroke: 0;
+  }
+  & h1 em {
+    display: block;
+    font-size: 1.48em;
+    color: inherit;
+    font-style: normal;
+    text-shadow: 0.022em 0.029em var(--ps-accent);
+  }
+  & .ps-prose > p {
+    font-size: clamp(1rem, min(2.1cqw, 3.6cqh), 2.5rem);
+    box-shadow: none;
+    background: none;
+    padding: 0;
+    margin: 3.6cqh 0 0;
+    line-height: 1.28;
+    max-width: 24ch;
+    text-wrap: balance;
+  }
+  & a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 46px;
+    background: #253973;
+    color: #fff4cf;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: max(0.82em, 1rem);
+    padding: 0.58em 1em;
+    box-shadow: 0.15em 0.19em var(--ps-accent);
+    gap: 1em;
+  }
+  & a::after {
+    content: "→";
+    font-size: 1.2em;
+  }
+  & a:is(:hover, :focus-visible) {
+    background: #ffdc22;
+    color: #19295c;
+  }
+  & [data-place="right"] {
+    --index: "01";
+    width: min(40cqw, 64cqh);
+    right: 5cqw;
+    top: 28cqh;
+    rotate: -5deg;
+  }
+  & [data-name="foothills"] {
+    --index: "02";
+    top: 52cqh;
+    right: 6.5cqw;
+  }
+  & [data-name="flowers"] {
+    --index: "03";
+    top: 73cqh;
+    right: 8cqw;
+  }
+  & [data-place="right"] .ps-body {
+    border-bottom: 0.55cqmin solid var(--ps-paper);
+    background: var(--ps-paper);
+    box-shadow: 0.35cqmin 0.65cqmin 0 #22356a38;
+  }
+  & [data-place="right"] .ps-body::before {
+    content: var(--index);
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    transform: translateX(-98%);
+    background: #ffcf21;
+    color: #22356a;
+    padding: 0.33em 0.4em;
+    font: 800 clamp(0.85rem, 2.1cqmin, 1.6rem)/1 monospace;
+  }
+  & [data-name="foothills"] .ps-body::before {
+    background: #ff86c8;
+  }
+  & [data-name="flowers"] .ps-body::before {
+    background: #77d0eb;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & [data-place="right"] img {
+      animation: file-flat 0.58s steps(7) backwards;
+    }
+    & [data-name="foothills"] img {
+      animation-delay: 0.14s;
+    }
+    & [data-name="flowers"] img {
+      animation-delay: 0.28s;
+    }
+  }
+}
+.paperstage.is-live[data-set="diagram"].is-opening[data-stage="riso"]
+  .ps-curtain
+  [data-name="sky"] {
+  mask-image: linear-gradient(black, transparent 17%, transparent 76%, black);
+  width: 100cqw;
+}
+.paperstage.is-live[data-set="diagram"].is-opening[data-stage="riso"]
+  .ps-curtain
+  [data-name="sky"]
+  img {
+  height: 124cqh;
+  object-fit: cover;
+}
+@container (max-aspect-ratio:1) {
+  .paperstage.is-live[data-set="diagram"][data-stage="riso"] .ps-curtain {
+    & .ps-anchor[data-place="left"] {
+      top: 26cqh;
+      width: 100%;
+      left: 0;
+      align-items: center;
+      text-align: center;
+    }
+    & h1 {
+      font-size: min(10cqw, 7.8cqh);
+    }
+    & .ps-prose > p {
+      margin: 2cqh auto 0;
+      font-size: min(5cqw, 3cqh);
+    }
+    & [data-place="right"] {
+      width: min(68cqw, 43cqh);
+      right: calc(45cqw - min(34cqw, 21.5cqh));
+      top: 56cqh;
+    }
+    & [data-name="foothills"] {
+      top: 71cqh;
+    }
+    & [data-name="flowers"] {
+      top: 83cqh;
+    }
+  }
+}
+@container (max-aspect-ratio:1) {
+  .paperstage.is-live[data-set="diagram"].is-opening[data-stage="riso"]
+    .ps-curtain
+    [data-name="sky"] {
+    mask-image: linear-gradient(black, transparent 10%, transparent 66%, black);
+  }
+}
+@keyframes file-flat {
+  from {
+    translate: 0 -6cqh;
+    opacity: 0;
+  }
+}
+
+/* The lesson is the diagram. One line of source, then its visible result.
+   Keep three stops on the same arc from the beat lesson to the last thread. */
+.paperstage.is-live[data-set="diagram"][data-stage="riso"] {
+  & .ps-world {
+    --sun: min(16cqw, 24cqh);
+    --east: 86cqw;
+    --north: 19cqh;
+    --star: min(7.6cqw, 11.8cqh);
+    --arc: 43cqh;
+    --middle: 71cqw;
+    --span: 16cqw;
+    --pine: min(30cqw, 42cqh);
+    --key: #12619c;
+    --ps-thread-straight: #253775;
+    --ps-thread-straight-glow: drop-shadow(0 1px 0 #fcf4d5);
+  }
+  @media (prefers-color-scheme: dark) {
+    & .ps-world {
+      --key: #7bd9ff;
+      --ps-thread-straight: #a9e3ff;
+    }
+  }
+  &:not(.is-opening) .ps-curtain [data-name="sky"],
+  & [data-layout="backdrop"] [data-name="print"] {
+    width: 100cqw;
+    mask-image:
+      linear-gradient(#0007, transparent 6cqh),
+      radial-gradient(ellipse 65cqw 44cqh at 22% 24%, transparent 60%, black);
+    & img {
+      height: 105cqh;
+      object-fit: cover;
+    }
+  }
+  & #ps-haze-far feFlood {
+    flood-opacity: 0.12;
+  }
+  & .ps-screen:not(.ps-curtain, .ps-detail) .ps-anchor[data-place="top"] {
+    left: 6cqw;
+    top: 9cqh;
+    transform: none;
+    width: 46cqw;
+    align-items: flex-start;
+    text-align: left;
+    gap: 2.15cqh;
+    & .ps-heading .ps-prose h2 {
+      font: 810 min(5.1cqw, 8.1cqh)/0.98 var(--ps-font-heading);
+      letter-spacing: -0.04em;
+      -webkit-text-stroke: 0;
+      text-shadow: 0.019em 0.022em #ff48b094;
+      text-wrap: balance;
+    }
+    & .ps-block {
+      min-width: 0;
+    }
+    & .ps-body {
+      font: 500 clamp(1rem, min(1.98cqw, 3.22cqh), 2.25rem)/1.23
+        var(--ps-font-body);
+    }
+    & .ps-prose p {
+      max-width: 35ch;
+      text-wrap: pretty;
+    }
+    & .ps-prose pre,
+    & .ps-prose code {
+      padding: 0;
+      border: none;
+      background: none;
+      box-shadow: none;
+      color: var(--key);
+      overflow: visible;
+    }
+    & .ps-prose pre {
+      margin: 0 0 1.6cqh;
+      text-align: left;
+      font: 650 clamp(0.79rem, min(1.47cqw, 2.3cqh), 1.8rem)/1.32
+        var(--ps-font-mono, monospace);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      & code {
+        font: inherit;
+        white-space: inherit;
+      }
+    }
+  }
+  & [data-layout="blank"] .ps-anchor[data-place="top"] {
+    width: 86cqw;
+    left: 7cqw;
+    top: 42cqh;
+    align-items: center;
+    text-align: center;
+  }
+  & [data-layout="blank"] .ps-heading .ps-prose::after {
+    content: "";
+    display: block;
+    width: 0.85em;
+    border-bottom: 0.16em solid #ff48ab;
+    margin: 1em auto;
+  }
+  & :is([data-name="peaks"], [data-name="mountains"]) img {
+    height: 41cqh;
+  }
+  & :is([data-name="banks"], [data-name="hills"]) img {
+    height: 30cqh;
+  }
+  & :is([data-name="field"], [data-name="meadow"]) img {
+    height: 17cqh;
+  }
+  & :is([data-name="blades"], [data-name="grass"]) img {
+    height: 9cqh;
+  }
+  & :is([data-name="forest"], [data-name="pines"]) {
+    width: var(--pine);
+    left: 2cqw;
+  }
+  & .ps-screen:not(.ps-curtain) .ps-actor[data-place="top-right"] {
+    width: var(--sun);
+    top: var(--north);
+    right: calc(100cqw - var(--east));
+    translate: 50% -50%;
+  }
+  & [data-layout="cover"] .ps-actor[data-name="cloud"] {
+    width: calc(var(--sun) * 1.88);
+  }
+  & .ps-screen:not(.ps-curtain) .ps-actor[data-size="xs"] {
+    top: var(--arc);
+    width: var(--star);
+    transform: translate(-50%, -50%);
+    & img {
+      filter: drop-shadow(0.24cqmin 0.38cqmin #ff438b);
+    }
+    &[data-place="left"] {
+      left: calc(var(--middle) - var(--span));
+    }
+    &[data-place="center"] {
+      left: var(--middle);
+      top: calc(var(--arc) - 11cqh);
+    }
+    &[data-place="right"] {
+      left: calc(var(--middle) + var(--span));
+    }
+  }
+  & [data-layout="constellation"] .ps-actor[data-size="xs"] .ps-body::after {
+    position: absolute;
+    top: 105%;
+    left: 50%;
+    translate: -50% 0;
+    content: var(--letter);
+    font: 800 clamp(0.8rem, 2.5cqmin, 1.7rem)/1 monospace;
+    color: #253775;
+    background: #ffdc23;
+    padding: 0.22em 0.45em;
+    box-shadow: 0.14em 0.14em #ff48b0;
+    opacity: 0;
+  }
+  & [data-layout="constellation"] [data-name="a"] {
+    --letter: "a";
+  }
+  & [data-layout="constellation"] [data-name="b"] {
+    --letter: "b";
+  }
+  & [data-layout="constellation"] [data-name="c"] {
+    --letter: "c";
+  }
+  &:has(
+      :is([data-layout="constellation"], [data-layout="connections"])
+        .ps-block.is-on
+    )
+    [data-layout="constellation"]
+    .ps-actor[data-size="xs"]
+    .ps-body::after {
+    opacity: 1;
+  }
+  & .ps-thread .ps-strand.ps-main {
+    stroke-width: max(2px, 0.45cqmin);
+  }
+  & [data-layout="reverse"] [data-name="night-print"] {
+    width: 100cqw;
+    & img {
+      height: 100cqh;
+      filter: none;
+      mix-blend-mode: normal;
+    }
+  }
+  &:has([data-name="night-print"].is-on) {
+    /* The counter physically turns edge-on. Keep the paper behind the
+       lettering dark before the illustrated reverse fills the frame. */
+    & .ps-world {
+      background: #192964;
+    }
+    & [data-name="print"] {
+      opacity: 0;
+    }
+    & [data-layout="reverse"] .ps-anchor {
+      --key: #ffdf37;
+      & .ps-body,
+      & h2 {
+        color: #fff5d9;
+      }
+    }
+    & [data-layout="reverse"] [data-name="night-print"] img {
+      mask-image: radial-gradient(
+        ellipse 66cqw 45cqh at 21% 21%,
+        #0003 48%,
+        black
+      );
+    }
+    & [data-layout="reverse"] [data-name="night-print"] .ps-body {
+      background: #192964;
+    }
+  }
+  & [data-layout="outro"] .ps-prose p + p {
+    margin-top: 1.6cqh;
+  }
+  & [data-layout="outro"] .ps-prose a {
+    color: var(--key);
+    font-size: 0.84em;
+  }
+  & [data-layout="outro"] .ps-prose strong a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 0.5em 0.82em;
+    background: #263871;
+    color: #fff6da;
+    box-shadow: 0.14em 0.16em #ff48b0;
+    text-decoration: none;
+  }
+  & [data-layout="outro"] .ps-prose strong a:is(:hover, :focus-visible) {
+    background: #ffda20;
+    color: #1d2864;
+  }
+  @container (max-aspect-ratio:1) {
+    & .ps-world {
+      --middle: 40cqw;
+      --span: 25cqw;
+      --arc: 56cqh;
+      --star: min(13cqw, 8cqh);
+      --sun: min(22cqw, 15cqh);
+      --east: 85cqw;
+      --north: 44cqh;
+      --pine: min(55cqw, 34cqh);
+    }
+    & .ps-screen:not(.ps-curtain, .ps-detail) .ps-anchor[data-place="top"] {
+      width: 92cqw;
+      left: 4cqw;
+      top: 6cqh;
+      text-align: center;
+      align-items: center;
+      gap: 1.9cqh;
+      & .ps-heading .ps-prose h2 {
+        font-size: min(9.7cqw, 6.2cqh);
+      }
+      & .ps-body {
+        font-size: clamp(0.98rem, min(4.9cqw, 3cqh), 1.8rem);
+      }
+      & .ps-prose p {
+        margin-inline: auto;
+        text-wrap: balance;
+      }
+      & .ps-prose pre {
+        font-size: min(3.55cqw, 2.15cqh);
+        text-align: center;
+      }
+    }
+    &:not(.is-opening) .ps-curtain [data-name="sky"],
+    & [data-layout="backdrop"] [data-name="print"],
+    &:has([data-name="night-print"].is-on)
+      [data-layout="reverse"]
+      [data-name="night-print"]
+      img {
+      mask-image: linear-gradient(
+        #0006,
+        transparent 5%,
+        transparent 33%,
+        black 58%
+      );
+    }
+    & :is([data-name="peaks"], [data-name="mountains"]) img {
+      height: 34cqh;
+    }
+    & :is([data-name="banks"], [data-name="hills"]) img {
+      height: 25cqh;
+    }
+    & [data-layout="blank"] .ps-anchor[data-place="top"] {
+      top: 40cqh;
+    }
+  }
+  @container (max-height:440px) and (min-aspect-ratio:1) {
+    & .ps-screen:not(.ps-curtain, .ps-detail) .ps-anchor[data-place="top"] {
+      top: 5cqh;
+      left: 4cqw;
+      width: 47cqw;
+      & .ps-body {
+        font-size: 0.89rem;
+      }
+      & .ps-prose pre {
+        font-size: min(1.79cqw, 4.1cqh);
+      }
+    }
+    & [data-layout="blank"] .ps-anchor[data-place="top"] {
+      top: 39cqh;
+      width: 92cqw;
+    }
+    & .ps-world {
+      --pine: 32cqh;
+    }
+  }
+  /* This is the only long talk with both a counter and a writing action.
+     On narrow phones show the play glyph, retaining the full button name. */
+  @media (max-width: 380px) {
+    & .ps-controls :is(.ps-meta, .ps-nav) {
+      font-size: 0.78rem;
+    }
+    &[data-mode="reading"] .ps-controls .ps-mode {
+      font-size: 0;
+      &::after {
+        content: "▶" / "";
+        font-size: 1rem;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & [data-layout="assembly"] .ps-actor[data-size="full"].is-on img {
+      animation: stack-flats 0.86s steps(12) backwards;
+    }
+    & [data-layout="assembly"] [data-name="banks"].is-on img {
+      animation-delay: 0.16s;
+    }
+    & [data-layout="assembly"] [data-name="field"].is-on img {
+      animation-delay: 0.32s;
+    }
+    & [data-layout="constellation"] .ps-actor.is-on img {
+      animation: stamp-star 0.67s steps(9) backwards;
+    }
+    & [data-layout="cover"] [data-name="cloud"].is-on img {
+      animation: cover-moon 0.85s steps(10) backwards;
+    }
+    & [data-name="night-print"].is-on img {
+      animation: print-stars 1.1s steps(16) backwards;
+    }
+  }
+}
+@keyframes stack-flats {
+  from {
+    translate: 12% 88%;
+    rotate: -7deg;
+  }
+}
+@keyframes stamp-star {
+  from {
+    scale: 2.2;
+    rotate: -40deg;
+    opacity: 0;
+  }
+  75% {
+    scale: 0.88;
+    rotate: 6deg;
+  }
+}
+@keyframes cover-moon {
+  from {
+    translate: 85% 0;
+  }
+}
+@keyframes print-stars {
+  from {
+    clip-path: circle(0% at 86% 19%);
+  }
+  to {
+    clip-path: circle(124% at 86% 19%);
+  }
+}

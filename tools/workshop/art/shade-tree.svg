@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500">
+  <title>A spreading shade tree, printed in two blues and yellow</title>
+  <defs>
+    <filter id="rough" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
+      <feTurbulence baseFrequency=".22" numOctaves="4" type="fractalNoise" result="tooth"/>
+      <feDisplacementMap in="SourceGraphic" in2="tooth" scale="10" xChannelSelector="G" yChannelSelector="R" result="ink"/>
+      <feTurbulence baseFrequency=".65" numOctaves="3" type="fractalNoise"/>
+      <feColorMatrix values="0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .82  4 0 0 0 -2.2"/>
+      <feComposite in2="ink" operator="atop"/>
+    </filter>
+    <pattern id="leaves" width="61" height="48" patternUnits="userSpaceOnUse" patternTransform="rotate(14)">
+      <path fill="#0a91d7" d="M2 4q13-1 17 12Q6 15 2 4m22 32q0-14 13-17-3 15-13 17m21-29q8 1 10 12-11-4-10-12M3 37q9-1 11 8-12-1-11-8m40-5q14-3 13 8-9 1-13-8"/>
+      <path fill="#ffde35" d="M24 13q-3-9 6-11-1 8-6 11m17 12 6-5-2 7zM9 29l5-6 4 3z"/>
+    </pattern>
+    <pattern id="screen" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(20)">
+      <circle cx="4" cy="4" r="2.3" fill="#192c68"/>
+    </pattern>
+    <path id="clump" d="M0 98q-6-24 21-28Q4 42 38 41q-4-21 18-16 6-30 36-19 23-18 35 7 36-13 39 12 23-3 20 17 36-1 24 27 36 18 1 40 3 23-28 20-10 29-46 14-29 25-51-2-36 18-44-8-39 8-35-17-22-3-7-18Z"/>
+    <g id="bough">
+      <use href="#clump" x="5" y="-4" fill="#ffcb24"/>
+      <use href="#clump" fill="#0064c1"/>
+      <use href="#clump" fill="url(#screen)"/>
+      <path fill="#15346e" d="M1 90q9-23 40-4-3-23 24-17-5-26 17-21 18-31 38 0 30-4 24 25 33-21 35 7 26-14 35 30 3 23-29 20-10 29-46 14-29 25-51-2-36 18-44-8-39 8-35-17-22-3-8-27Z"/>
+      <use href="#clump" fill="url(#leaves)"/>
+    </g>
+  </defs>
+  <g filter="url(#rough)">
+    <g fill="#153671">
+      <use href="#clump" transform="translate(63 113) scale(1.9 1.25)"/>
+      <use href="#clump" transform="translate(229 80) scale(1.47 1.2)"/>
+    </g>
+    <use href="#bough" transform="translate(16 178) rotate(-7) scale(1.1 .9)"/>
+    <use href="#bough" transform="translate(352 107) rotate(10)"/>
+    <use href="#bough" transform="translate(96 77) scale(1.05 .88)"/>
+    <use href="#bough" transform="translate(236 10) rotate(5) scale(1.17 1.15)"/>
+    <use href="#bough" transform="translate(454 195) rotate(8) scale(.64 .7)"/>
+    <path fill="#132b62" d="M297 481q46-14 44-51l-3-61q-2-21-27-36-43-30-80-38l-79-18-66-55 76 41 44 7-41-66 17-2q33 55 83 77l48 19-37-83 11-6 59 87 5-61-42-62 7-8 39 42 18-97 19 8-25 166 44-35 7-85 13-7-6 82 112-79 5 10-88 83-39 24-32 38q44-6 79-31l51-52 9 8-45 59q-31 29-91 41l-12 37 1 61q2 37 46 48l-19 3-29-6-36 7-8-6z"/>
+    <path fill="#006ec6" d="m337 473 15-39-4-80-25-24-68-39 52 19 58 38-8 42 5 59-5 20zM413 282l-29 32 83-48z"/>
+    <path stroke="#ffbd2b" stroke-width="3.5" fill="none" d="M368 460q-9-61 1-102m-26-17q-14-20-54-35m36-30 19 34m12-25 16-92"/>
+    <use href="#bough" transform="translate(144 177) rotate(-8) scale(.92 .68)"/>
+    <use href="#bough" transform="translate(327 143) rotate(-7) scale(.87 .82)"/>
+    <use href="#bough" transform="translate(228 97) scale(.7 .64)"/>
+    <path fill="#ffdb19" d="M79 340q1-23 24-22-1 18-24 22m437-24q-21 2-19-18 19 0 19 18M96 142q-26-3-27-24 22 6 27 24M464 56q2-25 23-22-7 21-23 22"/>
+    <path fill="#0a5fc0" d="M42 160q19-7 23 13-15 1-23-13m515 53q-7-26 20-31-4 20-20 31M233 56q-29 6-27-22 27 6 27 22m-50 296q-6-16 11-27 3 16-11 27m234 45q-19 1-22-16 16-3 22 16"/>
+  </g>
+</svg>
