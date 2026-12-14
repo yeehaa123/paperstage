@@ -64,7 +64,7 @@ In the browser, `paperstage/import.js` (about 14 KB, the zip reader included) se
 
 ```html
 <div data-paperstage-src="https://example.org/talks/own-the-brain.md"></div>
-<script src="https://cdn.jsdelivr.net/npm/paperstage@0.15.1/lib/embed.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/paperstage@0.16.0/lib/embed.js" defer></script>
 ```
 
 Each element with `data-paperstage-src` fetches its file and plays it inside itself: 16:9, unless the page gives the element a height of its own. The file is fetched without cookies, so a file on another site needs `Access-Control-Allow-Origin`. Pictures and links named relative to the file are read against its address, and the stage's typefaces are loaded. It plays as a guest: keys work while focus is in it (a click or Tab gives it focus), full screen fills the screen with it, and the page keeps its own scroll and address. The script carries the stage script with it; `PaperstageEmbed.play(element)` plays one added later. Without it, or when the file cannot be fetched, the element says so and links to the file.
