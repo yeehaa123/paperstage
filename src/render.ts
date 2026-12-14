@@ -10,6 +10,7 @@ import {
   SIDES,
   SIZES,
   VIEWS,
+  type Point,
 } from "./parse";
 import { STAGE_NAME } from "./stages";
 import { EMBED_SCRIPT_URL } from "./version";
@@ -33,8 +34,20 @@ const blockSchema = z.object({
   order: z.int(),
   markdown: z.string(),
   heading: z.optional(z.boolean()),
+  replace: z.optional(z.boolean()),
   id: z.optional(z.string()),
   ...timing,
+});
+const percent = z.number().check(z.minimum(0), z.maximum(100));
+const point = z.tuple([percent, percent]);
+const width = z.number().check(z.positive(), z.maximum(100));
+const changeSchema = z.object({
+  name: z.string(),
+  beat: count,
+  at: z.optional(point),
+  width: z.optional(width),
+  src: z.optional(z.string()),
+  alt: z.optional(z.string()),
 });
 const actorSchema = z.object({
   kind: z.literal("actor"),
@@ -44,7 +57,10 @@ const actorSchema = z.object({
   size: z.enum(SIZES),
   id: z.optional(z.string()),
   on: z.optional(z.string()),
-  pivot: z.optional(z.enum(ANCHORS)),
+  at: z.optional(point),
+  fit: z.optional(z.boolean()),
+  width: z.optional(width),
+  pivot: z.optional(z.union([z.enum(ANCHORS), point])),
   ...timing,
 });
 const threadSchema = z.object({
@@ -64,6 +80,7 @@ const faceSchema = z.object({
   ),
   beats: count,
   removes: z._default(z.array(z.object({ name: z.string(), beat: count })), []),
+  changes: z.optional(z.array(changeSchema)),
 });
 const screenFields = {
   id: z.string(),
@@ -260,7 +277,6 @@ function timingAttributes(part: BlockView | ActorView): Attributes {
     "data-keep": part.keep === true,
     "data-depth": part.depth,
     "data-name": part.id,
-    "data-pivot": part.kind === "actor" ? part.pivot : undefined,
   };
 }
 
@@ -272,9 +288,30 @@ function block(part: BlockView, maker: string | undefined): string {
   return `<div${attributes({ class: classes.join(" "), ...timingAttributes(part) })}><div${attributes({ class: "ps-body", "data-maker": maker || undefined })}><div class="ps-prose">${prose}</div></div></div>`;
 }
 
+/** A replacement takes the same row as the previous words. The whole row
+ * reserves the tallest line's height so neither the heading nor later rows
+ * jump. Other blocks still stack, including a counter's heading spacer. */
+function column(blocks: BlockView[], maker: string | undefined): string {
+  const rows: string[][] = [];
+  for (const part of blocks) {
+    const row = rows.at(-1);
+    const markup = block(part, maker);
+    if (part.replace && row) row.push(markup);
+    else rows.push([markup]);
+  }
+  return rows
+    .map((row) =>
+      row.length > 1
+        ? `<div class="ps-replacements">${row.join("")}</div>`
+        : row[0],
+    )
+    .join("");
+}
+
 /** An image id shows the URL the caller gave for it; one it gave none for is left out rather than shown broken. */
 function imageSource(src: string, images: Images): string | undefined {
-  if (IMAGE_ID.test(src)) return images[src];
+  if (IMAGE_ID.test(src))
+    return Object.hasOwn(images, src) ? images[src] : undefined;
   return SAFE_SRC.test(src) ? src : undefined;
 }
 
@@ -291,6 +328,28 @@ function thread(part: ThreadView): string {
     "data-name": part.id,
     style: layer(part.order),
   })}><div class="ps-body"></div></div>`;
+}
+
+/** Place the still wrapper, not the moving body. The pivot stays pinned even
+ * while a cutout grows. Only numbers from the checked model enter CSS. */
+function actorStyle(part: ActorView): string {
+  let style = layer(part.order);
+  if (part.width !== undefined) style += `;width:${part.width}%`;
+  if (!part.at) return style;
+  const [x, y] = part.at;
+  const pivot = part.pivot ?? "center";
+  const [px, py]: Point = Array.isArray(pivot)
+    ? pivot
+    : [
+        pivot.endsWith("left") ? 0 : pivot.endsWith("right") ? 100 : 50,
+        pivot.startsWith("top") ? 0 : pivot.startsWith("bottom") ? 100 : 50,
+      ];
+  // A root actor uses the level frame, not the extra sky and soil of a tall
+  // world. A nested one uses its parent's actual picture, even in portrait.
+  const top = part.on
+    ? `${y}%`
+    : `calc(var(--ps-frame-top,0px) + var(--ps-stage-h,100%) * ${y / 100})`;
+  return `${style};inset:auto;left:${x}%;top:${top};transform:translate(${-px}%,${-py}%)`;
 }
 
 function actor(
@@ -322,9 +381,29 @@ function actor(
     "data-place": part.place,
     "data-size": part.size,
     "data-on": elsewhere ? part.on : undefined,
-    style: layer(part.order),
+    style: actorStyle(part),
     ...timingAttributes(part),
+    "data-at": part.at && `${part.at[0]}% ${part.at[1]}%`,
+    "data-fit": part.fit && !!part.at && !part.on,
+    "data-pivot": Array.isArray(part.pivot)
+      ? `${part.pivot[0]}% ${part.pivot[1]}%`
+      : (part.pivot ?? (part.at ? "center" : undefined)),
   })}><div class="ps-body">${image}${own}</div></div>`;
+}
+
+/** A cue is not another layer. Real img elements let the live editor rebase
+ * relative paths and the downloadable file inline every future drawing. */
+function change(cue: z.output<typeof changeSchema>, images: Images): string {
+  const src = cue.src && imageSource(cue.src, images);
+  const attrs = attributes({
+    hidden: true,
+    "data-change": cue.name,
+    "data-beat": cue.beat,
+    "data-at": cue.at && `${cue.at[0]}% ${cue.at[1]}%`,
+    "data-width": cue.width && `${cue.width}%`,
+    "data-alt": cue.alt,
+  });
+  return `<span${attrs}>${src ? `<img src="${escape(src)}" alt="" draggable="false">` : ""}</span>`;
 }
 
 /** One face: text blocks grouped at their anchors, actors nested on their parents. */
@@ -357,9 +436,7 @@ function face(
   const placed = [...anchors]
     .map(
       ([place, blocks]) =>
-        `<div${attributes({ class: "ps-anchor", "data-place": place, style: layer(blocks[0]?.order ?? 0) })}>${blocks
-          .map((b) => block(b, maker))
-          .join("")}</div>`,
+        `<div${attributes({ class: "ps-anchor", "data-place": place, style: layer(blocks[0]?.order ?? 0) })}>${column(blocks, maker)}</div>`,
     )
     .join("");
   return `<div${attributes({
@@ -369,7 +446,9 @@ function face(
       view.removes.length > 0 ? JSON.stringify(view.removes) : undefined,
   })}>${placed}${roots
     .map((a) => actor(a, children, images, a.on !== undefined))
-    .join("")}${threads.map(thread).join("")}</div>`;
+    .join(
+      "",
+    )}${threads.map(thread).join("")}${(view.changes ?? []).map((cue) => change(cue, images)).join("")}</div>`;
 }
 
 /** A screen's speaker notes, hidden: the presenter view shows them. */

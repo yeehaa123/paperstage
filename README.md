@@ -114,6 +114,7 @@ A detail behind that screen.
 | `<!-- .screen: … -->`               | in a screen or detail | Sets how the screen plays.                                       |
 | `<!-- .place: … -->`                | before words          | Places and times the words that follow, up to the next `.place`. |
 | `<!-- .actor: src="…" … -->`        | anywhere in a screen  | Puts a picture on stage.                                         |
+| `<!-- .change: name … -->`          | anywhere in a screen  | Changes a named picture without taking it off.                    |
 | `<!-- .remove: name -->`            | anywhere in a screen  | Takes a named layer off.                                         |
 | `<!-- .thread: from="a" to="b" -->` | anywhere in a screen  | Draws a line between two named layers.                           |
 | `<!-- .back -->`                    | in a counter          | Splits the screen into a front and a back.                       |
@@ -159,7 +160,22 @@ When knowledge lives on someone else's platform, you borrow it back.
 Owned, it can be corrected.
 ```
 
-Words before any `.place` stand at `center` on beat 0. The words after a `.place` are one layer, up to the next `.place` (an `.actor`, `.remove` or `.thread` in between starts a new layer with the same settings). Words at one place in a screen stand in a column.
+Words before any `.place` stand at `center` on beat 0. The words after a `.place` are one layer, up to the next `.place` (an `.actor`, `.change`, `.remove` or `.thread` in between starts a new layer with the same settings). Words at one place in a screen stand in a column.
+
+To change a line without moving the other words, use `replace`:
+
+```md
+<!-- .place: top -->
+The bench is in full sun.
+
+<!-- .place: replace -->
+Plant a tree beside it.
+
+<!-- .place: replace beat="3" -->
+Until it grows, put up a canopy.
+```
+
+The second line takes the first line's place on beat 1; the third takes it on beat 3. The row stays as tall as its tallest caption. A plain `.place` still adds a row. `replace` uses the previous place unless you name one, then replaces the last block of words there, on this side of this screen. It doesn't replace the heading. An earlier `leave` still works. A replacement without a predecessor, on the same or an earlier beat, or in a detail, gives a warning and becomes an ordinary block.
 
 #### `.actor`
 
@@ -174,9 +190,23 @@ Words before any `.place` stand at `center` on beat 0. The words after a `.place
 | `alt`     | text                                     | empty          |
 | `size`    | `xs`, `s`, `m`, `l`, `xl`, `full`        | `m`            |
 | `on`      | the `id` of another actor                | none           |
-| `pivot`   | a place: the point its move turns around | the move's own |
+| `at`      | two percentages, from left and top       | use `place`    |
+| `pivot`   | a place or two percentages on the cutout | center with `at`, otherwise the move's own |
+| `width`   | a percentage greater than 0, up to 100%  | use `size`     |
+| `fit`     | shrink a pinned group to clear the top row of words | off |
 
 Sizes are a share of the stage's width: 8, 14, 24, 36, 52 and 100%; on a portrait stage the first five are 14, 24, 40, 60 and 80%. An actor `on` another, named before it in this screen or an earlier one, stands on it and moves with it; its place is then its spot on that actor.
+
+To keep a tree planted in the same spot even when the picture under it changes size:
+
+```md
+<!-- .actor: id="gate" src="school" at="50% 95%" pivot="bottom" width="85%" fit keep -->
+<!-- .actor: src="tree" on="gate" at="79.5% 94%" pivot="60% 96%" width="16%" enter="grow" beat="1" -->
+```
+
+The tree is 16% as wide as the gate. Its root, 60% across and 96% down its own image, lands 79.5% across and 94% down the gate. The tree grows from that point. Include transparent margins when measuring. Both coordinates run from 0% to 100%; `pivot="bottom"` means `50% 100%`. With no `on`, `at` and `width` refer to the level stage, before the camera moves. `at` overrides the position, not the direction of entry. Pinned pictures don't step back when another screen uses the same place. A child only shows while its support is visible.
+
+`fit` makes the stated width a maximum. Put it on the picture pinned to the stage, not on each child. The player leaves space below the top row of words and shrinks the picture and its pinned children together, even if the tallest one arrives on a later beat. The pin stays put. This protects the top row; it doesn't move the pin away from the sides or lift the group above the floor.
 
 #### Layer attributes
 
@@ -192,9 +222,9 @@ Sizes are a share of the stage's width: 8, 14, 24, 36, 52 and 100%; on a portrai
 | `from`    | `left`, `right`, `top`, `bottom`: the edge the default slide comes from                                                                                                                                                       | its place's edge                           |
 | `keep`    | a switch: it stays through the next screens until removed, its `leave`, or a `clear`                                                                                                                                          | off                                        |
 | `depth`   | `far`, `back`, `middle`, `near`, `front`: a layer stands behind every layer of a nearer depth; `far` and `back` pictures stand in the stage's air (`--ps-haze`), paler and softer, except a sky (a `full` picture at the top) | `middle`                                   |
-| `id`      | a name, for `.remove`, `.thread` and `on`                                                                                                                                                                                     | none                                       |
+| `id`      | a name, for `.change`, `.remove`, `.thread` and `on`                                                                                                                                                                                     | none                                       |
 
-A place's edge: the left corners and `left` slide from the left, the right ones from the right, `top` from the top, and `center` and the bottom row rise from the bottom. A screen has as many beats as its highest `beat`, `leave` or remove `beat`; each press of → plays the next one. At one place, the newest screen's layers stand in front and earlier ones step back.
+A place's edge: the left corners and `left` slide from the left, the right ones from the right, `top` from the top, and `center` and the bottom row rise from the bottom. A screen has as many beats as its highest `beat` (including changes and removals) or `leave`; each press of → plays the next one. At one place, the newest screen's layers stand in front and earlier ones step back.
 
 Moves, for `enter` and `exit`:
 
@@ -217,6 +247,31 @@ Moves, for `enter` and `exit`:
 | `turn`        | Flips round to face the way it is drawn.                                          |
 
 Every move but `fade` plays in stop-motion steps, unless the stage sets `--ps-motion: smooth`; the default slide is always smooth. With reduced motion asked for, layers come and go without moving.
+
+#### `.change`
+
+Change only what differs. Here the tree grows at its planting spot, then the next screen takes us back to this summer:
+
+```md
+## A tree at the gate
+
+<!-- .actor: id="tree" src="sapling" alt="Young tree" at="75% 92%" pivot="bottom" width="15%" keep -->
+
+<!-- .place: top -->
+Plant a tree.
+
+<!-- .change: tree beat="1" src="mature-tree" alt="A spreading tree" width="45%" -->
+<!-- .place: replace -->
+In a few years, it will shade the bench.
+
+## What about this summer?
+
+<!-- .change: tree src="sapling" alt="Young tree" width="15%" -->
+```
+
+A change takes the actor's `id` as its first word and any of `at`, `width`, `src` and `alt`. It happens on `beat` (default `0`, as the screen or side opens). For example, `<!-- .change: sun at="70% 95%" -->` moves the sun without changing its size or drawing. If the actor stands `on` another picture, its coordinates still belong to that picture. The pivot, attached cutouts, threads and lifetime stay with the actor. Changing an image doesn't implicitly rewrite its description; set `alt` when its meaning changes.
+
+The actor must be on stage at that beat. Use `keep` to change it on a later screen. Changes accumulate in beat order; on the same beat the last value for each property wins. Back and direct jumps restore the pose for that beat. Reduced motion shows the result immediately. A detail cannot change the main scene. Without the player the outline shows the original drawing; the player's printed pages use each side's final pose.
 
 #### `.remove`
 
