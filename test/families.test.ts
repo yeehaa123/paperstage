@@ -87,3 +87,22 @@ describe("one ink", () => {
     expect(css).toMatch(/\.paperstage\[data-inked\] \.ps-actor > \.ps-body \{\s*filter: none;/);
   });
 });
+
+it("every panel is written in the panel ink, which dark stages lighten once", () => {
+  // The bar, Ask, Save as video, Embed, shortcuts and status sit on the room.
+  for (const panel of [
+    /\.paperstage\.is-live \.ps-controls \{[^}]*color: var\(--ps-panel-ink\)/,
+    /\.paperstage \.ps-ask \{[^}]*color: var\(--ps-panel-ink\)/,
+    /\.paperstage \.ps-video \{[^}]*color: var\(--ps-panel-ink\)/,
+    /\.paperstage :is\(\.ps-embed, \.ps-keys\) \{[^}]*color: var\(--ps-panel-ink\)/,
+    /\.paperstage \.ps-status \{[^}]*color: var\(--ps-panel-ink\)/,
+  ])
+    expect(css).toMatch(panel);
+  // No stage colors one panel and forgets the others.
+  expect(css).not.toMatch(/\.ps-controls \{\s*color: var\(--ps-ink-soft\)/);
+  expect(css).not.toMatch(/:is\(\.ps-controls, \.ps-ask[^)]*\) \{\s*color/);
+  for (const stage of ["theatre", "riso"])
+    expect(css).toMatch(
+      new RegExp(`:root\\[data-theme="dark"\\]\\s*\\.paperstage\\[data-stage="${stage}"\\]\\.is-live \\{\\s*--ps-panel-ink: var\\(--ps-ink-soft\\)`),
+    );
+});
