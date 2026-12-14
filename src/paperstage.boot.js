@@ -294,6 +294,10 @@
   const SLIDE_IN = "cubic-bezier(0.22, 1, 0.36, 1)";
   const SLIDE_OUT = "cubic-bezier(0.55, 0, 0.75, 0.1)";
   const STAGGER_MS = 90;
+  // How far the wheel must turn to move a step, in pixels (a mouse's notch is
+  // about 100), and how long it must rest before the next.
+  const WHEEL_STEP = 50;
+  const WHEEL_REST_MS = 250;
   const TURN_MS = 380;
   const THREAD_MS = 1700;
   const THREAD_BACK_MS = 900;
@@ -552,11 +556,22 @@
       });
   }
 
-  /** How far back a layer stands in its stack: 0 in front. */
-  function setRank(layer, rank, animate, dark, fade) {
-    if (layer.rank === rank || !layer.body) return;
+  /**
+   * How far back a layer stands: 0 in front. `stacked` is how far back it
+   * stands in its own stack, the rest is a detail or a recall before it.
+   */
+  function setRank(layer, rank, animate, dark, fade, stacked = rank) {
+    if (layer.rank === rank && layer.stacked === stacked) return;
+    if (!layer.body) return;
     layer.rank = rank;
+    layer.stacked = stacked;
     const style = layer.body.style;
+    // Words behind others in their stack rise out of their way, by a share
+    // of the stage (a printed page is its own stage). Behind a detail they
+    // stay where they are: the detail stands in front, and a heading at the
+    // top would rise off it.
+    const rise = (share) =>
+      stacked && layer.kind === "block" ? `0 ${-stacked * share}cqh` : "";
     style.transition = animate && !reducedMotion.matches ? "" : "none";
     layer.node.classList.toggle("is-back", rank > 0);
     if (fade) {
@@ -564,7 +579,7 @@
       // less ink; words behind still rise out of the way.
       const text = layer.kind === "block";
       style.scale = "";
-      style.translate = rank && text ? `0 ${-rank * 9}vh` : "";
+      style.translate = rise(9);
       style.filter = rank
         ? `opacity(${Math.max(text ? 0.2 : 0.45, 1 - rank * (text ? 0.5 : 0.25))})`
         : "";
@@ -575,7 +590,7 @@
       // and goes dark; words behind still rise out of the way.
       const text = layer.kind === "block";
       style.scale = rank && !text ? String(1 - Math.min(rank, 3) * 0.03) : "";
-      style.translate = rank && text ? `0 ${-rank * 9}vh` : "";
+      style.translate = rise(9);
       style.filter = rank
         ? text
           ? `opacity(${Math.max(0.18, 1 - rank * 0.55)})`
@@ -590,13 +605,29 @@
     style.scale = rank
       ? String(Math.max(0.55, 1 - rank * (text ? 0.12 : 0.08)))
       : "";
-    style.translate = rank ? `0 ${-rank * (text ? 10 : 1.6)}vh` : "";
+    style.translate =
+      rank && !text ? `0 ${-rank * 1.6}cqh` : rise(10);
     style.filter = rank
       ? text
         ? `opacity(${Math.max(0.25, 1 - rank * 0.38)}) blur(${rank * 0.5}px)`
         : `brightness(${Math.max(0.5, 1 - rank * 0.14)}) saturate(${Math.max(0.4, 1 - rank * 0.2)})`
       : "";
     layer.node.classList.toggle("is-back", rank > 0);
+  }
+
+  /** Every picture in a part of the page loaded and decoded, or failed: each drawn once printed. */
+  function picturesIn(node) {
+    return Promise.all(
+      [...node.querySelectorAll("img")].map(async (img) => {
+        img.loading = "eager";
+        if (!img.complete)
+          await new Promise((done) => {
+            img.addEventListener("load", done, { once: true });
+            img.addEventListener("error", done, { once: true });
+          });
+        await img.decode().catch(() => {});
+      }),
+    );
   }
 
   /** Whether a picture is an SVG with filters of its own, which a PDF turns to pixels. */
@@ -1311,7 +1342,7 @@ ${playing}
 
   /** The two ways to put a paperstage on another page, as HTML to paste. */
   function embedSnippets(embed, title) {
-    const frame = `<div style="position:relative;width:100%;aspect-ratio:16/9"><iframe src="${escapeHtml(embed.frame)}" title="${escapeHtml(title)}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="fullscreen" allowfullscreen loading="lazy"></iframe></div>`;
+    const frame = `<div style="position:relative;width:100%;aspect-ratio:16/9"><iframe src="${escapeHtml(embed.frame)}" title="${escapeHtml(title)}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="fullscreen" loading="lazy"></iframe></div>`;
     const script = embed.source
       ? `<div data-paperstage-src="${escapeHtml(embed.source)}" style="width:100%;aspect-ratio:16/9"></div>\n<script src="${escapeHtml(embed.script)}" defer></script>`
       : null;
@@ -1599,11 +1630,16 @@ ${playing}
           `"${String(act).padStart(2, "0")} — "`,
         );
       }
-      const layout = new ResizeObserver(() => {
-        this.stackRows();
-        this.markWords();
-        this.routeThreads();
-      });
+      // Laying out from inside the observer changes the sizes it watches,
+      // which WebKit reports as a loop: the layout waits for the next frame,
+      // once however many changes come before it.
+      const layout = new ResizeObserver(
+        this.onceAFrame(() => {
+          this.stackRows();
+          this.markWords();
+          this.routeThreads();
+        }),
+      );
       layout.observe(this.stage);
       this.observers.push(layout);
       this.keptBar = null;
@@ -1623,12 +1659,14 @@ ${playing}
       this.exit.title = "Back to reading";
       this.exit.addEventListener("click", () => this.setMode("reading"));
       this.root.append(this.exit);
-      const controlsSize = new ResizeObserver(() => {
-        this.root.style.setProperty(
-          "--ps-controls-height",
-          `${this.controls.offsetHeight}px`,
-        );
-      });
+      const controlsSize = new ResizeObserver(
+        this.onceAFrame(() => {
+          this.root.style.setProperty(
+            "--ps-controls-height",
+            `${this.controls.offsetHeight}px`,
+          );
+        }),
+      );
       controlsSize.observe(this.controls);
       this.observers.push(controlsSize);
       this.root.dataset.mode = this.mode;
@@ -1636,6 +1674,22 @@ ${playing}
       this.bindInput();
       this.canAsk = false;
       this.probeAsk();
+    }
+
+    /**
+     * A callback that runs at the next frame, once for every call made before
+     * it, and not after the player is destroyed.
+     */
+    onceAFrame(run) {
+      let waiting = false;
+      return () => {
+        if (waiting) return;
+        waiting = true;
+        requestAnimationFrame(() => {
+          waiting = false;
+          if (!this.lifetime.signal.aborted) run();
+        });
+      };
     }
 
     /** Whether the viewer may ask during this showing: a signed-in presenter. */
@@ -1867,8 +1921,9 @@ ${playing}
           const groups = [...new Set(list.map((s) => groupKey(s.layer)))];
           rank = groups.indexOf(groupKey(layer));
         }
+        const stacked = rank;
         if (overlay && !state.front) rank += 1;
-        setRank(layer, rank, animate, this.dark, this.fade);
+        setRank(layer, rank, animate, this.dark, this.fade, stacked);
         // A thread stands at the back of its plane: a line never covers words.
         const z =
           layer.kind === "thread"
@@ -2118,7 +2173,13 @@ ${playing}
               open && layer.state !== "on" ? entering++ * STAGGER_MS : 0,
               false,
             );
-            if (open) layer.node.style.zIndex = String(2e7 + layer.order);
+            if (!open) continue;
+            const z = String(2e7 + layer.order);
+            layer.node.style.zIndex = z;
+            // A layer stands only as high as its anchor, which stands among
+            // the screen's: the anchor comes to the front with it.
+            if (layer.anchor && Number(layer.anchor.style.zIndex || 0) < Number(z))
+              layer.anchor.style.zIndex = z;
           }
         });
       });
@@ -2399,6 +2460,11 @@ ${playing}
         ...(this.embed
           ? [button("Embed", close(() => this.openEmbed()), "ps-embed-open")]
           : []),
+        button(
+          "Keyboard shortcuts",
+          close(() => this.openKeys()),
+          "ps-keys-open",
+        ),
         ...this.installItem(close, button),
         ...this.links.map(({ label, href }) => {
           const link = el("a", "ps-more-link", label);
@@ -2440,6 +2506,11 @@ ${playing}
         event.preventDefault();
         return;
       }
+      if (this.keysSheet && (key === "Escape" || key === "?")) {
+        this.keysSheet.close();
+        event.preventDefault();
+        return;
+      }
       const target = event.target;
       // Tested by name: the presenter's elements belong to another window.
       if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName || ""))
@@ -2459,6 +2530,7 @@ ${playing}
         this.setMode(this.mode === "present" ? "reading" : "present");
       else if (key === "a" && this.canAsk) this.ask();
       else if (key === "s") this.openPresenter();
+      else if (key === "?") this.openKeys();
       else if (key === "f") {
         if (document.fullscreenElement) document.exitFullscreen();
         else this.fullScreenTarget().requestFullscreen().catch(() => {});
@@ -2490,13 +2562,21 @@ ${playing}
       // a guest leaves printing to the page it is on.
       const signal = this.lifetime.signal;
       if (!this.within) {
-        window.addEventListener("beforeprint", () => this.layPrint(), {
-          signal,
-        });
+        // Save as PDF lays them out itself, first, and waits for their
+        // pictures; the browser's own print can only take them as they come.
+        window.addEventListener(
+          "beforeprint",
+          () => {
+            if (!this.printLaid) this.layPrint();
+          },
+          { signal },
+        );
         window.addEventListener("afterprint", () => this.clearPrint(), {
           signal,
         });
       }
+
+      if (!this.within) this.bindWheel(signal);
 
       let start = null;
       this.stage.addEventListener("pointerdown", (event) => {
@@ -2528,6 +2608,52 @@ ${playing}
           this.openDetail(this.detail === null ? 0 : this.detail + 1);
         else this.closeOverlays();
       });
+    }
+
+    /**
+     * The mouse wheel or a trackpad swipe, on a page of its own. Presenting,
+     * a deliberate turn moves one step on or back; a trackpad's coast after
+     * it moves nothing more, since the wheel must rest before the next.
+     * Reading, it moves nothing and says how to. A guest leaves the wheel to
+     * the page it is on.
+     */
+    bindWheel(signal) {
+      let sum = 0;
+      let turned = false;
+      let rest = 0;
+      this.stage.addEventListener(
+        "wheel",
+        (event) => {
+          // A pinch zooms the page.
+          if (this.recording || event.ctrlKey) return;
+          const unit =
+            event.deltaMode === 1
+              ? 16
+              : event.deltaMode === 2
+                ? this.stage.clientHeight
+                : 1;
+          const delta =
+            (Math.abs(event.deltaY) >= Math.abs(event.deltaX)
+              ? event.deltaY
+              : event.deltaX) * unit;
+          clearTimeout(rest);
+          rest = setTimeout(() => {
+            turned = false;
+            sum = 0;
+          }, WHEEL_REST_MS);
+          if (turned) return;
+          sum += delta;
+          if (Math.abs(sum) < WHEEL_STEP) return;
+          turned = true;
+          if (this.mode !== "present") {
+            this.say("Move on with → or Space, back with ←; ? lists every key. Presenting, the wheel moves it too.");
+            return;
+          }
+          if (sum > 0) this.next();
+          else this.prev();
+        },
+        { passive: true, signal },
+      );
     }
 
     /**
@@ -2598,6 +2724,11 @@ ${playing}
     async savePdf() {
       if (printKeepsPageSize()) {
         await this.readyPrint();
+        // The copies fetch their pictures anew. Printed before they have,
+        // the PDF would have none: the browser stops what is still loading.
+        this.layPrint();
+        this.printLaid = true;
+        await picturesIn(this.printPages);
         window.print();
         return;
       }
@@ -2754,6 +2885,52 @@ ${playing}
       return this.within || document.documentElement;
     }
 
+    /** The keys the stage takes, from ⋯ or on ?: a sheet that lists them. */
+    openKeys() {
+      if (this.keysSheet) return;
+      const sheet = el("div", "ps-keys");
+      sheet.setAttribute("role", "dialog");
+      sheet.setAttribute("aria-label", "Keyboard shortcuts");
+      const list = el("dl", "ps-keys-list");
+      const keys = [
+        ["→  Space  Page Down", "Next beat, side or screen"],
+        ["←  Backspace  Page Up", "Back"],
+        ["↓", "Open the screen's detail, or the next"],
+        ["↑  Escape", "Close the detail"],
+        ["0–9", "Jump to that screen"],
+        ["Home  End", "First or last step"],
+        ["p", "Present, or back to reading"],
+        ["s", "Presenter view, in a second window"],
+        ["f", "Full screen"],
+        ...(this.canAsk ? [["a", "Ask"]] : []),
+        ["?", "These shortcuts"],
+      ];
+      for (const [key, what] of keys) list.append(el("dt", "", key), el("dd", "", what));
+      const close = () => {
+        if (this.keysSheet !== handle) return;
+        sheet.remove();
+        this.keysSheet = null;
+      };
+      const handle = { close };
+      const done = el("button", "ps-keys-close", "Close");
+      done.type = "button";
+      done.addEventListener("click", (event) => {
+        event.stopPropagation();
+        close();
+      });
+      const head = el("div", "ps-keys-head");
+      head.append(el("p", "ps-keys-title", "Keyboard shortcuts"), done);
+      const wheel = el(
+        "p",
+        "ps-keys-about",
+        "Presenting, a turn of the mouse wheel or a swipe on the trackpad moves on or back.",
+      );
+      sheet.append(head, list, wheel);
+      this.keysSheet = handle;
+      this.root.append(sheet);
+      done.focus({ preventScroll: true });
+    }
+
     /**
      * Embed, from ⋯: a sheet with the HTML that puts this paperstage on
      * another page, as a frame or, where the page gives its markdown, as the
@@ -2784,7 +2961,7 @@ ${playing}
         code.value = snippets[way];
         about.textContent =
           way === "frame"
-            ? "Paste this where your site takes HTML. It plays in a frame, with its own controls."
+            ? "Paste this where your site takes HTML. It plays in a frame, with its own controls, on a page served over http(s): a file opened from your computer will not play it."
             : "Paste this into your own page: the open-source Paperstage library plays it there, in your page's own box.";
         for (const choice of choices)
           choice.setAttribute("aria-pressed", String(choice.dataset.way === way));
@@ -2830,7 +3007,6 @@ ${playing}
       frame.title = `${this.title}: preview`;
       frame.loading = "lazy";
       frame.setAttribute("allow", "fullscreen");
-      frame.allowFullscreen = true;
       preview.append(frame);
       const actions = el("div", "ps-embed-actions");
       actions.append(copy, action("Close", close, "ps-embed-close"));
@@ -3326,6 +3502,7 @@ ${playing}
     clearPrint() {
       if (this.printPages) this.printPages.remove();
       this.printPages = null;
+      this.printLaid = false;
     }
 
     /**
@@ -3545,6 +3722,7 @@ ${playing}
       this.recording?.abort();
       this.video?.close();
       this.embedSheet?.close();
+      this.keysSheet?.close();
       this.status?.remove();
       this.lifetime.abort();
       for (const observer of this.observers) observer.disconnect();

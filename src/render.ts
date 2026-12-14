@@ -182,6 +182,17 @@ const markdown = new Marked({
     html({ text }: Tokens.HTML | Tokens.Tag): string {
       return escape(text);
     },
+    // Each paragraph, heading and list item takes the direction of its own
+    // first letters, so Arabic or Hebrew reads right to left beside English.
+    paragraph({ tokens }: Tokens.Paragraph): string {
+      return `<p dir="auto">${this.parser.parseInline(tokens)}</p>\n`;
+    },
+    heading({ tokens, depth }: Tokens.Heading): string {
+      return `<h${depth} dir="auto">${this.parser.parseInline(tokens)}</h${depth}>\n`;
+    },
+    listitem(item: Tokens.ListItem): string {
+      return `<li dir="auto">${this.parser.parse(item.tokens)}</li>\n`;
+    },
     link({ href, title, tokens }: Tokens.Link): string {
       const text = this.parser.parseInline(tokens);
       if (!SAFE_HREF.test(href)) return text;
