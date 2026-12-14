@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290">
+  <title>A striped canvas canopy spanning the bench</title>
+  <defs>
+    <filter id="ink" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" result="paper"/>
+      <feDisplacementMap in="SourceGraphic" in2="paper" scale="3.3" xChannelSelector="R" yChannelSelector="B" result="cut"/>
+      <feColorMatrix in="paper" values="0 0 0 0 1  0 0 0 0 .94  0 0 0 0 .78  4 0 0 0 -2.25"/>
+      <feComposite in2="cut" operator="atop"/>
+    </filter>
+    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(20)">
+      <circle cx="2.5" cy="2.5" r="1.5" fill="#182b6b"/>
+    </pattern>
+    <g id="pole">
+      <path fill="#142a65" d="M-7 284V83H7v201zm-8-1 6-12H9l8 12zM2 154l52-58h12L4 169z"/>
+      <path fill="#0084cc" d="M-5 84h5v186h-5z"/>
+      <path fill="#ffcc1e" d="M-9 147H8v10H-9zM-9 256H8v10H-9z"/>
+    </g>
+    <path id="border" d="M0 0v16a21 21 0 0 0 42 0V0Z"/>
+  </defs>
+  <g filter="url(#ink)">
+    <use href="#pole" x="41"/><use href="#pole" transform="translate(359) scale(-1 1)"/>
+    <path fill="#123273" d="M9 88h382v29H9z"/>
+    <path fill="#ffcf00" d="M8 88 190 15h20l182 73v9H8Z"/>
+    <path fill="#ff2889" d="m9 89 182-74L51 89zm84 0 102-74-60 74zm84 0 22-74 20 74zm84 0-56-74 98 74zm84 0L209 15l182 74z"/>
+    <path fill="url(#dots)" d="M9 85q172-10 192-66 25 53 189 66v12H9z" opacity=".48"/>
+    <g transform="translate(11 89)" fill="#ff2889" stroke="#183273" stroke-width="3">
+      <use href="#border"/><use href="#border" x="42" fill="#ffdb10"/><use href="#border" x="84"/>
+      <use href="#border" x="126" fill="#ffdb10"/><use href="#border" x="168"/><use href="#border" x="210" fill="#ffdb10"/>
+      <use href="#border" x="252"/><use href="#border" x="294" fill="#ffdb10"/><use href="#border" x="336"/>
+    </g>
+    <path stroke="#fff1c6" stroke-width="5" d="M8 88h384"/>
+    <circle cx="200" cy="12" r="10" fill="#ffdb18" stroke="#192d69" stroke-width="4"/>
+  </g>
+</svg>

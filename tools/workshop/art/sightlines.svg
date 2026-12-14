@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 570">
+  <title>Five lines of sight through the woods</title>
+  <defs>
+    <radialGradient id="glow"><stop stop-color="#ffc246" stop-opacity=".9"/><stop offset="1" stop-color="#ffad40" stop-opacity="0"/></radialGradient>
+    <g id="pin"><circle r="25" fill="url(#glow)"/><circle r="6" fill="#ffcd53" stroke="#fff7c0" stroke-width="2"/></g>
+  </defs>
+  <path stroke="#171335" stroke-width="5" opacity=".7" d="M55 250 500 490 236 104M500 45V490L764 104M500 490 945 250" fill="none"/>
+  <path stroke="#ffde82" stroke-width="3" stroke-linecap="round" stroke-dasharray="9 8" d="M55 250 500 490 236 104M500 45V490L764 104M500 490 945 250" fill="none"/>
+  <use href="#pin" x="55" y="250"/><use href="#pin" x="236" y="104"/><use href="#pin" x="500" y="45"/><use href="#pin" x="764" y="104"/><use href="#pin" x="945" y="250"/>
+  <g transform="translate(500 490)">
+    <path fill="#171239" stroke="#ffc546" stroke-width="4" d="M-86 0Q-3-93 86 0 3 92-86 0Z"/>
+    <path fill="#fff1c9" d="M-75 0Q0-77 75 0 0 75-75 0Z"/>
+    <circle r="34" fill="#d68c21"/><circle r="31" fill="#ffca3b"/><circle r="22" fill="#171239"/>
+    <path fill="#fff8d8" d="M-8-24Q-6-12 3-11-6-9-8 3q-2-12-13-14 11-1 13-13Z"/>
+  </g>
+</svg>

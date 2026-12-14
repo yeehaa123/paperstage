@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 232">
+  <title>A young tree tied to a nursery stake</title>
+  <defs>
+    <filter id="ink" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="3" result="tooth"/>
+      <feDisplacementMap in="SourceGraphic" in2="tooth" scale="3.5" xChannelSelector="R" yChannelSelector="B" result="cut"/>
+      <feColorMatrix in="tooth" values="0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .83  4 0 0 0 -2.35"/>
+      <feComposite in2="cut" operator="atop"/>
+    </filter>
+    <g id="sprig">
+      <path fill="#006bc5" d="M0 0q-35-3-42-35Q-2-36 0 0M4 5q-9-30 16-43 12 29-16 43"/>
+      <path fill="#173571" d="M-1 3q-41 14-54-9Q-27-22-1 3M-7-5q-21-15-13-43Q-2-41-7-5"/>
+      <path fill="none" stroke="#ffd41d" stroke-width="2" d="m-6 0-27-25M6-2l10-23M-7 3-40-6"/>
+    </g>
+  </defs>
+  <g filter="url(#ink)">
+    <path fill="#192c60" d="M70 224q23-3 31-11l-4-79-54-35 7-7 47 25-4-50-16-24 7-4 17 21 25-30 5 6-24 39 1 28 26-23 5 7-30 33 5 96 19 10z"/>
+    <path stroke="#183069" stroke-width="11" d="m70 220 4-95"/>
+    <path stroke="#ffcd22" stroke-width="6" d="m67 220 4-95"/>
+    <path fill="#ff2389" stroke="#1c3268" stroke-width="2" d="m61 142 53 11-2 8-50-9zM60 160l52-20 3 9-53 18z"/>
+    <use href="#sprig" transform="translate(57 103) rotate(-18)"/>
+    <use href="#sprig" transform="translate(91 59) rotate(-5)"/>
+    <use href="#sprig" transform="translate(122 47) rotate(51) scale(.82)"/>
+    <use href="#sprig" transform="translate(127 96) rotate(67) scale(.9)"/>
+  </g>
+</svg>

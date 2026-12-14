@@ -266,6 +266,104 @@
     "bottom-right": "100% 100%",
   };
 
+  // The height above a pin, in units of the picture's width. Measure the
+  // drawings, not their moving bodies, including pictures on later beats.
+  // All descendants use their immediate parent's coordinate system.
+  const fractionY = (pair) => parseFloat(pair.split(" ")[1]) / 100;
+  const poses = new WeakMap();
+  function abovePin(
+    node,
+    image = node.querySelector(":scope > .ps-body > img:not([hidden])"),
+    measured = new Map(),
+  ) {
+    if (!image?.naturalWidth) return 0;
+    if (measured.has(image)) return measured.get(image);
+    const ratio = image.naturalHeight / image.naturalWidth;
+    const pivot = node.dataset.pivot || "center";
+    const top = fractionY(ORIGINS[pivot] || pivot) * ratio;
+    let reach = top;
+    for (const child of node.querySelectorAll(
+      ":scope > .ps-body > .ps-actor",
+    )) {
+      // A sapling and the mature tree it becomes reserve the same ground.
+      for (const pose of poses.get(child) || [pictureOf(child)]) {
+        if (!pose.at) continue;
+        const width = pose.width
+          ? parseFloat(pose.width) / 100
+          : child.offsetWidth / Math.max(1, node.offsetWidth);
+        const pin = top - fractionY(pose.at) * ratio;
+        reach = Math.max(
+          reach,
+          pin + width * abovePin(child, pose.image, measured),
+        );
+      }
+    }
+    measured.set(image, reach);
+    return reach;
+  }
+
+  function pictureOf(node) {
+    const image = node.querySelector(":scope > .ps-body > img:not([hidden])");
+    return {
+      at: node.dataset.at,
+      width: node.style.width,
+      image,
+      alt: image?.alt || "",
+    };
+  }
+
+  // Change the existing wrapper in place. Named children, filters, depth,
+  // the animation pivot and thread endpoints all stay on that same layer.
+  function poseActor(layer, pose) {
+    const { node, body } = layer;
+    if (pose.image !== layer.pose.image) {
+      if (layer.pose.image) layer.pose.image.hidden = true;
+      if (pose.image) {
+        pose.image.hidden = false;
+        body.prepend(pose.image);
+      }
+    }
+    if (pose.image) pose.image.alt = pose.alt;
+    node.style.width = pose.width;
+    if (pose.at !== layer.pose.at) {
+      layer.pinned = !!pose.at;
+      if (pose.at) {
+        const [x, y] = pose.at.split(" ");
+        const pivot = layer.pivot || "center";
+        const [px, py] = (ORIGINS[pivot] || pivot).split(" ");
+        node.dataset.at = pose.at;
+        node.style.inset = "auto";
+        node.style.left = x;
+        node.style.top = layer.parent
+          ? y
+          : `calc(var(--ps-frame-top,0px) + var(--ps-stage-h,100%) * ${fractionY(pose.at)})`;
+        node.style.transform = `translate(-${px}, -${py})`;
+      } else {
+        delete node.dataset.at;
+        node.style.inset = "";
+        node.style.transform = "";
+      }
+    }
+    layer.pose = pose;
+  }
+
+  // Relative to the support so that moving a whole group and a child on the
+  // same beat doesn't make the child travel twice. Ignore the camera's pan.
+  function poseBox(layer, world) {
+    const r = layer.node.getBoundingClientRect();
+    const base = (layer.parent?.node || world).getBoundingClientRect();
+    const w = base.width || 1,
+      h = base.height || 1;
+    return {
+      x: (r.left + r.width / 2 - base.left) / w,
+      y: (r.top + r.height / 2 - base.top) / h,
+      width: r.width / w,
+      height: r.height / h,
+      w,
+      h,
+    };
+  }
+
   function easingFor(move) {
     if (move.smooth) return "ease-out";
     const steps =
@@ -372,6 +470,7 @@
       heading: node.classList.contains("ps-heading"),
       depth: node.dataset.depth,
       size: node.dataset.size,
+      pinned: node.hasAttribute("data-at"),
       onName: node.dataset.on,
       anchor: node.closest(".ps-anchor"),
       parentNode,
@@ -401,6 +500,7 @@
         removes = [];
       }
       const layers = [...face.querySelectorAll(".ps-part")].map(readLayer);
+      const changes = [...face.querySelectorAll(":scope > [data-change]")];
       // A child actor belongs to the layer it is on.
       for (const layer of layers) {
         if (layer.parentNode)
@@ -409,8 +509,10 @@
       return {
         layers,
         removes,
+        changes,
         beats: Math.max(
           0,
+          ...changes.map((cue) => number(cue.dataset.beat) || 0),
           ...layers.map((l) => Math.max(l.beat, l.leave || 0)),
           ...removes.map((r) => r.beat || 0),
         ),
@@ -475,9 +577,18 @@
     }
 
     if (turn) {
+      // An offstage fade can have finished at opacity zero before the turn.
       const frames = [
-        { transform: "scaleX(1) skewY(0deg)", visibility: "visible" },
-        { transform: "scaleX(0.04) skewY(-2deg)", visibility: "visible" },
+        {
+          transform: "scaleX(1) skewY(0deg)",
+          opacity: 1,
+          visibility: "visible",
+        },
+        {
+          transform: "scaleX(0.04) skewY(-2deg)",
+          opacity: 1,
+          visibility: "visible",
+        },
       ];
       body.style.transformOrigin = "50% 50%";
       body.animate(on ? frames.slice().reverse() : frames, {
@@ -498,8 +609,8 @@
     const named = on ? layer.enter : layer.exit || layer.enter;
     if (named && named !== "none" && MOVES[named]) {
       const move = MOVES[named];
-      body.style.transformOrigin =
-        ORIGINS[layer.pivot || move.pivot || "center"];
+      const pivot = layer.pivot || move.pivot || "center";
+      body.style.transformOrigin = ORIGINS[pivot] || pivot;
       const animation = body.animate(move.frames, {
         duration: motion ? move.duration : 0,
         delay: motion ? delay : 0,
@@ -657,6 +768,7 @@
    * cut-out's shadow as a picture of its own, laid under it.
    */
   function forPrint(page, ready) {
+    for (const img of page.querySelectorAll(".ps-actor img[hidden]")) img.remove();
     for (const body of page.querySelectorAll(".ps-body")) {
       const filter = body.style.filter;
       if (!filter) continue;
@@ -1532,15 +1644,20 @@ ${playing}
         return i;
       });
       const removals = [];
+      const changes = [];
       const clears = [];
       this.screens.forEach((screen, k) => {
         if (screen.arrival === undefined) return;
         if (screen.clear) clears.push(screen.arrival);
-        screen.faces.forEach((face, f) =>
-          face.removes.forEach((r) =>
-            removals.push({ name: r.name, at: this.stepOf(k, f, r.beat || 0) }),
-          ),
-        );
+        screen.faces.forEach((face, f) => {
+          for (const r of face.removes)
+            removals.push({ name: r.name, at: this.stepOf(k, f, r.beat || 0) });
+          for (const cue of face.changes)
+            changes.push({
+              cue,
+              step: this.stepOf(k, f, number(cue.dataset.beat) || 0),
+            });
+        });
       });
       for (const layer of this.layers) {
         const screen = this.screens[layer.screen];
@@ -1576,6 +1693,41 @@ ${playing}
         layer.off = Math.min(total, ...offs.filter((i) => i >= 0));
         layer.recallOn =
           layer.on < ends[layer.screen] && layer.off >= ends[layer.screen];
+      }
+      // Resolve patches once in timeline order, not in the order the viewer
+      // visits them. Reusing a name after a removal starts a fresh actor.
+      this.poseMoves = [];
+      for (const { cue, step } of changes.sort((a, b) => a.step - b.step)) {
+        const data = cue.dataset;
+        const layer = this.layers.findLast(
+          (l) =>
+            l.kind === "actor" &&
+            l.name === data.change &&
+            l.on <= step &&
+            step < l.off,
+        );
+        cue.remove();
+        if (!layer) continue;
+        if (!layer.poses) {
+          layer.pose = { step: layer.on, ...pictureOf(layer.node) };
+          layer.poses = [layer.pose];
+          layer.recallStep = ends[layer.screen] - 1;
+          poses.set(layer.node, layer.poses);
+        }
+        const last = layer.poses.at(-1);
+        const image = cue.querySelector("img");
+        if (image) {
+          if (last.image) image.style.cssText = last.image.style.cssText;
+          image.hidden = true;
+          layer.body.append(image);
+        }
+        layer.poses.push({
+          step,
+          image: image || last.image,
+          alt: data.alt ?? last.alt,
+          at: data.at ?? last.at,
+          width: data.width ?? last.width,
+        });
       }
     }
 
@@ -1630,18 +1782,40 @@ ${playing}
           `"${String(act).padStart(2, "0")} — "`,
         );
       }
-      // Laying out from inside the observer changes the sizes it watches,
-      // which WebKit reports as a loop: the layout waits for the next frame,
-      // once however many changes come before it.
+      this.fitted = [...this.world.querySelectorAll(".ps-actor[data-fit]")];
+      // Wait a frame to avoid ResizeObserver loops in WebKit. Both stage and
+      // controls may change height on rotation; update the camera before pins.
       const layout = new ResizeObserver(
         this.onceAFrame(() => {
+          this.setView(
+            this.screens[this.step.s].viewIs,
+            !this.world.classList.contains("is-still"),
+          );
           this.stackRows();
           this.markWords();
           this.routeThreads();
         }),
       );
       layout.observe(this.stage);
+      if (this.fitted.length)
+        for (const anchor of this.world.querySelectorAll(
+          '.ps-anchor[data-place^="top"]',
+        ))
+          layout.observe(anchor);
       this.observers.push(layout);
+      // Drawings may finish loading after a direct jump to a scene.
+      if (
+        this.fitted.length ||
+        this.layers.some((layer) => layer.kind === "thread")
+      )
+        this.stage.addEventListener(
+          "load",
+          () => {
+            if (this.fitted.length) this.markWords();
+            this.routeThreads();
+          },
+          { capture: true, signal: this.lifetime.signal },
+        );
       this.keptBar = null;
       this.controls = el("nav", "ps-controls");
       this.controls.setAttribute("aria-label", "Paperstage controls");
@@ -1820,17 +1994,99 @@ ${playing}
       return this.steps[this.position];
     }
 
+    // The final pose is already laid out. Animate from the previous box back
+    // to this one. Cancelling midway never leaves a partially changed actor.
+    playChanges(changed) {
+      for (const { layer, before, picture } of changed) {
+        const after = poseBox(layer, this.world);
+        const x = (before.x - after.x) * after.w,
+          y = (before.y - after.y) * after.h;
+        const sx = before.width / after.width,
+          sy = before.height / after.height;
+        if (Number.isFinite(sx + sy) && (x || y || sx !== 1 || sy !== 1)) {
+          this.poseMoves.push(
+            layer.node.animate(
+              [
+                { transform: `translate(${x}px,${y}px) scale(${sx},${sy})` },
+                { transform: "translate(0px,0px) scale(1,1)" },
+              ],
+              {
+                composite: "add",
+                duration: 800,
+                easing: smoothMoves ? SMOOTH : "steps(9,end)",
+              },
+            ),
+          );
+        }
+        if (picture && layer.pose.image)
+          this.poseMoves.push(
+            layer.pose.image.animate([{ opacity: 0 }, { opacity: 1 }], {
+              duration: 260,
+            }),
+          );
+      }
+      if (
+        this.poseMoves.length &&
+        this.layers.some((l) => l.kind === "thread" && l.state === "on")
+      ) {
+        const moves = this.poseMoves;
+        const follow = () => {
+          if (moves !== this.poseMoves || this.lifetime.signal.aborted) return;
+          this.routeThreads();
+          if (moves.some((m) => m.playState === "running"))
+            requestAnimationFrame(follow);
+        };
+        follow();
+      }
+    }
+
     apply({ animate = true } = {}) {
+      for (const move of this.poseMoves) move.cancel();
+      this.poseMoves = [];
       const k = this.position;
       const step = this.step;
+      // Parents precede their children. A named cutout must go with its
+      // support, even when the cutout has a different name and its own keep.
+      const visible = new Set();
       const states = this.layers.map((layer) => {
         const on = layer.on <= k && k < layer.off;
         const recalled =
           step.recall !== undefined &&
           layer.screen === step.recall &&
           layer.recallOn;
-        return { layer, on: on || recalled, front: recalled };
+        const shown =
+          (on || recalled) && (!layer.parent || visible.has(layer.parent));
+        if (shown) visible.add(layer);
+        return { layer, on: shown, front: recalled };
       });
+      const moves = [];
+      const updates = [];
+      for (const { layer, on, front } of states) {
+        if (!layer.poses) continue;
+        const at = front ? layer.recallStep : k;
+        const pose =
+          layer.poses.findLast((p) => p.step <= at) || layer.poses[0];
+        // A quick second tap can arrive before this picture's entrance has
+        // finished. Its old entrance must not mask the new drawing.
+        if (on && layer.state === "on" && (!animate || layer.pose !== pose)) {
+          for (const animation of layer.body.getAnimations()) {
+            if (
+              animation.playState === "running" &&
+              Number.isFinite(animation.effect?.getComputedTiming().endTime)
+            )
+              animation.finish();
+          }
+        }
+        if (layer.pose === pose) continue;
+        if (on && layer.state === "on" && animate && !reducedMotion.matches)
+          moves.push({
+            layer,
+            before: poseBox(layer, this.world),
+            picture: layer.pose.image !== pose.image,
+          });
+        updates.push({ layer, pose });
+      }
+      for (const { layer, pose } of updates) poseActor(layer, pose);
       // A thread is drawn only while both the layers it joins stand.
       const standing = new Set(
         states
@@ -1883,6 +2139,13 @@ ${playing}
           turn,
         );
       }
+      // Measure only after the kept actors have left their title poses and
+      // the world has its height. Direct links then match sequential play.
+      this.root.classList.toggle(
+        "is-opening",
+        !this.screens[step.s].label && step.s === 0,
+      );
+      this.setView(this.screens[step.s].viewIs, animate);
       this.stackRows();
       this.markWords();
       this.routeThreads();
@@ -1894,11 +2157,11 @@ ${playing}
         (state.layer.on === Infinity ? 0 : state.layer.on);
       // A screen's layers stand together, both sides of a counter included;
       // the heading names its screen and is never pushed back, nor is a
-      // full-width flat: it is the scene the screens play in.
+      // full-width flat or a picture pinned to exact coordinates.
       const groupKey = (layer) => `${layer.screen}`;
       const unranked = (layer) =>
         layer.kind === "thread" ||
-        (layer.kind === "actor" && layer.size === "full") ||
+        (layer.kind === "actor" && (layer.size === "full" || layer.pinned)) ||
         layer.heading ||
         layer.parent;
       const spots = new Map();
@@ -1944,14 +2207,9 @@ ${playing}
           ? String(anchorZ.get(anchor))
           : "";
 
-      // The frame of scenery comes on with the first screen, not before.
-      this.root.classList.toggle(
-        "is-opening",
-        !this.screens[step.s].label && step.s === 0,
-      );
       this.applyDetails(animate);
-      this.setView(this.screens[step.s].viewIs, animate);
       this.aimLamp(states, k);
+      if (moves.length) this.playChanges(moves);
       this.renderControls();
       this.renderPresenter();
       this.sayScreen();
@@ -2098,10 +2356,16 @@ ${playing}
       ]
         .filter((anchor) => anchor.querySelector(".is-on"))
         .map((anchor) => anchor.getBoundingClientRect().bottom - top);
-      this.stage.style.setProperty(
-        "--ps-words-bottom",
-        `${Math.max(0, ...bottoms)}px`,
-      );
+      const bottom = Math.max(0, ...bottoms);
+      this.stage.style.setProperty("--ps-words-bottom", `${bottom}px`);
+      for (const node of this.fitted) {
+        const reach = abovePin(node);
+        const pin =
+          this.stage.clientHeight * fractionY(node.dataset.at) +
+          this.viewTarget;
+        const room = Math.max(0, pin - bottom - (bottom ? 12 : 0));
+        node.style.maxWidth = reach ? `${room / reach}px` : "";
+      }
     }
 
     /** Move the world to a view: the scenery travels, the words stay put. */
@@ -3725,6 +3989,7 @@ ${playing}
       this.keysSheet?.close();
       this.status?.remove();
       this.lifetime.abort();
+      for (const move of this.poseMoves) move.cancel();
       for (const observer of this.observers) observer.disconnect();
       this.observers = [];
       this.controls.remove();

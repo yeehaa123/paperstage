@@ -848,6 +848,10 @@
 .paperstage .ps-body .ps-actor img {
   filter: none;
 }
+/* The other drawings for a .change load ahead, but don't size the actor. */
+.paperstage .ps-actor > .ps-body > img[hidden] {
+  display: none;
+}
 
 .paperstage .ps-actor .ps-actor-image,
 .paperstage .ps-actor .ps-actor-image p {
@@ -1225,6 +1229,7 @@ body:has(.paperstage.is-live:not(.is-guest)) {
   transition: transform 1.8s cubic-bezier(0.45, 0, 0.25, 1);
 }
 .paperstage.is-live .ps-world.is-tall {
+  --ps-frame-top: var(--ps-above);
   inset: calc(-1 * var(--ps-above)) 0 calc(-1 * var(--ps-below));
 }
 .paperstage.is-live .ps-world .ps-anchor,
@@ -1254,6 +1259,24 @@ body:has(.paperstage.is-live:not(.is-guest)) {
 /* Players hung from the top stand at the stage's top edge when level. */
 .paperstage.is-live .ps-world.is-tall .ps-face > .ps-actor[data-place^="top"] {
   top: calc(var(--ps-above) + var(--ps-edge));
+}
+
+/* A centered, absolutely positioned column would otherwise shrink to the
+   space to the right of its midpoint, then translate back at half width. */
+.paperstage.is-live .ps-anchor:has(> .ps-replacements) {
+  width: max-content;
+}
+/* One row of successive captions, as tall as the tallest. The outline
+   without a player already hides layers that leave. */
+.paperstage.is-live .ps-replacements {
+  display: grid;
+  max-width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.paperstage.is-live .ps-replacements > .ps-block {
+  grid-area: 1 / 1;
+  overflow-wrap: anywhere;
 }
 
 /* A counter's back keeps its heading's place. */

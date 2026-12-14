@@ -73,6 +73,8 @@ export type ScreenMove = (typeof SCREEN_MOVES)[number];
 export type PartMove = (typeof PART_MOVES)[number];
 export type Anchor = (typeof ANCHORS)[number];
 export type Size = (typeof SIZES)[number];
+/** Percentages from the left and top of a picture or the stage. */
+export type Point = [number, number];
 
 interface PartTiming {
   place: Anchor;
@@ -93,6 +95,8 @@ export interface BlockPart extends PartTiming {
   order: number;
   markdown: string;
   heading?: boolean;
+  /** Uses the preceding block's row at this place, rather than adding one. */
+  replace?: boolean;
   /** Its name, for a later `.remove`. */
   id?: string;
 }
@@ -105,7 +109,13 @@ export interface ActorPart extends PartTiming {
   size: Size;
   id?: string;
   on?: string;
-  pivot?: Anchor;
+  /** Pin the pivot here on the parent, or the level stage if there is none. */
+  at?: Point;
+  /** Exact share of the parent's width, in percent, instead of a size preset. */
+  width?: number;
+  /** Keep the picture and its pinned children below the top row of words. */
+  fit?: boolean;
+  pivot?: Anchor | Point;
 }
 
 /** A line drawn between two named layers, itself a layer. */
@@ -131,14 +141,28 @@ export interface Removal {
   beat: number;
 }
 
+/** A patch to a standing picture. Omitted properties retain their values. */
+export interface ActorChange {
+  name: string;
+  beat: number;
+  at?: Point;
+  width?: number;
+  src?: string;
+  alt?: string;
+}
+
 export interface Face {
   parts: Part[];
+  changes?: ActorChange[];
   beats: number;
   removes: Removal[];
 }
 
 export interface Screen {
   id: string;
+  /** The opening screen can choose a built-in set. Layouts are independent of headings. */
+  set?: string;
+  layout?: string;
   title: string;
   label: string;
   role: Role;
@@ -265,6 +289,40 @@ function beatOf(value: string | undefined, warnings: string[]): number {
   return 0;
 }
 
+function percent(value: string): number | undefined {
+  if (!/^(?:\d+(?:\.\d+)?|\.\d+)%$/.test(value)) return undefined;
+  const n = Number(value.slice(0, -1));
+  return n <= 100 ? n : undefined;
+}
+
+function pointOf(
+  value: string,
+  warnings: string[],
+  what: string,
+): Point | undefined {
+  const values = value.trim().split(/\s+/).map(percent);
+  const [x, y] = values;
+  if (values.length === 2 && x !== undefined && y !== undefined) return [x, y];
+  warnings.push(
+    `Invalid ${what} "${value}"; expected two percentages from 0% to 100%.`,
+  );
+  return undefined;
+}
+
+function geometry(attrs: Attributes, warnings: string[]) {
+  const at =
+    attrs["at"] === undefined
+      ? undefined
+      : pointOf(attrs["at"], warnings, "at");
+  const width =
+    attrs["width"] === undefined ? undefined : percent(attrs["width"]);
+  if (attrs["width"] !== undefined && !width)
+    warnings.push(
+      `Invalid width "${attrs["width"]}"; expected a positive percentage up to 100%.`,
+    );
+  return { ...(at && { at }), ...(width && { width }) };
+}
+
 interface OutlineSection {
   title: string;
   lines: string[];
@@ -384,9 +442,11 @@ function parseFace(
   text: string,
   warnings: string[],
   counter: { next: number },
+  isDetail: boolean,
 ): Face {
   const parts: Part[] = [];
   const removes: Removal[] = [];
+  const changes: ActorChange[] = [];
   let settings: PartSettings = {
     place: "center",
     beat: 0,
@@ -398,25 +458,95 @@ function parseFace(
     depth: undefined,
     id: undefined,
   };
+  // Resolve a replacement only once its words arrive. An empty .place must
+  // never take the previous line off, nor should an intervening actor do so.
+  const last = new Map<Anchor, BlockPart>();
+  let replace = false;
+  let autoBeat = false;
   let cursor = 0;
 
   const flush = (until: number): void => {
     const markdown = unshield(
       text.slice(cursor, until).replace(COMMENT, "").trim(),
     );
-    if (markdown) {
-      parts.push({
-        kind: "block",
-        order: counter.next++,
-        markdown,
-        ...(settings.id !== undefined && { id: settings.id }),
-        ...timing(settings),
-      });
+    if (!markdown) return;
+    const block: BlockPart = {
+      kind: "block",
+      order: counter.next++,
+      markdown,
+      ...(settings.id !== undefined && { id: settings.id }),
+      ...timing(settings),
+    };
+    if (replace) {
+      const prior = last.get(block.place);
+      if (isDetail) {
+        warnings.push(
+          "A detail shows all its words at once; replace was ignored.",
+        );
+      } else if (!prior) {
+        warnings.push(
+          `No earlier words at "${block.place}" on this side; replace was ignored.`,
+        );
+      } else if (!autoBeat && block.beat <= prior.beat) {
+        warnings.push(
+          `A replacement at "${block.place}" must come after beat ${prior.beat}; replace was ignored.`,
+        );
+      } else {
+        if (autoBeat) settings.beat = block.beat = prior.beat + 1;
+        prior.leave = Math.min(prior.leave ?? block.beat, block.beat);
+        block.replace = true;
+      }
+      replace = false;
     }
+    last.set(block.place, block);
+    parts.push(block);
   };
 
   for (const match of text.matchAll(DIRECTIVE)) {
     const [whole, name, attrText] = match;
+    if (name === "change") {
+      flush(match.index);
+      cursor = match.index + whole.length;
+      // Read the name separately: a perfectly good actor id like "light"
+      // or "width" isn't a bare attribute on the change itself.
+      const [, target, fields] =
+        attrText?.trim().match(/^([^\s=]+)(?:\s+([\s\S]*))?$/) ?? [];
+      if (!target || isDetail) {
+        warnings.push(
+          isDetail
+            ? "A detail cannot change the scene; change was ignored."
+            : "A change without an actor name was ignored.",
+        );
+        continue;
+      }
+      const attrs = parseAttributes(fields);
+      const unsupported = Object.keys(attrs).filter(
+        (key) => !["at", "width", "src", "alt", "beat", "words"].includes(key),
+      );
+      if (unsupported.length || attrs.words.length) {
+        warnings.push(
+          `Change "${target}" accepts only beat, at, width, src and alt; ignored.`,
+        );
+        continue;
+      }
+      const pose = geometry(attrs, warnings);
+      const src = attrs["src"];
+      const alt = attrs["alt"];
+      if (!src && alt === undefined && !pose.at && !pose.width) {
+        warnings.push(
+          `Change "${target}" needs at, width, src or alt; ignored.`,
+        );
+        continue;
+      }
+      changes.push({
+        name: target,
+        beat: beatOf(attrs["beat"], warnings),
+        ...pose,
+        ...(src && { src }),
+        ...(alt !== undefined && { alt }),
+      });
+      continue;
+    }
     if (name === "remove") {
       // <!-- .remove: name beat="1" --> takes a named layer off.
       flush(match.index);
@@ -459,11 +589,15 @@ function parseFace(
     flush(match.index);
     cursor = match.index + whole.length;
     const attrs = parseAttributes(attrText);
+    if (name === "place") {
+      replace = attrs["replace"] === "true";
+      autoBeat = attrs["beat"] === undefined;
+    }
     const next: PartSettings = {
       place: pick(
         attrs["place"] ?? attrs.words.find((w) => isOneOf(ANCHORS, w)),
         ANCHORS,
-        "center",
+        name === "place" && replace ? settings.place : "center",
         warnings,
         "place",
       ),
@@ -489,7 +623,17 @@ function parseFace(
       warnings.push("An actor without src was ignored.");
       continue;
     }
-    const pivot = pickOptional(attrs["pivot"], ANCHORS, warnings, "pivot");
+    const origin = attrs["pivot"];
+    const pivot = origin?.includes("%")
+      ? pointOf(origin, warnings, "pivot")
+      : pickOptional(origin, ANCHORS, warnings, "pivot");
+    const { at, width } = geometry(attrs, warnings);
+    const fit = attrs["fit"] === "true";
+    const on = attrs["on"];
+    if (fit && (!at || on))
+      warnings.push(
+        "Use fit on a picture pinned to the stage with at, not on another picture; fit was ignored.",
+      );
     parts.push({
       kind: "actor",
       order: counter.next++,
@@ -497,8 +641,11 @@ function parseFace(
       alt: attrs["alt"] ?? "",
       size: pick(attrs["size"], SIZES, "m", warnings, "size"),
       ...(attrs["id"] !== undefined && { id: attrs["id"] }),
-      ...(attrs["on"] !== undefined && { on: attrs["on"] }),
+      ...(on !== undefined && { on }),
+      ...(fit && at && !on && { fit: true }),
       ...(pivot !== undefined && { pivot }),
+      ...(at && { at }),
+      ...(width && { width }),
       ...timing(next),
     });
   }
@@ -509,7 +656,7 @@ function parseFace(
     ...parts.map((part) => Math.max(part.beat, part.leave ?? 0)),
     ...removes.map((removal) => removal.beat),
   );
-  return { parts, beats, removes };
+  return { parts, beats, removes, ...(changes.length && { changes }) };
 }
 
 function parseScreen(
@@ -544,15 +691,17 @@ function parseScreen(
   const faces: Face[] = [];
 
   if (rest.length && role === "counter") {
-    faces.push(parseFace(front, warnings, counter));
-    faces.push(parseFace(rest.join("\n"), warnings, counter));
+    faces.push(parseFace(front, warnings, counter, isDetail));
+    faces.push(parseFace(rest.join("\n"), warnings, counter, isDetail));
   } else {
     if (rest.length) {
       warnings.push(
         `"${title}" has a back side but is not a counter; its back is shown after the front.`,
       );
     }
-    faces.push(parseFace([front, ...rest].join("\n\n"), warnings, counter));
+    faces.push(
+      parseFace([front, ...rest].join("\n\n"), warnings, counter, isDetail),
+    );
   }
   if (role === "counter" && !rest.length) {
     warnings.push(
@@ -576,6 +725,8 @@ function parseScreen(
   const named = attrs["id"];
   return {
     id: named ? slugify(named) : title ? slugify(title) : "curtain",
+    ...(attrs["set"] && { set: attrs["set"] }),
+    ...(attrs["layout"] && { layout: attrs["layout"] }),
     title,
     label: plainLabel(title),
     role,
@@ -617,6 +768,63 @@ function firstWords(screen: Screen): string {
   }
   const actor = parts.find((part): part is ActorPart => part.kind === "actor");
   return actor?.alt ?? "";
+}
+
+/** Don't add an empty beat for a typo, a picture that has already gone,
+ * or one that hasn't entered yet. A turn only keeps earlier scenery. */
+function resolveChanges(screens: Screen[], warnings: string[]): void {
+  const kept = new Map<string, ActorPart>();
+  for (const screen of screens) {
+    if (screen.clear) kept.clear();
+    for (const face of screen.faces) {
+      const actors = face.parts.filter(
+        (p): p is ActorPart => p.kind === "actor",
+      );
+      const standing = (name: string, beat: number) => {
+        const removed = face.removes.some(
+          (r) => r.name === name && r.beat <= beat,
+        );
+        return (
+          (!removed && kept.has(name)) ||
+          actors.some(
+            (p) =>
+              p.id === name &&
+              p.beat <= beat &&
+              (p.leave === undefined || p.leave > beat) &&
+              !face.removes.some(
+                (r) => r.name === name && r.beat > p.beat && r.beat <= beat,
+              ),
+          )
+        );
+      };
+      if (face.changes) {
+        face.changes = face.changes.filter(({ name, beat }) => {
+          if (!standing(name, beat)) {
+            warnings.push(
+              `Change "${name}" has no actor at beat ${beat}; ignored.`,
+            );
+            return false;
+          }
+          face.beats = Math.max(face.beats, beat);
+          return true;
+        });
+      }
+      for (const { name } of face.removes) kept.delete(name);
+      if (face !== screen.faces.at(-1)) continue;
+      for (const actor of actors) {
+        if (!actor.id || !standing(actor.id, face.beats)) continue;
+        const parent = actor.on && kept.get(actor.on);
+        if (
+          actor.keep ||
+          (parent && parent.keep) ||
+          screen.role === "context" ||
+          screen.move === "stay" ||
+          screen.move === "fold"
+        )
+          kept.set(actor.id, actor);
+      }
+    }
+  }
 }
 
 /** Parse a paperstage's body (no frontmatter) into its screens and path. */
@@ -677,6 +885,9 @@ export function parsePaperstage(body: string): PaperstageModel {
     path.push({ screen: i + offset });
     recallsAfter(i);
   });
+
+  if (all.some((s) => s.faces.some((f) => f.changes)))
+    resolveChanges(all, warnings);
 
   // A thread or removal must name a layer somewhere in the paperstage.
   const faces = all.flatMap((screen) =>
