@@ -65,7 +65,7 @@ In the browser, `paperstage/import.js` (about 14 KB, the zip reader included) se
 ```html
 <div data-paperstage-src="https://example.org/talks/own-the-brain.md"></div>
 <script
-  src="https://cdn.jsdelivr.net/npm/paperstage@0.17.0/lib/embed.js"
+  src="https://cdn.jsdelivr.net/npm/paperstage@0.17.1/lib/embed.js"
   defer
 ></script>
 ```
