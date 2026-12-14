@@ -299,7 +299,9 @@
 /* An open upper third for words, a constellation below it, and a low
    horizon. Named pictures are cast once, then move with normal .change cues. */
 .paperstage.is-live[data-set="playbill"][data-stage="riso"] {
-  --ps-thread-straight: #263871;
+  /* Words on the sky: dark on the light sky, light on the dark one below. */
+  --bill-words: #1b316b;
+  --ps-thread-straight: var(--bill-words);
   & .ps-thread .ps-strand.ps-main {
     stroke-width: max(2px, 0.44cqmin);
   }
@@ -363,13 +365,13 @@
       padding: 0;
       margin: 0 auto;
       letter-spacing: -0.034em;
-      color: #1b316b;
+      color: var(--bill-words);
       font: 500 clamp(1.15rem, min(5cqw, 7.3cqh), 5rem)/1.07
         var(--ps-font-heading);
       text-wrap: balance;
     }
     & .ps-prose strong {
-      color: #1b316b;
+      color: var(--bill-words);
       font-weight: 800;
     }
   }
@@ -386,12 +388,13 @@
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: #1b316b;
+    color: var(--bill-words);
   }
   & [data-layout="outro"] .ps-prose p a:only-child {
     padding: 0.2em 1em;
     margin: 0.45em auto 0.2em;
     background: #ffdc22;
+    color: #1b316b;
     box-shadow: 0.12em 0.16em #ff499a;
     text-decoration: none;
   }
@@ -486,4 +489,17 @@
   86% {
     translate: 0 -0.5cqh;
   }
+}
+/* A dark sky: the words on it turn light, as the riso stage's own ink does. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])
+    .paperstage.is-live[data-set="playbill"][data-stage="riso"] {
+    --bill-words: #f4f0e6;
+    --ps-thread-straight: #2fb4ff;
+  }
+}
+:root[data-theme="dark"]
+  .paperstage.is-live[data-set="playbill"][data-stage="riso"] {
+  --bill-words: #f4f0e6;
+  --ps-thread-straight: #2fb4ff;
 }
