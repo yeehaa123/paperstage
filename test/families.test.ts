@@ -114,3 +114,27 @@ it("every panel is written in the panel ink, which dark stages lighten once", ()
       new RegExp(`:root\\[data-theme="dark"\\]\\s*\\.paperstage\\[data-stage="${stage}"\\]\\.is-live \\{\\s*--ps-panel-ink: var\\(--ps-ink-soft\\)`),
     );
 });
+
+describe("lit", () => {
+  const md = (attrs: string) => `# T\n\n## S\n\n<!-- .actor: id="work" src="plan" ${attrs} -->\n`;
+
+  it("marks a picture to be picked out in the stage's accent", () => {
+    const model = parsePaperstage(md("lit"));
+    expect(model.warnings).toEqual([]);
+    const page = renderPaperstage({ title: "T", model, stage: "blueprint", images: {} });
+    expect(page).toMatch(/class="ps-part ps-actor"[^>]*data-lit=""/);
+    expect(renderPaperstage({ title: "T", model: parsePaperstage(md("")), images: {} })).not.toMatch(/class="ps-part ps-actor"[^>]*data-lit/);
+  });
+
+  it("draws a lit picture in blueprint's accent ink, live and already inked", () => {
+    const page = renderPaperstage({ title: "T", model: parsePaperstage(md("lit")), stage: "blueprint", images: {} });
+    expect(page).toMatch(/<filter id="ps-blueprint-lit"/);
+    expect(css).toMatch(/\.paperstage\[data-stage="blueprint"\] \.ps-actor\[data-lit\] > \.ps-body \{\s*filter: url\(#ps-blueprint-lit\)/);
+  });
+
+  it("gives a lit picture a glow of the accent on other stages, noir keeping its gray", () => {
+    expect(css).toMatch(/\.paperstage \.ps-actor\[data-lit\] > \.ps-body \{\s*filter: drop-shadow\([^)]*var\(--ps-accent\)\);/);
+    expect(css).toMatch(/\.paperstage\[data-stage="noir"\] \.ps-actor\[data-lit\] > \.ps-body \{\s*filter: grayscale\(1\)[^;]*drop-shadow/);
+    expect(css).toMatch(/\.paperstage\[data-stage="noir"\]\[data-inked\] \.ps-actor\[data-lit\] > \.ps-body \{\s*filter: drop-shadow/);
+  });
+});

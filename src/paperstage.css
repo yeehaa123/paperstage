@@ -516,13 +516,13 @@
   --ps-ink: #f4f7fb;
   --ps-ink-soft: #cfe0f3;
   --ps-haze: #24599c;
-  --ps-accent: #ffd27a;
+  --ps-accent: #ffb347;
   --ps-on-accent: #0a2547;
   --ps-shadow: rgba(5, 20, 45, 0.45);
   --ps-thread: #f4f7fb;
   --ps-thread-glow: rgba(244, 247, 251, 0.3);
-  --ps-thread-straight: #ffd27a;
-  --ps-thread-straight-glow: rgba(255, 210, 122, 0.4);
+  --ps-thread-straight: #ffb347;
+  --ps-thread-straight-glow: rgba(255, 179, 71, 0.45);
   --ps-grain: 0.35;
   --ps-grain-blend: soft-light;
   --ps-font-heading: "Barlow Condensed", "Arial Narrow", sans-serif;
@@ -598,6 +598,23 @@
 /* Pictures served already in a one-ink stage's ink: no live recolor. */
 .paperstage[data-inked] .ps-actor > .ps-body {
   filter: none;
+}
+
+/* A lit picture is picked out in the stage's accent: a glow of it around the
+   picture, gray still on noir, and on a blueprint drawn in the accent ink,
+   whether it comes live or already inked. */
+.paperstage .ps-actor[data-lit] > .ps-body {
+  filter: drop-shadow(0 0 0.35em var(--ps-accent));
+}
+.paperstage[data-stage="noir"] .ps-actor[data-lit] > .ps-body {
+  filter: grayscale(1) contrast(1.25) brightness(0.92)
+    drop-shadow(0 0 0.35em var(--ps-accent));
+}
+.paperstage[data-stage="noir"][data-inked] .ps-actor[data-lit] > .ps-body {
+  filter: drop-shadow(0 0 0.35em var(--ps-accent));
+}
+.paperstage[data-stage="blueprint"] .ps-actor[data-lit] > .ps-body {
+  filter: url(#ps-blueprint-lit) drop-shadow(0 0 0.3em rgba(255, 179, 71, 0.5));
 }
 
 /* flat: clean and modern. White paper, Paperstage's ink and burnt orange,
