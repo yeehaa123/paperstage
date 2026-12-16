@@ -65,7 +65,7 @@ In the browser, `paperstage/import.js` (about 14 KB, the zip reader included) se
 ```html
 <div data-paperstage-src="https://example.org/talks/own-the-brain.md"></div>
 <script
-  src="https://cdn.jsdelivr.net/npm/paperstage@0.17.1/lib/embed.js"
+  src="https://cdn.jsdelivr.net/npm/paperstage@0.18.0/lib/embed.js"
   defer
 ></script>
 ```
@@ -416,9 +416,9 @@ On a page that is an installable site (it links a web app manifest) and is not a
 
 ## Stages
 
-A paperstage's `stage` names how it is dressed. A stage is a stylesheet rule, `.paperstage[data-stage="<name>"]`, and its name is any lowercase name (`STAGE_NAME`: a letter, then letters, digits and dashes). The format ships `paper` (also the look of a paperstage that states none), `night`, `dusk` (the blue hour), `theatre` (a paper theatre, light and dark), `riso` (a risograph print), `grocer` (kraft paper, block prints and stamped headings), `noir` (a 1940s picture house in black and white), `cyanotype` (a sun print: pictures exposed white on Prussian blue), `flat` (clean and modern: pictures in a few solid tones, no grain or lamp) and `site` (flat in the site's own colors), and a site's theme may define more. `theatre`, `riso`, `grocer`, `noir`, `cyanotype` and `flat` are set in their own typefaces (`STAGE_FONTS`, which `renderPage` loads). A paperstage that names a stage its site does not define plays on paper, and the script writes one console warning.
+A paperstage's `stage` names how it is dressed. A stage is a stylesheet rule, `.paperstage[data-stage="<name>"]`, and its name is any lowercase name (`STAGE_NAME`: a letter, then letters, digits and dashes). The format ships `paper` (also the look of a paperstage that states none), `night`, `dusk` (the blue hour), `theatre` (a paper theatre, light and dark), `riso` (a risograph print), `grocer` (kraft paper, block prints and stamped headings), `noir` (a 1940s picture house in black and white), `blueprint` (a drafting sheet: pictures drawn as white lines on solid blueprint blue), `flat` (clean and modern: pictures in a few solid tones, no grain or lamp) and `site` (flat in the site's own colors), and a site's theme may define more. `theatre`, `riso`, `grocer`, `noir`, `blueprint` and `flat` are set in their own typefaces (`STAGE_FONTS`, which `renderPage` loads). A paperstage that names a stage its site does not define plays on paper, and the script writes one console warning.
 
-Stages come in four families by how their pictures are drawn (`STAGE_FAMILIES`, `stageFamily`): cut paper (`paper`, `night`, `dusk`, `theatre`), print (`riso`, `grocer`), one ink (`noir`, `cyanotype`) and flat (`flat`, `site`). A picture is drawn once per family; each stage in it lays its own inks and texture on that drawing. One ink has no drawings of its own: its stylesheet prints any picture in its single ink with a filter. A server can do that once instead, with `inkPixel` for each pixel of a picture (the built-in cut-outs come inked from `cutoutArt`), and render with `inked: true`, which leaves the live filter off.
+Stages come in four families by how their pictures are drawn (`STAGE_FAMILIES`, `stageFamily`): cut paper (`paper`, `night`, `dusk`, `theatre`), print (`riso`, `grocer`), one ink (`noir`, `blueprint`) and flat (`flat`, `site`). A picture is drawn once per family; each stage in it lays its own inks and texture on that drawing. One ink has no drawings of its own: its stylesheet prints any picture in its single ink with a filter. A server can do that once instead, with `inkPixel` for each pixel of a picture (the built-in cut-outs come inked from `cutoutArt`), and render with `inked: true`, which leaves the live filter off.
 
 A stage rule sets:
 

@@ -17,16 +17,19 @@ function noir(r: number, g: number, b: number, a: number): Rgba {
   return [value, value, value, Math.round(a * 255)];
 }
 
-/** cyanotype: the sun print, light exposed as white and dark left clear. */
-function cyanotype(r: number, g: number, b: number, a: number): Rgba {
-  const lit = (channel: number): number => clamp(channel * 2.2);
-  const exposed = 0.2125 * lit(r) + 0.7154 * lit(g) + 0.0721 * lit(b);
-  return [255, 255, 255, byte(exposed * a)];
+/** blueprint's paper, which dark prints as: solid, so a shape hides what it stands in front of. */
+const BLUEPRINT: readonly [number, number, number] = [0x1d / 255, 0x4f / 255, 0x91 / 255];
+
+/** blueprint: light drawn as white lines on the blue, dark left as solid blue paper. */
+function blueprint(r: number, g: number, b: number, a: number): Rgba {
+  const light = clamp(2 * (0.2126 * r + 0.7152 * g + 0.0722 * b) - 0.7);
+  const [pr, pg, pb] = BLUEPRINT;
+  return [byte(pr + (1 - pr) * light), byte(pg + (1 - pg) * light), byte(pb + (1 - pb) * light), byte(a)];
 }
 
 const INKS: Readonly<Record<string, (r: number, g: number, b: number, a: number) => Rgba>> = {
   noir,
-  cyanotype,
+  blueprint,
 };
 
 /**
@@ -41,7 +44,7 @@ export function inkPixel(stage: string, r: number, g: number, b: number, a: numb
 /** The paper a one-ink stage's flat art is printed on, where clear shows it. */
 const PAPER: Readonly<Record<string, readonly [number, number, number]>> = {
   noir: [0x17, 0x16, 0x1a],
-  cyanotype: [0x1c, 0x4a, 0x86],
+  blueprint: [0x1d, 0x4f, 0x91],
 };
 
 const hex = (value: number): string => value.toString(16).padStart(2, "0");

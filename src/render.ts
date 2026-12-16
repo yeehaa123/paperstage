@@ -253,9 +253,9 @@ const HAZES: Readonly<Record<string, { air: number; blur: number }>> = {
 };
 
 /**
- * The haze filters the far depths name, and the sun print the cyanotype
- * stage exposes its pictures through (light prints white, dark leaves the
- * paper blue), once per paperstage.
+ * The haze filters the far depths name, and the print the blueprint stage
+ * draws its pictures through (light as white lines, dark as solid blue
+ * paper), once per paperstage.
  */
 const HAZE = `<svg class="ps-defs" aria-hidden="true" focusable="false" width="0" height="0">${Object.entries(
   HAZES,
@@ -266,7 +266,7 @@ const HAZE = `<svg class="ps-defs" aria-hidden="true" focusable="false" width="0
   )
   .join(
     "",
-  )}<filter id="ps-sunprint" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="2.2 0 0 0 0 0 2.2 0 0 0 0 0 2.2 0 0 0 0 0 1 0" result="lit"/><feColorMatrix in="lit" type="luminanceToAlpha" result="exposed"/><feFlood flood-color="#fff"/><feComposite in2="exposed" operator="in"/><feComposite in2="SourceAlpha" operator="in"/></filter></svg>`;
+  )}<filter id="ps-blueprint" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="0.4252 1.4304 0.1444 0 -0.7 0.4252 1.4304 0.1444 0 -0.7 0.4252 1.4304 0.1444 0 -0.7 0 0 0 1 0"/><feComponentTransfer><feFuncR type="linear" slope="0.8863" intercept="0.1137"/><feFuncG type="linear" slope="0.6902" intercept="0.3098"/><feFuncB type="linear" slope="0.4314" intercept="0.5686"/></feComponentTransfer></filter></svg>`;
 
 const layer = (order: number): string => `z-index:${order + 10}`;
 

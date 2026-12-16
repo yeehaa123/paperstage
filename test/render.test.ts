@@ -174,8 +174,8 @@ describe("the paperstage outline", () => {
     }
   });
 
-  it("ships a grocer's counter, a picture house and a sun print, each in its own colours and type", () => {
-    for (const stage of ["grocer", "noir", "cyanotype"]) {
+  it("ships a grocer's counter, a picture house and a blueprint, each in its own colours and type", () => {
+    for (const stage of ["grocer", "noir", "blueprint"]) {
       expect<string[]>([...PAPERSTAGE_STAGES]).toContain(stage);
       const rule =
         new RegExp(
@@ -310,7 +310,7 @@ describe("layers in depth", () => {
   it("hazes the two furthest depths toward the stage's air, and leaves the nearer ones clear", () => {
     expect(page).toMatch(/<filter id="ps-haze-far"/);
     expect(page).toMatch(/<filter id="ps-haze-back"/);
-    expect(page).toMatch(/<filter id="ps-sunprint"/);
+    expect(page).toMatch(/<filter id="ps-blueprint"/);
     const img = (src: string): string =>
       new RegExp(`<img src="${src}"[^>]*>`).exec(page)?.[0] ?? "";
     expect(img("a.png")).toContain(
