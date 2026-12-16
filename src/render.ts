@@ -60,6 +60,7 @@ const actorSchema = z.object({
   on: z.optional(z.string()),
   at: z.optional(point),
   fit: z.optional(z.boolean()),
+  lit: z.optional(z.boolean()),
   width: z.optional(width),
   pivot: z.optional(z.union([z.enum(ANCHORS), point])),
   ...timing,
@@ -255,7 +256,7 @@ const HAZES: Readonly<Record<string, { air: number; blur: number }>> = {
 /**
  * The haze filters the far depths name, and the print the blueprint stage
  * draws its pictures through (light as white lines, dark as solid blue
- * paper), once per paperstage.
+ * paper) and its lit ones (light in its accent), once per paperstage.
  */
 const HAZE = `<svg class="ps-defs" aria-hidden="true" focusable="false" width="0" height="0">${Object.entries(
   HAZES,
@@ -266,7 +267,7 @@ const HAZE = `<svg class="ps-defs" aria-hidden="true" focusable="false" width="0
   )
   .join(
     "",
-  )}<filter id="ps-blueprint" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="0.4252 1.4304 0.1444 0 -0.7 0.4252 1.4304 0.1444 0 -0.7 0.4252 1.4304 0.1444 0 -0.7 0 0 0 1 0"/><feComponentTransfer><feFuncR type="linear" slope="0.8863" intercept="0.1137"/><feFuncG type="linear" slope="0.6902" intercept="0.3098"/><feFuncB type="linear" slope="0.4314" intercept="0.5686"/></feComponentTransfer></filter></svg>`;
+  )}<filter id="ps-blueprint" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="0.4252 1.4304 0.1444 0 -0.7 0.4252 1.4304 0.1444 0 -0.7 0.4252 1.4304 0.1444 0 -0.7 0 0 0 1 0"/><feComponentTransfer><feFuncR type="linear" slope="0.8863" intercept="0.1137"/><feFuncG type="linear" slope="0.6902" intercept="0.3098"/><feFuncB type="linear" slope="0.4314" intercept="0.5686"/></feComponentTransfer></filter><filter id="ps-blueprint-lit" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="0.4252 1.4304 0.1444 0 -0.7 0.4252 1.4304 0.1444 0 -0.7 0.4252 1.4304 0.1444 0 -0.7 0 0 0 1 0"/><feComponentTransfer><feFuncR type="linear" slope="0.8863" intercept="0.1137"/><feFuncG type="linear" slope="0.3922" intercept="0.3098"/><feFuncB type="linear" slope="-0.2906" intercept="0.5686"/></feComponentTransfer></filter></svg>`;
 
 const layer = (order: number): string => `z-index:${order + 10}`;
 
@@ -388,6 +389,7 @@ function actor(
     ...timingAttributes(part),
     "data-at": part.at && `${part.at[0]}% ${part.at[1]}%`,
     "data-fit": part.fit && !!part.at && !part.on,
+    "data-lit": part.lit === true,
     "data-pivot": Array.isArray(part.pivot)
       ? `${part.pivot[0]}% ${part.pivot[1]}%`
       : (part.pivot ?? (part.at ? "center" : undefined)),

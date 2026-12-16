@@ -231,6 +231,7 @@ The second line takes the first line's place on beat 1; the third takes it on be
 | `pivot`   | a place or two percentages on the cutout            | center with `at`, otherwise the move's own |
 | `width`   | a percentage greater than 0, up to 100%             | use `size`                                 |
 | `fit`     | shrink a pinned group to clear the top row of words | off                                        |
+| `lit`     | pick it out in the stage's accent: a glow of it, and on `blueprint` drawn in its accent ink; the pictures pinned on it come with it | off |
 
 Sizes are a share of the stage's width: 8, 14, 24, 36, 52 and 100%; on a portrait stage the first five are 14, 24, 40, 60 and 80%. An actor `on` another, named before it in this screen or an earlier one, stands on it and moves with it; its place is then its spot on that actor.
 

@@ -115,6 +115,8 @@ export interface ActorPart extends PartTiming {
   width?: number;
   /** Keep the picture and its pinned children below the top row of words. */
   fit?: boolean;
+  /** Picked out in the stage's accent, with the pictures pinned on it. */
+  lit?: boolean;
   pivot?: Anchor | Point;
 }
 
@@ -629,6 +631,7 @@ function parseFace(
       : pickOptional(origin, ANCHORS, warnings, "pivot");
     const { at, width } = geometry(attrs, warnings);
     const fit = attrs["fit"] === "true";
+    const lit = attrs["lit"] === "true";
     const on = attrs["on"];
     if (fit && (!at || on))
       warnings.push(
@@ -643,6 +646,7 @@ function parseFace(
       ...(attrs["id"] !== undefined && { id: attrs["id"] }),
       ...(on !== undefined && { on }),
       ...(fit && at && !on && { fit: true }),
+      ...(lit && { lit: true }),
       ...(pivot !== undefined && { pivot }),
       ...(at && { at }),
       ...(width && { width }),
