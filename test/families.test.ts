@@ -29,15 +29,15 @@ describe("stage families", () => {
     const of = (family: string): string[] => PAPERSTAGE_STAGES.filter((stage) => STAGE_FAMILIES[stage] === family);
     expect(of("cut-paper")).toEqual(["paper", "night", "dusk", "theatre"]);
     expect(of("print")).toEqual(["riso", "grocer"]);
-    expect(of("one-ink")).toEqual(["noir", "cyanotype"]);
+    expect(of("one-ink")).toEqual(["noir", "blueprint"]);
     expect(of("flat")).toEqual(["flat", "site"]);
-    expect([...ONE_INK_STAGES]).toEqual(["noir", "cyanotype"]);
+    expect([...ONE_INK_STAGES]).toEqual(["noir", "blueprint"]);
   });
 
   it("names a stage's family, a site's own stage playing on paper as cut paper", () => {
     expect(stageFamily("grocer")).toBe("print");
     expect(stageFamily("site")).toBe("flat");
-    expect(stageFamily("cyanotype")).toBe("one-ink");
+    expect(stageFamily("blueprint")).toBe("one-ink");
     expect(stageFamily("rizom")).toBe("cut-paper");
     expect(stageFamily(undefined)).toBe("cut-paper");
   });
@@ -53,12 +53,20 @@ describe("one ink", () => {
     expect(inkPixel("noir", 0, 0, 0, 128)).toEqual([0, 0, 0, 128]);
   });
 
-  it("prints light as white and leaves dark clear on a sun print", () => {
-    expect(inkPixel("cyanotype", 255, 255, 255, 255)).toEqual([255, 255, 255, 255]);
-    expect(inkPixel("cyanotype", 0, 0, 0, 255)).toEqual([255, 255, 255, 0]);
-    const [, , , mid] = inkPixel("cyanotype", 60, 60, 60, 200) ?? [];
-    expect(mid).toBeGreaterThan(0);
-    expect(mid).toBeLessThan(200);
+  it("prints light as white lines and dark as solid blueprint paper", () => {
+    expect(inkPixel("blueprint", 255, 255, 255, 255)).toEqual([255, 255, 255, 255]);
+    expect(inkPixel("blueprint", 0, 0, 0, 255)).toEqual([0x1d, 0x4f, 0x91, 255]);
+    expect(inkPixel("blueprint", 0x1d, 0x4f, 0x91, 255)).toEqual([0x1d, 0x4f, 0x91, 255]);
+    const [r, g, b, a] = inkPixel("blueprint", 160, 160, 160, 200) ?? [];
+    expect(a).toBe(200);
+    expect(r).toBeGreaterThan(0x1d);
+    expect(r).toBeLessThan(255);
+    expect(b).toBeGreaterThan(g ?? 0);
+  });
+
+  it("no longer ships the sun print", () => {
+    expect<string[]>([...PAPERSTAGE_STAGES]).not.toContain("cyanotype");
+    expect(inkPixel("cyanotype", 0, 0, 0, 255)).toBeUndefined();
   });
 
   it("leaves a stage of many inks alone", () => {
@@ -68,14 +76,14 @@ describe("one ink", () => {
 
   it("serves the drawn cut-outs already in a one-ink stage's ink", () => {
     expect(cutoutPalette("noir")).toBe("noir");
-    expect(cutoutPalette("cyanotype")).toBe("cyanotype");
+    expect(cutoutPalette("blueprint")).toBe("blueprint");
     const noir = cutoutArt("landscape-pines", "noir") ?? "";
     expect(noir).toStartWith("<svg");
     for (const [, r, g, b] of noir.matchAll(/#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})\b/gi)) {
       expect(r).toBe(g ?? "");
       expect(g).toBe(b ?? "");
     }
-    expect(cutoutArt("landscape-pines", "cyanotype")).not.toBe(cutoutArt("landscape-pines", "night"));
+    expect(cutoutArt("landscape-pines", "blueprint")).not.toBe(cutoutArt("landscape-pines", "night"));
   });
 
   it("drops the live recolor where the pictures come already inked", () => {

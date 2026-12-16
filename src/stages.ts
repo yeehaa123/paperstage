@@ -10,7 +10,7 @@ export const PAPERSTAGE_STAGES = [
   "riso",
   "grocer",
   "noir",
-  "cyanotype",
+  "blueprint",
   "flat",
   "site",
 ] as const;
@@ -33,13 +33,13 @@ export const STAGE_FAMILIES: Readonly<Record<(typeof PAPERSTAGE_STAGES)[number],
   riso: "print",
   grocer: "print",
   noir: "one-ink",
-  cyanotype: "one-ink",
+  blueprint: "one-ink",
   flat: "flat",
   site: "flat",
 };
 
 /** The stages that print every picture in one ink. */
-export const ONE_INK_STAGES = ["noir", "cyanotype"] as const;
+export const ONE_INK_STAGES = ["noir", "blueprint"] as const;
 
 /**
  * A stage's family. A stage the format does not ship plays on paper where
@@ -69,8 +69,8 @@ export const STAGE_FONTS: Readonly<Record<string, string>> = {
   grocer:
     "https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil:wght@700;800&family=Archivo+Narrow:wght@400;500;600&display=swap",
   noir: "https://fonts.googleapis.com/css2?family=Limelight&family=Special+Elite&display=swap",
-  cyanotype:
-    "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Work+Sans:wght@400;500&display=swap",
+  blueprint:
+    "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap",
   flat: "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;500;600&display=swap",
 };
 

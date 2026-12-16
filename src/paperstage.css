@@ -500,82 +500,99 @@
   --ps-panel-ink: var(--ps-ink-soft);
 }
 
-/* cyanotype: a sun print. Prussian blue paper, everything laid on it shows
-   as white where it kept the sun off, nearer things whiter; words on white
-   specimen labels in blue ink. Its type is Cormorant Garamond and Work Sans
-   where the page loads them. */
-.paperstage[data-stage="cyanotype"] {
-  --ps-stage: cyanotype;
+/* blueprint: a drafting sheet. Blueprint blue ruled with a faint grid,
+   every picture drawn as white lines with its shapes left solid blue, so a
+   nearer one hides what stands behind it; words in title blocks ruled in
+   white. Its type is Barlow Condensed and IBM Plex Mono where the page
+   loads them. */
+.paperstage[data-stage="blueprint"] {
+  --ps-stage: blueprint;
   --ps-motion: smooth;
   --ps-pushed-back: fade;
-  --ps-paper: #1c4a86;
-  --ps-lamp: #2a63a8;
-  --ps-paper-edge: #123766;
-  --ps-room: #071a35;
+  --ps-paper: #1d4f91;
+  --ps-lamp: #285fa6;
+  --ps-paper-edge: #143c70;
+  --ps-room: #0a2547;
   --ps-ink: #f4f7fb;
-  --ps-ink-soft: #c9dbef;
-  --ps-haze: #23558f;
-  --ps-accent: #ffe7a3;
-  --ps-on-accent: #071a35;
-  --ps-shadow: rgba(4, 16, 36, 0.5);
+  --ps-ink-soft: #cfe0f3;
+  --ps-haze: #24599c;
+  --ps-accent: #ffd27a;
+  --ps-on-accent: #0a2547;
+  --ps-shadow: rgba(5, 20, 45, 0.45);
   --ps-thread: #f4f7fb;
-  --ps-thread-glow: rgba(244, 247, 251, 0.35);
-  --ps-thread-straight: #ffe7a3;
-  --ps-thread-straight-glow: rgba(255, 231, 163, 0.4);
-  --ps-grain: 0.5;
+  --ps-thread-glow: rgba(244, 247, 251, 0.3);
+  --ps-thread-straight: #ffd27a;
+  --ps-thread-straight-glow: rgba(255, 210, 122, 0.4);
+  --ps-grain: 0.35;
   --ps-grain-blend: soft-light;
-  --ps-font-heading: "Cormorant Garamond", Georgia, serif;
-  --ps-font-body: "Work Sans", system-ui, sans-serif;
-  --ps-slip: #f6f3ea;
+  --ps-font-heading: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --ps-font-body: "IBM Plex Mono", ui-monospace, monospace;
+  --ps-slip: #1d4f91;
   --ps-slip-shadow:
-    0 0 0 1px rgba(18, 55, 102, 0.35), 0 0.6em 1.2em -0.7em rgba(4, 16, 36, 0.6);
+    0 0 0 1.5px #f4f7fb, 0 0 0 5px #1d4f91, 0 0 0 6px rgba(244, 247, 251, 0.55),
+    0 0.7em 1.4em -0.8em rgba(5, 20, 45, 0.7);
+  --ps-panel-ink: var(--ps-ink-soft);
 }
-.paperstage[data-stage="cyanotype"] .ps-block:not(.ps-heading) .ps-body,
-.paperstage[data-stage="cyanotype"].is-live
+.paperstage[data-stage="blueprint"] .ps-block:not(.ps-heading) .ps-body,
+.paperstage[data-stage="blueprint"].is-live
   .ps-curtain
   .ps-prose
   > :is(p, ul, ol) {
-  color: #163f73;
+  color: var(--ps-ink);
 }
-.paperstage[data-stage="cyanotype"]
+.paperstage[data-stage="blueprint"]
   .ps-block:not(.ps-heading)
   .ps-body
-  :is(em, strong, a) {
-  color: #0d2f5c;
+  :is(em, strong) {
+  color: #fff;
 }
-.paperstage[data-stage="cyanotype"]
+.paperstage[data-stage="blueprint"] .ps-block:not(.ps-heading) .ps-body a {
+  color: var(--ps-accent);
+}
+.paperstage[data-stage="blueprint"]
   :is(.ps-heading, .ps-title-card)
   .ps-prose
   :is(h1, h2, h3) {
   font-weight: 600;
-  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
-.paperstage[data-stage="cyanotype"]
+.paperstage[data-stage="blueprint"]
   :is(.ps-heading, .ps-title-card)
   .ps-prose
   :is(em) {
   color: var(--ps-accent);
 }
-/* Light prints white on the blue, dark leaves it blue: each picture is
-   exposed through the sun print. On the frame, so a layer's haze stays. */
-.paperstage[data-stage="cyanotype"] .ps-actor > .ps-body {
-  filter: url(#ps-sunprint);
+/* Each picture drawn through the blueprint: light as white lines, dark as
+   solid paper. On the frame, so a layer's haze stays. */
+.paperstage[data-stage="blueprint"] .ps-actor > .ps-body {
+  filter: url(#ps-blueprint);
 }
-.paperstage[data-stage="cyanotype"] .ps-actor .ps-actor > .ps-body {
+.paperstage[data-stage="blueprint"] .ps-actor .ps-actor > .ps-body {
   filter: none;
 }
-/* Brushed-on paper: darker where the coat was thick, ragged at the edge. */
-.paperstage[data-stage="cyanotype"] .ps-face,
-.paperstage[data-stage="cyanotype"].is-live .ps-stage {
-  background: radial-gradient(
-    ellipse 90% 70% at 40% 35%,
-    #26599a 0%,
-    #1c4a86 45%,
-    #143a6d 100%
-  );
-}
-.paperstage[data-stage="cyanotype"].is-live {
-  --ps-panel-ink: var(--ps-ink-soft);
+/* The drafting sheet: a fine grid and a coarser one over the blue, a little
+   darker toward the edges where the print ran. */
+.paperstage[data-stage="blueprint"] .ps-face,
+.paperstage[data-stage="blueprint"].is-live .ps-stage {
+  background-color: #1d4f91;
+  background-image:
+    linear-gradient(rgba(244, 247, 251, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(244, 247, 251, 0.09) 1px, transparent 1px),
+    linear-gradient(rgba(244, 247, 251, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(244, 247, 251, 0.045) 1px, transparent 1px),
+    radial-gradient(
+      ellipse 90% 75% at 45% 40%,
+      #22599f 0%,
+      #1d4f91 50%,
+      #163f78 100%
+    );
+  background-size:
+    6em 6em,
+    6em 6em,
+    1.2em 1.2em,
+    1.2em 1.2em,
+    100% 100%;
 }
 
 /* Pictures served already in a one-ink stage's ink: no live recolor. */
