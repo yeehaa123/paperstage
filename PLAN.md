@@ -88,3 +88,4 @@ A paperstage already plays anywhere a browser runs. A native reader would wrap t
 - The payment provider (Stripe recommended: hosted checkout, customer portal, Stripe Tax) and that Yeehaa Holding B.V. is the merchant.
 - Which pieces go in each cut-out set.
 - A clearance search by a trademark attorney before a paid launch.
+- Before the first mailing, a lawyer checks the newsletter's legal basis. The "No news, thanks" box relies on the soft opt-in of Telecommunicatiewet article 11.7, and whether a free drawing service counts as the "sale of a product or service" it requires is not settled. If it does not, the box becomes an unticked "Send me news" (explicit consent) and the brain's consent notice (`CONSENT_NOTICE` in `plugins/paperstage-intake/src/access.ts`) gets a new version.
